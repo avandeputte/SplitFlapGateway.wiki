@@ -1,8 +1,13 @@
 # Home Assistant
 
-The companion plugs into Home Assistant five ways, roughly from most to least integrated.
+The companion plugs into Home Assistant three ways, roughly from most to least integrated.
 They're not exclusive — pick whichever suit you (the table at the bottom summarises which
 does what).
+
+Two further companion features are *reachable* from Home Assistant but aren't Home Assistant
+features at all — they're plain HTTP servers that work with or without it, and they have their
+own pages: the **[Vestaboard-compatible API](Vestaboard-API)** and the
+**[MCP server](MCP-Server)**.
 
 ## 1. The app (add-on)
 
@@ -52,8 +57,8 @@ notes in the store entry.
 | `companion_public_url` | Override the address the companion registers with the gateway (only needed on odd networks). |
 | `home_assistant` | Publish the MQTT device ([§3](#3-the-mqtt-device)). |
 | `mqtt_password` | Password for the broker, if yours needs one. |
-| `vestaboard` / `vestaboard_key` | Turn on the [Vestaboard-compatible API](#4-the-vestaboard-compatible-api). |
-| `mcp` / `mcp_token` | Turn on the [MCP server](#5-the-mcp-server). |
+| `vestaboard` / `vestaboard_key` | Turn on the [Vestaboard-compatible API](Vestaboard-API). |
+| `mcp` / `mcp_token` | Turn on the [MCP server](MCP-Server). |
 | `dev_mode` | Adds simulation mode to the ⚙ menu (no hardware needed). |
 | `log_level` | `info` by default; `debug` when something's wrong. |
 
@@ -115,36 +120,27 @@ Companion** MQTT device with **App** and **Playlist** selects and a **Stop** but
 if you already run MQTT and don't want the HACS integration. (The gateway also publishes its
 own MQTT device — see [Gateway](Gateway#what-else-the-gateway-offers).)
 
-## 4. The Vestaboard-compatible API
+## Also reachable from HA (but not HA features)
 
-A **[Vestaboard](https://www.vestaboard.com/)** is a commercial split-flap with a widely-used
-Local API. Turn this on and the companion answers that API, so anything written for a
-Vestaboard drives *your* wall — including the popular
-[ha-vestaboard](https://github.com/natekspencer/ha-vestaboard) integration. A plain
-`rest_command` works with no extra software:
+### The Vestaboard-compatible API
 
-```yaml
-rest_command:
-  splitflap_message:
-    url: "http://companion-host:8000/local-api/message"
-    method: POST
-    headers:
-      X-Vestaboard-Local-Api-Key: !secret splitflap_api_key
-    content_type: "application/json"
-    payload: '{"text": "{{ message }}"}'
-```
+The companion can answer the **[Vestaboard](https://www.vestaboard.com/) Local API**, so
+anything written for a Vestaboard drives your wall — including
+[ha-vestaboard](https://github.com/natekspencer/ha-vestaboard), or a plain `rest_command` with
+no integration at all. Useful mainly when you want to **reuse automations that already
+exist**; for a fresh HA setup the HACS integration above is richer (it knows about apps and
+playlists, which the Vestaboard API doesn't).
 
-Enable it with `vestaboard: true` (add-on) or `COMPANION_VESTABOARD=1`; the key is shown in
-the companion's **⚙ menu**.
+→ **[Vestaboard-compatible API](Vestaboard-API)** — enabling it, the endpoints, the HA snippets.
 
-## 5. The MCP server
+### The MCP server
 
-Turn this on and the display becomes a set of **[MCP](https://modelcontextprotocol.io)
-tools**, so an LLM client — Claude, an agent, an IDE — can drive the wall in words: *"put the
-standup time on the board,"* *"what's showing right now?,"* *"show Paris weather for 30
-seconds."* Point a client at `http://<host>:8000/mcp` with a bearer token (shown in the **⚙
-menu**). Tools cover reading the board, showing messages (with timed revert), running and
-configuring apps, and running playlists.
+Turn it on and the display becomes a set of **[MCP](https://modelcontextprotocol.io) tools**,
+so an LLM can read the board and drive it in plain language: *"what's showing right now?"*,
+*"put the standup time up for two minutes, then put back what was playing."* It's a standalone
+HTTP server — Home Assistant isn't involved.
+
+→ **[MCP Server](MCP-Server)** — the tools it exposes, connecting Claude, worked examples.
 
 ---
 
@@ -155,8 +151,8 @@ configuring apps, and running playlists.
 | See and use the full companion UI in HA | **The app** |
 | Automations, dashboards, voice — cleanest setup | **HACS integration** |
 | Automations, and you already run MQTT | **MQTT device** |
-| Reuse a Vestaboard automation or integration | **Vestaboard API** |
-| Let an LLM/assistant drive the board | **MCP server** |
+| Reuse a Vestaboard automation or integration | **[Vestaboard API](Vestaboard-API)** |
+| Let an LLM/assistant drive the board | **[MCP server](MCP-Server)** |
 
 ---
 **Next:** [Using splitflap-os →](Using-splitflap-os) · or back to [Quick Start](Quick-Start)

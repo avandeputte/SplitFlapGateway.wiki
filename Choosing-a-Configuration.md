@@ -28,7 +28,9 @@ the web UI, apps, compose and playlists. Entirely Gateway-free.
   IDs at runtime with the `provision.py` terminal tool on the Pi. splitflap-os is
   compatible with both firmwares, so nothing else changes.
 
-Either way (per the splitflap-os README): no scheduling/trigger system, no REST API.
+Either way you get its apps, compose grid, playlists, **schedules, event triggers and
+quiet hours**. What it doesn't have: uploading your own apps from the browser, a
+documented REST API, or the localization and Home Assistant surfaces the companion adds.
 
 ### C / D — Gateway alone (no content engine)
 
@@ -59,8 +61,10 @@ API, OTA and quiet hours — at the cost of running both a Pi and an ESP32.
 
 Everything in D, plus the whole content layer: a vendored snapshot of the splitflap-os
 app library (plus **your own uploaded apps**), playlists, schedules, triggers,
-localization, resume-after-restart — and the Home Assistant surfaces (sidebar app, HACS
-integration, Vestaboard-compatible API, MCP server for LLM control).
+localization and resume-after-restart. On top of that come the interfaces only the
+companion has: the [Home Assistant](Home-Assistant) sidebar app and HACS integration, the
+[Vestaboard-compatible API](Vestaboard-API), and an [MCP server](MCP-Server) so an LLM can
+read and drive the board.
 
 *(The Companion also runs against original-firmware modules — the content layer doesn't
 care — with the same hardware-tooling caveats as C.)*
@@ -78,22 +82,23 @@ care — with the same hardware-tooling caveats as C.)*
 | Assign module IDs at runtime | — | ✅ ¹ | — | ✅ (web UI) | — | ✅ (web UI) | ✅ (web UI) |
 | Calibration tooling | ✅ | ✅ | ✅ (wizard) ² | ✅ (wizard) | ✅ (wizard) ² | ✅ (wizard) | ✅ (wizard) |
 | Module self-tests (Hall / mechanical) | — | ⚠️ ³ | — | ✅ | — | ✅ | ✅ |
-| [Custom flap sets](Flaps-and-Character-Sets) | — | ⚠️ ³ | — | ✅ | — | ✅ | ✅ |
+| [Custom flap character set](Flaps-and-Character-Sets) | — | ⚠️ ³ | — | ✅ (web UI) | — | ✅ (web UI) | ✅ (web UI) |
+| [Flap count other than 64](Flaps-and-Character-Sets) | — | ⚠️ ³ | — | ✅ (web UI) | — | ✅ (web UI) | ✅ (web UI) |
 | Live board preview in the browser | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Send text from the browser | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Compose — click-to-type grid, colour tiles | ✅ | ✅ | — | — | ✅ | ✅ | ✅ |
 | Content apps (weather, stocks, …) | ✅ | ✅ | — | — | ✅ | ✅ | ✅ ⁷ |
-| Upload your own apps from the browser (`.zip`) | — ⁴ | — ⁴ | — | — | — ⁴ | — ⁴ | ✅ |
+| Upload your own apps from the browser (`.zip`) | — | — | — | — | — | — | ✅ |
 | Playlists | ✅ | ✅ | — | — | ✅ | ✅ | ✅ (+ per-entry settings) |
-| Run apps/playlists on a schedule | — ⁴ | — ⁴ | — | — | — ⁴ | — ⁴ | ✅ |
-| Event triggers (ISS, games, weather) | — ⁴ | — ⁴ | — | — | — ⁴ | — ⁴ | ✅ |
-| [Localization](Flaps-and-Character-Sets) (translated apps, locale formats) | — | — | — | — | — | — | ✅ |
-| Quiet hours | — | — | ✅ | ✅ | ✅ | ✅ | ✅ |
-| REST API | — | — | ✅ | ✅ | ✅ (gateway) | ✅ (gateway) | ✅ (gateway + companion) |
+| Run apps/playlists on a schedule | ✅ | ✅ | — | — | ✅ | ✅ | ✅ |
+| Event triggers (ISS, games, weather) | ✅ | ✅ | — | — | ✅ | ✅ | ✅ |
+| Localization (translated apps, locale formats) | — ⁸ | — ⁸ | — | — | — ⁸ | — ⁸ | ✅ |
+| Quiet hours | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| REST API | ⚠️ ⁴ | ⚠️ ⁴ | ✅ | ✅ | ✅ (gateway) | ✅ (gateway) | ✅ (gateway + companion) |
 | MQTT + Home Assistant device | ✅ | ✅ | ✅ | ✅ | ✅ (both) | ✅ (both) | ✅ (both) |
 | HA sidebar app + HACS entities | — | — | — | — | — | — | ✅ |
-| Vestaboard-compatible API | — | — | — | — | — | — | ✅ |
-| MCP server (LLM control) | — | — | — | — | — | — | ✅ |
+| [Vestaboard-compatible API](Vestaboard-API) | — | — | — | — | — | — | ✅ |
+| [MCP server](MCP-Server) (LLM control) | — | — | — | — | — | — | ✅ |
 | OTA update of the bus controller | — ⁵ | — ⁵ | ✅ | ✅ | ✅ ⁵ | ✅ ⁵ | ✅ |
 | Settings survive a host reinstall | — | — | ✅ ⁶ | ✅ ⁶ | ✅ ⁶ | ✅ ⁶ | ✅ (mirrored to the gateway) |
 | Resume what was playing after a restart | — | — | — | — | — | — | ✅ |
@@ -109,11 +114,14 @@ care — with the same hardware-tooling caveats as C.)*
    (home offset, total steps, the 64-entry flap map) is an original-layout field that has
    never moved. The only place the gateway's UI checks the firmware version at all is the
    flap-set editor (v31+).
-3. The firmware supports it (raw bus commands); there's no UI for it in splitflap-os —
-   the gateway's Modules/Calibration tabs are the UI for these.
-4. Per the splitflap-os README at the time of writing; check
-   [csader/splitflap-os](https://github.com/csader/splitflap-os) for its current
-   feature set.
+3. **Reads, but can't write.** splitflap-os asks each module for its flap count and
+   character set and encodes text against whatever it reports — so a reel that isn't the
+   standard 64 works. But it has no way to *configure* one: writing the flap set to a
+   module (the `N` command) is done from the gateway's web UI, or by hand over the bus.
+   Self-tests are the same story — the firmware answers them; the gateway is the UI.
+4. splitflap-os is a Flask app with HTTP endpoints its own UI calls (`/connection`,
+   `/universal/*`, …), but there's no documented/public API. The gateway and the companion
+   both ship one (the gateway's is specified in `openapi.yaml`).
 5. The gateway updates OTA; the Pi (the splitflap-os host) updates like any Linux box
    (`git pull` / reinstall).
 6. Gateway settings (WiFi, MQTT, grid, calibration backup) live on the ESP32 itself;
@@ -121,6 +129,10 @@ care — with the same hardware-tooling caveats as C.)*
 7. The companion ships a **vendored snapshot** of the splitflap-os app library and runs
    apps in the splitflap-os plugin format unchanged (plus your own uploads). The two
    projects' libraries are maintained separately and may diverge over time.
+8. As of csader/splitflap-os `main` at the time of writing there are no language/locale
+   settings — apps render in English. (Forks carrying i18n exist.) Note that localization
+   is only half the problem: showing `É` also needs a reel with `É` printed on it, which is
+   what the [flap-set](Flaps-and-Character-Sets) rows above are about.
 
 ## Switching later
 

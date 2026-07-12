@@ -20,7 +20,8 @@ build the layers you need.
 | **[Flaps & character sets](Flaps-and-Character-Sets)** | What's printed on your reels — the flap count and character set are configurable per module. | Optional (defaults work) |
 | **[Gateway](Gateway)** | An ESP32 that bridges your network to the module bus, with a web UI to provision, calibrate and drive the wall. | Required |
 | **[Companion](Companion)** | The content app: apps, playlists, schedules, triggers, compose, a live view. | Optional but recommended |
-| **[Home Assistant](Home-Assistant)** | Add-on, HACS integration, MQTT device, Vestaboard API, MCP server. | Optional |
+| **[Home Assistant](Home-Assistant)** | The sidebar app, the HACS integration, the MQTT device. | Optional |
+| **[Vestaboard API](Vestaboard-API)** · **[MCP Server](MCP-Server)** | Companion features, no HA required: answer the Vestaboard Local API, and expose the board as MCP tools an LLM can drive. | Optional |
 
 Two branches keep the whole thing flexible:
 
@@ -48,9 +49,11 @@ end-to-end path, with every optional step clearly marked.
 6. **[Gateway](Gateway)** — flash the ESP32, join WiFi, tour the web UI
 7. **[Matrix Portal Gateway](Matrix-Portal-Gateway)** — the no-hardware alternative
 8. **[Companion](Companion)** — the content app: install and use it
-9. **[Home Assistant](Home-Assistant)** — five ways to use it from HA
-10. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
-11. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
+9. **[Home Assistant](Home-Assistant)** — the app, the HACS integration, the MQTT device
+10. **[Vestaboard-compatible API](Vestaboard-API)** — reuse anything written for a Vestaboard
+11. **[MCP Server](MCP-Server)** — let Claude read and drive the board
+12. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
+13. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
 
 ---
 

@@ -73,8 +73,14 @@ It needs **`GATEWAY_URL`** set to your gateway's address — it refuses to start
 a Home Assistant app, that's the `gateway_url` option.
 
 **Can I use my existing Vestaboard automations?**
-Yes — turn on the companion's [Vestaboard-compatible API](Home-Assistant#4-the-vestaboard-compatible-api)
-and point them at the companion.
+Yes — turn on the companion's [Vestaboard-compatible API](Vestaboard-API) and point them at
+the companion. It speaks the real Vestaboard Local API, so `ha-vestaboard` and friends work
+unchanged.
+
+**Can Claude / an LLM drive the display?**
+Yes — turn on the companion's [MCP server](MCP-Server). It exposes eleven tools (read the
+board, show a message with a timed revert, run apps and playlists, change app settings), so a
+model can look at the wall before it writes to it.
 
 **Where do settings and uploaded apps live?**
 In the companion's data volume (`/data`). It can also mirror settings to the gateway so a

@@ -14,6 +14,8 @@
 **Drive it**
 - [Companion](Companion)
 - [Home Assistant](Home-Assistant)
+- [Vestaboard API](Vestaboard-API)
+- [MCP Server](MCP-Server)
 - [Using splitflap-os](Using-splitflap-os)
 
 **Reference**

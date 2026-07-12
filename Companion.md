@@ -91,5 +91,21 @@ The apps are the [splitflap-os](Using-splitflap-os) plugin format — a `manifes
 Library, or write your own; the companion runs them unchanged. (A functional app runs Python
 on the companion host, so only upload apps you trust.)
 
+## Ways to drive it from outside
+
+Beyond its own UI, the companion exposes four interfaces. Each is independent — turn on the
+ones you want, ignore the rest.
+
+| | |
+|---|---|
+| **[REST API](https://github.com/avandeputte/SplitFlapGatewayCompanion)** | Its own JSON API — show text, run apps and playlists, read the board. |
+| **[Vestaboard-compatible API](Vestaboard-API)** | Answers the **Vestaboard Local API**, so software written for a Vestaboard drives your wall unchanged — `ha-vestaboard`, scripts, Node-RED flows. |
+| **[MCP server](MCP-Server)** | Exposes the display as **[MCP](https://modelcontextprotocol.io) tools**, so Claude (or any LLM client) can read the board and drive it in plain language — *"put standup on the board for 2 minutes, then put back what was playing."* |
+| **[Home Assistant](Home-Assistant)** | A sidebar app, a HACS integration with real entities, and an MQTT device. |
+
+The Vestaboard API and the MCP server are **not** Home Assistant features — they're plain
+HTTP servers and work with or without it. Both are off by default; enable them and the keys
+and addresses appear in the companion's **⚙ menu**.
+
 ---
-**Next:** [Home Assistant →](Home-Assistant)
+**Next:** [Home Assistant →](Home-Assistant) · [Vestaboard API →](Vestaboard-API) · [MCP Server →](MCP-Server)
