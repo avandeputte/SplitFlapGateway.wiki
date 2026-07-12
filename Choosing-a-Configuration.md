@@ -13,6 +13,8 @@ Every combination below is a working display. They differ in what you get around
 and **Universal Firmware → Gateway → Companion is by far the most featureful path**,
 which is why the [Quick Start](Quick-Start) walks that one.
 
+![The seven configurations at a glance](configurations.png)
+
 ## The configurations
 
 ### A / B — splitflap-os, direct (no Gateway)
