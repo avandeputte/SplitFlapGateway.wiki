@@ -6,7 +6,7 @@
 |---|---|
 | **Module** | One split-flap character cell — an ATtiny1616 board with a reel, stepper and Hall sensor. |
 | **Reel / flaps** | The printed flaps on a module. A default reel has 64 flaps, including 7 colour flaps. |
-| **Bus / RS-485** | The shared two-wire serial line all modules hang off. 9600 baud. |
+| **Bus / RS-485** | The shared serial pair all modules sit on, carried by the DIN conductor rail (with 12 V and ground) that modules contact via pogo pins. 9600 baud. |
 | **Gateway** | The ESP32 that bridges your network to the bus and serves the web UI. |
 | **Provisioning** | Assigning a bus ID to a freshly-flashed module (which starts with none). |
 | **Calibration** | Teaching a module where home is and how far a full reel turn is. |

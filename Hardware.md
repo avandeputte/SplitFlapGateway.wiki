@@ -22,7 +22,9 @@ Each character cell is a small, self-contained board carrying:
 - a **28BYJ-48 stepper motor** turning the flap reel, through a **ULN2003 driver**, from a
   **separate 12 V motor supply** (the motor is *not* powered from the logic rail);
 - a **Hall-effect sensor** that finds a magnet on the reel to establish the home position;
-- a half-duplex **RS-485 transceiver**, with the driver-enable line on a GPIO.
+- a half-duplex **RS-485 transceiver**, with the driver-enable line on a GPIO;
+- a **DIN-rail clip** and four **pogo pins** on the underside — the module's only
+  electrical connection (see below).
 
 The reel carries the printed flaps — letters, digits, punctuation and a set of solid
 **colour flaps** (red, orange, yellow, green, blue, purple, white). A default reel has
@@ -30,15 +32,19 @@ The reel carries the printed flaps — letters, digits, punctuation and a set of
 
 ## How modules connect
 
-All modules share **one RS-485 bus** — a two-wire differential pair daisy-chained from
-module to module — plus power. A single controller is the bus master. In this project that
-controller is the **[Gateway](Gateway)** (an ESP32); the bus runs at **9600 baud, 8N1**.
+There is **no wiring between modules**. Each module **clips onto a DIN rail**, and four
+**pogo pins** on its underside press against a conductor rail carrying the four shared
+lines: **power (12 V), ground, and the two RS-485 bus signals (A/B)**. Mounting a module
+*is* connecting it — snap it onto the rail and it's on the bus.
+
+A single controller is the bus master. In this project that controller is the
+**[Gateway](Gateway)** (an ESP32); the bus runs at **9600 baud, 8N1**.
 
 ```
-   ┌────────┐   RS-485 (A/B) + 12V + GND, daisy-chained
-   │Gateway │───┬───────┬───────┬───────┬───────┬── … up to 255 modules
-   │ ESP32  │   │       │       │       │       │
-   └────────┘  [M0]    [M1]    [M2]    [M3]    [M4]  …each an ATtiny1616 cell
+    [M0]    [M1]    [M2]    [M3]    [M4]   … up to 255 modules,
+   ══╪╪══════╪╪══════╪╪══════╪╪══════╪╪══   each clipped onto the DIN rail;
+   ────────────────────────────────────    4 pogo pins per module contact the
+   conductor rail:  12V · GND · RS-485 A · RS-485 B  ──── to the Gateway (ESP32)
 ```
 
 Every module runs the **same firmware binary** — there is nothing to change per module
@@ -52,6 +58,7 @@ Adam's original firmware, where each module's ID was compiled in; see the
 | Part | Notes |
 |---|---|
 | Split-flap modules | However many cells you want — a 3 × 15 wall is 45. Built/sourced per [Adam's repo](https://github.com/adamgmakes/SplitFlapDisplay). |
+| **DIN rail + conductor rail** | One per row. The modules clip on; the conductor rail distributes 12 V, GND and the two bus signals to their pogo pins. Per Adam's design. |
 | A **12 V supply** | Sized for your module count (the steppers are the load). See Adam's BOM. |
 | The **[Gateway](Gateway)** board | A Waveshare **ESP32-S3-RS485-CAN** — it has the RS-485 transceiver on board. |
 | A **SerialUPDI programmer** | A cheap USB-serial adapter, to flash each module once. See [Module Firmware](Module-Firmware). |

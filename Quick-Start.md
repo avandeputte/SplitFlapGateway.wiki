@@ -22,8 +22,9 @@ identical for both.
 
 Build or source the split-flap modules from **Adam G Makes'**
 [SplitFlapDisplay repo](https://github.com/adamgmakes/SplitFlapDisplay) — the PCB, printed
-parts, BOM and assembly. Wire them on a shared **RS-485 bus** with a **12 V** supply. See
-**[Hardware](Hardware)**.
+parts, BOM and assembly. The modules **clip onto a DIN rail**; pogo pins on each module
+contact a conductor rail carrying 12 V, ground and the two RS-485 bus signals, so mounting
+a module is all the wiring there is. See **[Hardware](Hardware)**.
 
 ## Step 2 — Flash each module  *(Path A only)*
 
