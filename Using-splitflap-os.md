@@ -9,7 +9,8 @@ options.
 
 - **splitflap-os** (by csader) is the original project: a controller plus a plugin library of
   apps, designed for its own setup.
-- **The [Companion](Companion)** reuses that **app library** through a **behavior-identical
+- **The [Companion](Companion)** ships a **vendored snapshot of that app library**, run
+  through a **behavior-identical
   plugin runtime**, so any splitflap-os app runs unchanged against *this* project's
   [Gateway](Gateway). A conformance test asserts the runtime honours the plugin contract.
 
@@ -27,7 +28,9 @@ needing to know anything about this gateway.
 *(A side-by-side feature grid of every combination — firmwares × drivers — is in
 [Choosing a Configuration](Choosing-a-Configuration).)*
 
-**Use the companion (recommended).** You already have the whole splitflap-os app library,
+**Use the companion (recommended).** You already have a vendored snapshot of the
+splitflap-os app library (the libraries are maintained separately and may diverge over
+time — and you can upload your own apps),
 plus playlists, schedules, triggers, compose, a live view, localization and the Home
 Assistant surfaces. Nothing extra to set up — see [Companion](Companion).
 

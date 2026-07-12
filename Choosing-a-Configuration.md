@@ -6,8 +6,8 @@ The stack is deliberately modular, and the pieces are swappable at two joints:
   compiled in) or the **[Universal Firmware](Module-Firmware)** (one binary for every
   module, IDs assigned at runtime).
 - **What drives the bus and provides content** — **[csader's splitflap-os](Using-splitflap-os)**
-  on a Raspberry Pi, the **[Gateway](Gateway)** alone, or the Gateway **plus the
-  [Companion](Companion)**.
+  on a Raspberry Pi (direct USB-RS485), the **[Gateway](Gateway)** alone, **splitflap-os
+  through the Gateway** (over MQTT), or the Gateway **plus the [Companion](Companion)**.
 
 Every combination below is a working display. They differ in what you get around it —
 and **Universal Firmware → Gateway → Companion is by far the most featureful path**,
@@ -15,72 +15,85 @@ which is why the [Quick Start](Quick-Start) walks that one.
 
 ## The configurations
 
-### A — Original firmware + splitflap-os
+### A / B — splitflap-os, direct (no Gateway)
 
-The classic setup: Adam's per-module firmware, a Raspberry Pi as bus master (USB-RS485),
-and splitflap-os providing the web UI, apps, compose and playlists. Entirely
-Gateway-free. The trade-offs: every module needs its own firmware build (the ID is
-compiled in), and there's no scheduling/trigger system and no REST API.
+The classic setup: a Raspberry Pi as bus master over USB-RS485, splitflap-os providing
+the web UI, apps, compose and playlists. Entirely Gateway-free.
 
-### B — Universal Firmware + splitflap-os
+- **A — with the original firmware**: every module needs its own firmware build (the ID
+  is compiled in).
+- **B — with the Universal Firmware**: flash **one binary to every module** and assign
+  IDs at runtime with the `provision.py` terminal tool on the Pi. splitflap-os is
+  compatible with both firmwares, so nothing else changes.
 
-Same as A, but the modules run the Universal Firmware — so you flash **one binary to
-every module** and assign IDs at runtime with the `provision.py` terminal tool on the
-Pi. splitflap-os is compatible with both firmwares, so nothing else changes. A good
-choice if you like splitflap-os but want to stop compiling per-module firmware.
+Either way (per the splitflap-os README): no scheduling/trigger system, no REST API.
 
-### C — Original firmware + Gateway (± Companion)
+### C / D — Gateway alone (no content engine)
 
-The Gateway can drive original-firmware modules for **display** — text, characters,
-homing. What you lose is everything that depends on Universal-Firmware commands: runtime
-provisioning (IDs are compiled in), the self-tests, and custom flap sets; calibration
-support depends on what the module firmware answers. Fine for an existing original-firmware
-wall you don't want to reflash, with the browser/REST/MQTT/OTA conveniences of the gateway.
+The ESP32 gateway as bus master: provision, calibrate, diagnose and drive the wall from
+its web UI, REST API and MQTT, with OTA updates and quiet hours. No apps, playlists or
+schedules — you send text yourself (browser, automation, anything speaking REST/MQTT).
 
-### D — Universal Firmware + Gateway (no Companion)
+- **C — with the original firmware**: display driving (text, characters, homing) works;
+  everything that depends on Universal-Firmware commands doesn't — runtime provisioning,
+  self-tests, custom flap sets — and calibration depends on what the firmware answers.
+  Fine for an existing wall you don't want to reflash.
+- **D — with the Universal Firmware**: the full hardware toolkit, including the
+  provisioning UI and the calibration wizard.
 
-The full hardware experience with no extra host: provision, calibrate, diagnose and drive
-the wall from the gateway's web UI, REST API and MQTT, with OTA updates and quiet hours.
-No *content engine* though — no apps, playlists or schedules; you send text yourself (from
-the browser, an automation, or anything that can speak REST/MQTT).
+### E / F — splitflap-os through the Gateway (over MQTT)
 
-### E — Universal Firmware + Gateway + Companion ★ recommended
+A hybrid: the **Gateway owns the bus**, and **splitflap-os provides the content**,
+driving the display through the gateway's MQTT transport instead of a USB-RS485 adapter.
+You get splitflap-os's apps, compose and playlists *plus* the gateway's web UI, REST
+API, OTA and quiet hours — at the cost of running both a Pi and an ESP32.
 
-Everything in D, plus the whole content layer: the splitflap-os app library, playlists,
-schedules, triggers, localization, resume-after-restart — and the Home Assistant surfaces
-(sidebar app, HACS integration, Vestaboard-compatible API, MCP server for LLM control).
+- **E — with the original firmware**: the same firmware caveats as C.
+- **F — with the Universal Firmware**: module provisioning and calibration now happen in
+  the gateway's web UI — nicer than the terminal tool.
 
-> **Also possible:** splitflap-os can drive **through the Gateway over MQTT** instead of a
-> USB-RS485 adapter (the gateway owns the bus; splitflap-os provides content). And in any
-> gateway-based configuration, the **[Matrix Portal Gateway](Matrix-Portal-Gateway)**
-> substitutes for the modules *and* gateway with an LED matrix.
+### G — Universal Firmware + Gateway + Companion ★ recommended
+
+Everything in D, plus the whole content layer: a vendored snapshot of the splitflap-os
+app library (plus **your own uploaded apps**), playlists, schedules, triggers,
+localization, resume-after-restart — and the Home Assistant surfaces (sidebar app, HACS
+integration, Vestaboard-compatible API, MCP server for LLM control).
+
+*(The Companion also runs against original-firmware modules — the content layer doesn't
+care — with the same hardware-tooling caveats as C.)*
+
+> **No mechanical build?** In any gateway-based configuration (C–G), the
+> **[Matrix Portal Gateway](Matrix-Portal-Gateway)** substitutes for the modules *and*
+> the gateway with an LED matrix.
 
 ## Feature grid
 
-| Feature | A<br>Orig + sfOS | B<br>Univ + sfOS | C<br>Orig + GW | D<br>Univ + GW | **E ★**<br>**Univ + GW + Companion** |
-|---|:-:|:-:|:-:|:-:|:-:|
-| **Bus controller hardware** | Pi + USB-RS485 | Pi + USB-RS485 | ESP32 | ESP32 | ESP32 (+ any Docker/HA host) |
-| Flash every module with one binary | — | ✅ | — | ✅ | ✅ |
-| Assign module IDs at runtime | — | ✅ ¹ | — | ✅ (web UI) | ✅ (web UI) |
-| Calibration tooling | ✅ | ✅ | ⚠️ ² | ✅ (wizard) | ✅ (wizard) |
-| Module self-tests (Hall / mechanical) | — | ⚠️ ³ | — | ✅ | ✅ |
-| Custom flap sets | — | ⚠️ ³ | — | ✅ | ✅ |
-| Live board preview in the browser | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Type a message from the browser | ✅ | ✅ | ✅ | ✅ | ✅ (click-to-type grid) |
-| Content apps (weather, stocks, …) | ✅ | ✅ | — | — | ✅ (same app library) |
-| Playlists | ✅ | ✅ | — | — | ✅ (+ per-entry settings) |
-| Run apps/playlists on a schedule | — ⁴ | — ⁴ | — | — | ✅ |
-| Event triggers (ISS, games, weather) | — ⁴ | — ⁴ | — | — | ✅ |
-| Localization (translated apps, locale formats) | — | — | — | — | ✅ |
-| Quiet hours | — | — | ✅ | ✅ | ✅ |
-| REST API | — | — | ✅ | ✅ | ✅ (gateway + companion) |
-| MQTT + Home Assistant device | ✅ | ✅ | ✅ | ✅ | ✅ (gateway + companion devices) |
-| HA sidebar app + HACS entities | — | — | — | — | ✅ |
-| Vestaboard-compatible API | — | — | — | — | ✅ |
-| MCP server (LLM control) | — | — | — | — | ✅ |
-| OTA update of the bus controller | — ⁵ | — ⁵ | ✅ | ✅ | ✅ |
-| Settings survive a host reinstall | — | — | ✅ ⁶ | ✅ ⁶ | ✅ (mirrored to the gateway) |
-| Resume what was playing after a restart | — | — | — | — | ✅ |
+| Feature | A<br>Orig<br>+sfOS | B<br>Univ<br>+sfOS | C<br>Orig<br>+GW | D<br>Univ<br>+GW | E<br>Orig+GW<br>+sfOS | F<br>Univ+GW<br>+sfOS | **G ★**<br>**Univ+GW**<br>**+Companion** |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **Hardware you run** | Pi | Pi | ESP32 | ESP32 | ESP32 + Pi | ESP32 + Pi | ESP32 + Docker/HA host |
+| Flash every module with one binary | — | ✅ | — | ✅ | — | ✅ | ✅ |
+| Assign module IDs at runtime | — | ✅ ¹ | — | ✅ (web UI) | — | ✅ (web UI) | ✅ (web UI) |
+| Calibration tooling | ✅ | ✅ | ⚠️ ² | ✅ (wizard) | ⚠️ ² | ✅ (wizard) | ✅ (wizard) |
+| Module self-tests (Hall / mechanical) | — | ⚠️ ³ | — | ✅ | — | ✅ | ✅ |
+| Custom flap sets | — | ⚠️ ³ | — | ✅ | — | ✅ | ✅ |
+| Live board preview in the browser | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Send text from the browser | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Compose — click-to-type grid, colour tiles | ✅ | ✅ | — | — | ✅ | ✅ | ✅ |
+| Content apps (weather, stocks, …) | ✅ | ✅ | — | — | ✅ | ✅ | ✅ ⁷ |
+| Upload your own apps from the browser (`.zip`) | — ⁴ | — ⁴ | — | — | — ⁴ | — ⁴ | ✅ |
+| Playlists | ✅ | ✅ | — | — | ✅ | ✅ | ✅ (+ per-entry settings) |
+| Run apps/playlists on a schedule | — ⁴ | — ⁴ | — | — | — ⁴ | — ⁴ | ✅ |
+| Event triggers (ISS, games, weather) | — ⁴ | — ⁴ | — | — | — ⁴ | — ⁴ | ✅ |
+| Localization (translated apps, locale formats) | — | — | — | — | — | — | ✅ |
+| Quiet hours | — | — | ✅ | ✅ | ✅ | ✅ | ✅ |
+| REST API | — | — | ✅ | ✅ | ✅ (gateway) | ✅ (gateway) | ✅ (gateway + companion) |
+| MQTT + Home Assistant device | ✅ | ✅ | ✅ | ✅ | ✅ (both) | ✅ (both) | ✅ (both) |
+| HA sidebar app + HACS entities | — | — | — | — | — | — | ✅ |
+| Vestaboard-compatible API | — | — | — | — | — | — | ✅ |
+| MCP server (LLM control) | — | — | — | — | — | — | ✅ |
+| OTA update of the bus controller | — ⁵ | — ⁵ | ✅ | ✅ | ✅ ⁵ | ✅ ⁵ | ✅ |
+| Settings survive a host reinstall | — | — | ✅ ⁶ | ✅ ⁶ | ✅ ⁶ | ✅ ⁶ | ✅ (mirrored to the gateway) |
+| Resume what was playing after a restart | — | — | — | — | — | — | ✅ |
 
 **Notes**
 
@@ -93,9 +106,13 @@ schedules, triggers, localization, resume-after-restart — and the Home Assista
 4. Per the splitflap-os README at the time of writing; check
    [csader/splitflap-os](https://github.com/csader/splitflap-os) for its current
    feature set.
-5. The Pi updates like any Linux host (`git pull` / reinstall) — not OTA in the
-   firmware sense.
-6. Gateway settings (WiFi, MQTT, grid, calibration backup) live on the ESP32 itself.
+5. The gateway updates OTA; the Pi (the splitflap-os host) updates like any Linux box
+   (`git pull` / reinstall).
+6. Gateway settings (WiFi, MQTT, grid, calibration backup) live on the ESP32 itself;
+   splitflap-os's own content settings live on its Pi.
+7. The companion ships a **vendored snapshot** of the splitflap-os app library and runs
+   apps in the splitflap-os plugin format unchanged (plus your own uploads). The two
+   projects' libraries are maintained separately and may diverge over time.
 
 ## Switching later
 
@@ -103,11 +120,13 @@ The joints are designed so you can move along the grid without redoing everythin
 
 - **A → B:** reflash the modules with the Universal Firmware (once each), provision IDs.
   Keep splitflap-os exactly as it is.
-- **B → D/E:** replace the Pi's USB-RS485 with the Gateway on the same rail. Your modules,
+- **A/B → E/F:** add the Gateway as bus master and switch splitflap-os's transport to
+  the gateway's MQTT. Modules untouched.
+- **B/F → D/G:** the Gateway replaces the Pi's USB-RS485 on the same rail. Your modules,
   IDs and calibration are untouched — they live in the modules' EEPROM.
-- **D → E:** run the Companion (Docker or the HA app) and point it at the gateway. The
+- **D → G:** run the Companion (Docker or the HA app) and point it at the gateway. The
   gateway keeps working standalone if the companion is down.
-- **E without hardware:** swap modules + gateway for the
+- **G without hardware:** swap modules + gateway for the
   [Matrix Portal Gateway](Matrix-Portal-Gateway); the companion can't tell.
 
 ---

@@ -28,8 +28,8 @@ Two branches keep the whole thing flexible:
   gateway; the companion can't tell the difference. Great for trying the full stack, or as an
   LED-matrix display in its own right.
 - **Don't want the companion?** You can drive the gateway with
-  **[csader's splitflap-os](Using-splitflap-os)** instead — the same app library, a different
-  content engine. Every viable mix is compared in
+  **[csader's splitflap-os](Using-splitflap-os)** instead — a compatible app library, a
+  different content engine. Every viable mix is compared in
   **[Choosing a Configuration](Choosing-a-Configuration)**.
 
 ## Start here

@@ -40,7 +40,8 @@ README.
 
 ![Apps, the live board, and a running playlist (made-up data)](companion-apps.png)
 
-- **Apps** — a tile grid of the whole [splitflap-os](Using-splitflap-os) app library. One tap
+- **Apps** — a tile grid of a vendored [splitflap-os](Using-splitflap-os) app library
+  snapshot. One tap
   runs an app; a live "▶ running" marker shows what's on. An **App Library** lets you add or
   remove apps, or **upload your own** as a `.zip`.
 - **Live view + Home all** — the board mirrors exactly what's on the wall, updated in real
