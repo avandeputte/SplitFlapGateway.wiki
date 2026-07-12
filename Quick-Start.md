@@ -40,12 +40,26 @@ Easiest from the gateway's web UI once step 4 is done: **assign each module a bu
 
 ## Step 4 — Set up the Gateway  *(everyone)*
 
-- **Path A:** flash the ESP32 gateway, join it to WiFi, set your grid size.
-- **Path B:** flash the **[Matrix Portal Gateway](Matrix-Portal-Gateway)** instead — same
-  steps, no modules to provision.
+**Path A:** flash the ESP32 gateway over USB. **Path B:** flash the
+**[Matrix Portal Gateway](Matrix-Portal-Gateway)** instead — same steps from here on, no
+modules to provision.
 
-Then open **http://splitflap-gw.local**, and use the **Display** tab to send text — you
-should see the wall move. → **[Gateway](Gateway)**
+A fresh gateway knows no WiFi, so it **raises its own access point** to get you started:
+
+1. Join the WiFi network **`Split-Flap-GW`**, password **`12345678`**.
+   *(Matrix Portal: the AP is named after its hostname, e.g. `splitflap-gw-a3f19c`.)*
+2. Open **http://192.168.4.1** → **Settings → WiFi** → enter your SSID and password →
+   **Save WiFi**. It reboots onto your LAN and the setup AP disappears.
+3. Reconnect your phone/laptop to your own WiFi and open **http://splitflap-gw.local**.
+
+> **`.local` not loading?** mDNS doesn't work on every network (different VLAN, guest/IoT
+> SSID, blocked multicast, Windows, VMs, containers). Find the gateway's **IP address** in
+> your router's DHCP/attached-devices list — look for the host **`splitflap-gw`** — and use
+> `http://<that-ip>` instead. Give it a **DHCP reservation** while you're there.
+> → **[Finding it on your network](Gateway#finding-it-on-your-network)**
+
+Then set **rows × columns** in **Settings → Display Layout**, and use the **Display** tab to
+send text — the wall should move. → **[Gateway](Gateway)**
 
 > ✅ **Checkpoint:** you can show text from the gateway's web UI. The hardware works. If you
 > only wanted a manually-driven display, you're done.
@@ -57,21 +71,50 @@ gateway (`GATEWAY_URL`) and open its UI. → **[Companion](Companion)**
 
 ```bash
 docker run -d --name splitflap-companion -p 8000:8000 \
-  -e GATEWAY_URL=http://splitflap-gw.local -v companion-data:/data \
+  -e GATEWAY_URL=http://192.168.1.42 -v companion-data:/data \
   ghcr.io/avandeputte/splitflap-gateway-companion:latest
 ```
 
-Run a clock or weather app, build a **playlist**, set a **schedule**. The gateway now shows a
-**Companion** tab, and the companion shows the gateway's tabs.
+Use the gateway's **IP** here — a container often can't resolve `.local`. Then open
+**http://<docker-host>:8000**, run a clock or weather app, build a **playlist**, set a
+**schedule**. The gateway now shows a **Companion** tab, and the companion shows the
+gateway's tabs.
 
+> **Running Home Assistant?** Don't use Docker — install the companion as an **App** instead
+> (step 6). It's the same software, with the config UI and the sidebar done for you.
+>
 > Prefer csader's original engine? See **[Using splitflap-os](Using-splitflap-os)**.
 
 ## Step 6 — Home Assistant  *(optional)*
 
-Install the companion as a **Home Assistant app** (sidebar UI) and add the **HACS
-integration** for entities and automations — App/Playlist selects, a *Showing* sensor, and a
-`splitflap.message` service with timed auto-revert. There's also an MQTT device, a
-Vestaboard-compatible API, and an MCP server for LLM control. → **[Home Assistant](Home-Assistant)**
+Two pieces, and they're independent — install either or both.
+
+### 6a. The Companion as an **App** (the UI, in the sidebar)
+
+> Home Assistant renamed add-ons to **Apps**. Requires a Supervisor install (HA OS or
+> Supervised) — Home Assistant *Container* users should use the Docker command in step 5.
+
+1. **Settings → Apps → App Store** → the **⋮** menu (top right) → **Repositories**.
+2. Paste `https://github.com/avandeputte/SplitFlapGatewayCompanion` → **Add** → **Close**.
+3. The store now lists **SplitFlap Gateway Companion** (stable) and a **Beta** entry. Pick
+   one → **Install** (it pulls a prebuilt image; no build).
+4. Open the **Configuration** tab and set **`gateway_url`** — e.g. `http://192.168.1.42`.
+   *(Use the IP; the add-on container may not resolve `.local`.)*
+5. Back on the **Info** tab: turn on **Show in sidebar**, then **Start**.
+6. **Open Web UI** — the companion, inside Home Assistant.
+
+### 6b. The **HACS integration** (entities & automations)
+
+1. In **HACS**, open the **⋮** menu → **Custom repositories**.
+2. Repository `https://github.com/avandeputte/SplitFlapGatewayCompanion`, type
+   **Integration** → **Add**.
+3. Search HACS for **SplitFlap** → **Download** → **restart Home Assistant**.
+4. **Settings → Devices & Services → + Add Integration → SplitFlap**, and enter the
+   **companion's** URL (not the gateway's) — `http://<companion-host>:8000`. Running it as
+   an App? Use the App's own address, shown on its Info tab.
+
+You get **App** and **Playlist** selects, a **Showing** sensor, Clear/Stop/Home buttons, and
+a `splitflap.message` service with timed auto-revert:
 
 ```yaml
 action:
@@ -80,6 +123,9 @@ action:
       text: "Welcome home"
       seconds: 20
 ```
+
+There's also an MQTT device, a Vestaboard-compatible API, and an MCP server for LLM control.
+→ **[Home Assistant](Home-Assistant)** for all five.
 
 ---
 

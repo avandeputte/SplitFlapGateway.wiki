@@ -44,7 +44,7 @@ clock, `eesave` on, SerialUPDI at 57600 baud).
 A freshly flashed module has **no ID** (it reports `255`) and doesn't answer numeric
 commands. Instead it **advertises its serial number** on the bus every 10–15 seconds. You
 assign it a bus ID with the included `provision.py` tool (run on the gateway host or any
-serial host), **or** — much easier — from the **[Gateway's](Gateway#provision) Provision
+serial host), **or** — much easier — from the **[Gateway's](Gateway#the-web-ui-tab-by-tab) Provision
 tab** in the web UI, which does the same thing with a point-and-click flow.
 
 The flow, either way:
@@ -67,7 +67,7 @@ addressed. To start over, **de-provision** a module (or all) and it returns to a
 
 Calibration teaches each module where "home" is and how far a full reel turn is, so the
 right flap lands dead center. Again this is easiest from the **[Gateway's Calibration
-tab](Gateway#calibration)** (it has a guided wizard), but the underlying steps are:
+tab](Gateway#the-web-ui-tab-by-tab)** (it has a guided wizard), but the underlying steps are:
 
 - **Count steps per revolution** — the module measures a full turn automatically.
 - **Set the home offset** — nudge so the blank flap sits centered at home.
@@ -100,8 +100,16 @@ The default 64-flap reel is:
 ```
 
 The seven lowercase letters at the end are the **colour flaps** (red, orange, yellow,
-green, blue, purple, white). The set is configurable per module and stored in EEPROM, so a
-reel with a different character layout still maps text correctly.
+green, blue, purple, white).
+
+Both the **flap count** and the **character set** are configurable per module and stored in
+EEPROM (v31+) — so you can print a reel with `É`, `Ö` or `Ñ` on it, or a shorter reel with
+no punctuation, and text still lands on the right flap. This is one of the Universal
+Firmware's biggest departures from the original, and it's what makes the companion's
+translated apps show up as words rather than blanks.
+
+→ **[Flaps & character sets](Flaps-and-Character-Sets)** — how to set it, the 64-flap
+budget, and starter sets per locale.
 
 ---
 **Next:** [Gateway →](Gateway)

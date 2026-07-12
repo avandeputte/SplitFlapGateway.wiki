@@ -36,12 +36,13 @@ The ESP32 gateway as bus master: provision, calibrate, diagnose and drive the wa
 its web UI, REST API and MQTT, with OTA updates and quiet hours. No apps, playlists or
 schedules — you send text yourself (browser, automation, anything speaking REST/MQTT).
 
-- **C — with the original firmware**: display driving (text, characters, homing) works;
-  everything that depends on Universal-Firmware commands doesn't — runtime provisioning,
-  self-tests, custom flap sets — and calibration depends on what the firmware answers.
-  Fine for an existing wall you don't want to reflash.
-- **D — with the Universal Firmware**: the full hardware toolkit, including the
-  provisioning UI and the calibration wizard.
+- **C — with the original firmware**: display driving (text, characters, homing) **and the
+  full calibration UI** — including the guided wizard — work, because calibration uses only
+  original-protocol commands.² What you don't get is what depends on newer firmware:
+  runtime provisioning, the module self-tests, and custom flap sets. Fine for an existing
+  wall you don't want to reflash.
+- **D — with the Universal Firmware**: the full hardware toolkit — everything in C, plus the
+  provisioning UI, the self-tests and the flap-set editor.
 
 ### E / F — splitflap-os through the Gateway (over MQTT)
 
@@ -75,9 +76,9 @@ care — with the same hardware-tooling caveats as C.)*
 | **Hardware you run** | Pi | Pi | ESP32 | ESP32 | ESP32 + Pi | ESP32 + Pi | ESP32 + Docker/HA host |
 | Flash every module with one binary | — | ✅ | — | ✅ | — | ✅ | ✅ |
 | Assign module IDs at runtime | — | ✅ ¹ | — | ✅ (web UI) | — | ✅ (web UI) | ✅ (web UI) |
-| Calibration tooling | ✅ | ✅ | ⚠️ ² | ✅ (wizard) | ⚠️ ² | ✅ (wizard) | ✅ (wizard) |
+| Calibration tooling | ✅ | ✅ | ✅ (wizard) ² | ✅ (wizard) | ✅ (wizard) ² | ✅ (wizard) | ✅ (wizard) |
 | Module self-tests (Hall / mechanical) | — | ⚠️ ³ | — | ✅ | — | ✅ | ✅ |
-| Custom flap sets | — | ⚠️ ³ | — | ✅ | — | ✅ | ✅ |
+| [Custom flap sets](Flaps-and-Character-Sets) | — | ⚠️ ³ | — | ✅ | — | ✅ | ✅ |
 | Live board preview in the browser | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Send text from the browser | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Compose — click-to-type grid, colour tiles | ✅ | ✅ | — | — | ✅ | ✅ | ✅ |
@@ -86,7 +87,7 @@ care — with the same hardware-tooling caveats as C.)*
 | Playlists | ✅ | ✅ | — | — | ✅ | ✅ | ✅ (+ per-entry settings) |
 | Run apps/playlists on a schedule | — ⁴ | — ⁴ | — | — | — ⁴ | — ⁴ | ✅ |
 | Event triggers (ISS, games, weather) | — ⁴ | — ⁴ | — | — | — ⁴ | — ⁴ | ✅ |
-| Localization (translated apps, locale formats) | — | — | — | — | — | — | ✅ |
+| [Localization](Flaps-and-Character-Sets) (translated apps, locale formats) | — | — | — | — | — | — | ✅ |
 | Quiet hours | — | — | ✅ | ✅ | ✅ | ✅ | ✅ |
 | REST API | — | — | ✅ | ✅ | ✅ (gateway) | ✅ (gateway) | ✅ (gateway + companion) |
 | MQTT + Home Assistant device | ✅ | ✅ | ✅ | ✅ | ✅ (both) | ✅ (both) | ✅ (both) |
@@ -101,8 +102,13 @@ care — with the same hardware-tooling caveats as C.)*
 
 1. Via the `provision.py` terminal tool on the Pi — splitflap-os's own UI doesn't
    provision; the tool ships with the [Universal Firmware](Module-Firmware).
-2. The gateway's calibration UI issues Universal-Firmware commands; how much works
-   against the original firmware depends on which commands that firmware answers.
+2. **Calibration is fully compatible with the original firmware.** The gateway's Calibration
+   tab — measure the revolution, set the home offset, nudge, set total steps, drive to a raw
+   step, tune the per-flap map, and the guided wizard — issues only the original protocol's
+   calibration commands (`c` `o` `s` `t` `g` `w` `h` `d`), and every EEPROM field it touches
+   (home offset, total steps, the 64-entry flap map) is an original-layout field that has
+   never moved. The only place the gateway's UI checks the firmware version at all is the
+   flap-set editor (v31+).
 3. The firmware supports it (raw bus commands); there's no UI for it in splitflap-os —
    the gateway's Modules/Calibration tabs are the UI for these.
 4. Per the splitflap-os README at the time of writing; check

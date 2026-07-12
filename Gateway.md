@@ -7,9 +7,9 @@ has no notion of "a weather app" or "a playlist"; that's the [Companion's](Compa
 
 > **Repo:** [github.com/avandeputte/SplitFlapGateway](https://github.com/avandeputte/SplitFlapGateway)
 > · board: Waveshare **ESP32-S3-RS485-CAN** (RS-485 transceiver on board) · reach it at
-> **http://splitflap-gw.local**
+> **http://splitflap-gw.local** — or by IP, [see below](#finding-it-on-your-network)
 
-![The gateway's Modules tab](gateway-modules.png)
+![The gateway's dashboard — the Modules tab](gateway-modules.png)
 
 ## 1. Flash it
 
@@ -28,15 +28,51 @@ from the Settings tab — upload the app-only `firmware.bin` (never the factory 
 
 ## 2. Join it to WiFi
 
-On first boot, with no WiFi stored, the gateway raises its own access point:
+The gateway ships with **no WiFi credentials**, so it can't be on your network yet. It
+solves that itself: whenever it is *not* connected as a station, it raises its own **fallback
+access point** — on first boot, and again any time it later loses your WiFi.
 
-1. Join the WiFi network **`Split-Flap-GW`** (password **`12345678`**).
-2. Open **http://192.168.4.1**.
-3. Go to **Settings → WiFi**, enter your network's SSID and password, **Save WiFi**.
+1. From a phone or laptop, join the WiFi network **`Split-Flap-GW`** — password
+   **`12345678`**. (It's an open-to-anyone-nearby setup AP, which is why it goes away as
+   soon as the gateway is on your LAN.)
+2. Browse to **http://192.168.4.1** — the gateway's full web UI, served by the AP itself.
+3. **Settings → WiFi**: enter your network's **SSID** and **password**, then **Save WiFi**.
+4. The gateway reboots, joins your LAN, and the setup AP **shuts off** — so your phone drops
+   back to your normal WiFi. Reconnect your phone/laptop to your own network and carry on
+   there.
 
-It joins your LAN and the setup AP shuts off. From then on, reach the UI at
-**http://splitflap-gw.local** (or the IP shown on the **Status** page). The AP only comes
-back if the gateway loses your WiFi.
+> **2.4 GHz only.** The ESP32 has no 5 GHz radio. If your router publishes one SSID for both
+> bands, it's usually fine — but if the gateway can't see your network, that's the first
+> thing to check.
+
+### Finding it on your network
+
+Once it's on your LAN, the gateway advertises itself over **mDNS** as
+**http://splitflap-gw.local**. That's the easy address — but mDNS is a *best-effort*
+convenience, not a guarantee. It commonly doesn't resolve when:
+
+- your client is on a **different VLAN / subnet** from the gateway (mDNS doesn't route), or
+  the network has an isolated **IoT/guest SSID**;
+- the router or AP **blocks multicast / "client isolation"** is on (common on mesh systems);
+- you're on **Windows**, on a **Docker container** or a **VM**, or on a corporate VPN — none
+  of which reliably resolve `.local`;
+- a **Home Assistant container** is doing the lookup (this is why the companion's
+  `gateway_url` is often happier with an IP).
+
+**If `splitflap-gw.local` doesn't load, use the IP address instead.** To find it:
+
+- **From the gateway itself** — while still on the setup AP, the **Status** tab shows the IP
+  it got. Or watch the USB serial console at boot (115200 baud); it prints the IP.
+- **From your router** — open its admin page and look at the DHCP client / "attached
+  devices" list for a host named **`splitflap-gw`**. This is the most reliable route, and
+  while you're there it's worth giving the gateway a **DHCP reservation** so the address
+  never changes.
+- **By scanning** — e.g. `ping splitflap-gw.local`, or `arp -a`, or `nmap -sn 192.168.1.0/24`
+  on your subnet.
+
+Then use `http://<that-ip>` everywhere this wiki says `http://splitflap-gw.local` —
+including the companion's `GATEWAY_URL` / `gateway_url`. A reserved IP is the setup least
+likely to surprise you later.
 
 ## 3. Set the grid
 
@@ -46,7 +82,7 @@ reads it from here, so you set the grid **once**, on the gateway.
 
 ## The web UI, tab by tab
 
-![The Modules tab, with made-up serials](gateway-modules.png)
+![The Display tab — the live wall, and boxes to send text or a single character](gateway-display.png)
 
 - **Modules** — a grid of every known module: ID, serial, the character it's showing, and
   firmware version. The list is *sticky* — it survives reboots and only drops a module after
@@ -57,7 +93,7 @@ reads it from here, so you set the grid **once**, on the gateway.
   across the modules, a single character (to one module or broadcast), or a specific flap by
   index.
 - **Provision** — discover unprovisioned modules, home one by serial to identify it
-  physically, assign IDs, and de-provision. (This is the UI for [provisioning](Module-Firmware#provisioning).)
+  physically, assign IDs, and de-provision. (This is the UI for [provisioning](Module-Firmware#2-provisioning).)
 - **Calibration** — a picker grid matching your layout: edit and save each module's home
   offset and total steps, nudge live, **Count Steps**, tune the per-flap map, and run a
   guided **Calibration Wizard**.

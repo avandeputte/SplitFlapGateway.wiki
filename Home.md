@@ -17,6 +17,7 @@ build the layers you need.
 |---|---|---|
 | **[Hardware](Hardware)** | The physical split-flap modules — Adam G Makes' design (ATtiny1616, stepper, Hall sensor, RS-485). | Required (unless you use the Matrix Portal below) |
 | **[Module firmware](Module-Firmware)** | The Universal Firmware each module runs. Flash once; identity is assigned later. | Required for real modules |
+| **[Flaps & character sets](Flaps-and-Character-Sets)** | What's printed on your reels — the flap count and character set are configurable per module. | Optional (defaults work) |
 | **[Gateway](Gateway)** | An ESP32 that bridges your network to the module bus, with a web UI to provision, calibrate and drive the wall. | Required |
 | **[Companion](Companion)** | The content app: apps, playlists, schedules, triggers, compose, a live view. | Optional but recommended |
 | **[Home Assistant](Home-Assistant)** | Add-on, HACS integration, MQTT device, Vestaboard API, MCP server. | Optional |
@@ -43,12 +44,13 @@ end-to-end path, with every optional step clearly marked.
 2. **[Choosing a Configuration](Choosing-a-Configuration)** — every viable mix of firmware × driver, with a feature grid
 3. **[Hardware](Hardware)** — Adam G Makes' split-flap modules; what to build or buy
 4. **[Module Firmware](Module-Firmware)** — flash, provision, calibrate a module
-5. **[Gateway](Gateway)** — flash the ESP32, join WiFi, tour the web UI
-6. **[Matrix Portal Gateway](Matrix-Portal-Gateway)** — the no-hardware alternative
-7. **[Companion](Companion)** — the content app: install and use it
-8. **[Home Assistant](Home-Assistant)** — five ways to use it from HA
-9. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
-10. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
+5. **[Flaps & Character Sets](Flaps-and-Character-Sets)** — flap count, custom reels, localization
+6. **[Gateway](Gateway)** — flash the ESP32, join WiFi, tour the web UI
+7. **[Matrix Portal Gateway](Matrix-Portal-Gateway)** — the no-hardware alternative
+8. **[Companion](Companion)** — the content app: install and use it
+9. **[Home Assistant](Home-Assistant)** — five ways to use it from HA
+10. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
+11. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
 
 ---
 

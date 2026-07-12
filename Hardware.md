@@ -49,7 +49,7 @@ A single controller is the bus master. In this project that controller is the
 
 Every module runs the **same firmware binary** — there is nothing to change per module
 before flashing. A module's identity (its **bus ID**, e.g. "module 0") is assigned later,
-at runtime, by [provisioning](Module-Firmware#provisioning). That's the key difference from
+at runtime, by [provisioning](Module-Firmware#2-provisioning). That's the key difference from
 Adam's original firmware, where each module's ID was compiled in; see the
 [Module Firmware](Module-Firmware) page.
 

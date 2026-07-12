@@ -42,9 +42,19 @@ pio run -t upload        # build + flash over USB (double-tap RESET if the port 
 pio device monitor       # 115200 baud, native USB CDC
 ```
 
-WiFi works like the real gateway: on first boot it raises a SoftAP setup page; once you save
-a network from the UI, it joins your LAN. From there it's the same web UI as the
-[Gateway](Gateway) — same tabs, same settings.
+WiFi works like the real [Gateway](Gateway#2-join-it-to-wifi) — with one difference: its
+**hostname is configurable**, and the fallback AP is *named after it*.
+
+1. On first boot it raises an access point called **`splitflap-gw-<6 hex digits>`** (derived
+   from the board's MAC — e.g. `splitflap-gw-a3f19c`), password **`12345678`**.
+2. Join it, open **http://192.168.4.1**, and save your SSID + password in **Settings → WiFi**.
+3. It joins your LAN and the AP shuts off. Reach it at **http://<that-hostname>.local** —
+   and you can change the hostname to something friendlier in Settings.
+
+The same **mDNS caveats apply**: if `.local` doesn't resolve on your network, find the board's
+IP in your router's DHCP client list (look for the hostname above) and use that instead —
+see [Finding it on your network](Gateway#finding-it-on-your-network). From there it's the
+same web UI as the gateway — same tabs, same settings.
 
 ## What's emulated (and what isn't)
 

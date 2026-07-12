@@ -8,7 +8,7 @@ hand, and mirrors the wall in a **live view**.
 
 > **Repo:** [github.com/avandeputte/SplitFlapGatewayCompanion](https://github.com/avandeputte/SplitFlapGatewayCompanion)
 
-![The Companion's Apps tab](companion-apps.png)
+![The Companion's Apps tab — a playlist running, the live board mirroring the wall](companion-apps.png)
 
 It runs on a separate machine from the gateway (a Raspberry Pi, a NAS, a home server, or as
 a Home Assistant app), and drives the display over the gateway's REST API. It's **optional** —
@@ -18,10 +18,15 @@ the project comes alive.
 ## Install
 
 The only thing you must configure is **`GATEWAY_URL`** — where your gateway is. The companion
-reads the grid size and everything else from the gateway.
+reads the grid size and everything else from the gateway. It **refuses to start** without it.
 
-**Home Assistant** users: install it as an app — see **[Home Assistant](Home-Assistant)**;
-it's the easiest path and puts the UI in your sidebar.
+> Use the gateway's **IP address**, not `splitflap-gw.local`. The companion runs in a
+> container, and containers frequently can't resolve mDNS names.
+> → [Finding the gateway's IP](Gateway#finding-it-on-your-network)
+
+**Home Assistant** users: install it as an app — see
+**[Home Assistant → The app](Home-Assistant#1-the-app-add-on)** for the step-by-step; it's
+the easiest path and puts the UI in your sidebar.
 
 **Docker** (anywhere else):
 
@@ -38,16 +43,16 @@ README.
 
 ## What's in it
 
-![Apps, the live board, and a running playlist (made-up data)](companion-apps.png)
-
 - **Apps** — a tile grid of a vendored [splitflap-os](Using-splitflap-os) app library
   snapshot. One tap
   runs an app; a live "▶ running" marker shows what's on. An **App Library** lets you add or
   remove apps, or **upload your own** as a `.zip`.
 - **Live view + Home all** — the board mirrors exactly what's on the wall, updated in real
   time. **⌂ Home all** returns every module home.
-- **Compose** — a click-to-type grid with colour tiles and every transition style. Type a
-  message, pick how it flips onto the board, push it.
+- **Compose** — a click-to-type grid with colour tiles and every transition style. Click a
+  cell, type, and each keystroke lands on that module; push the whole grid to the wall.
+
+  ![Compose — the click-to-type grid](companion-compose.png)
 - **Playlists** — sequence apps and messages with per-entry durations; save, run, loop. The
   same app can appear more than once with **different settings** (e.g. weather for two cities
   in two languages).
@@ -66,6 +71,11 @@ changes translated words, date order, number format and 12h/24h clock for any ap
 🌐 badge. **Currency and public holidays follow your Location** (down to province/state), not
 the language — and both Language and Location are overridable **per app** and **per playlist
 entry**, so one playlist can show Paris in French and Tokyo in Japanese back to back.
+
+Whether those words can actually be *shown* depends on what's printed on your reels: `É` only
+appears if a flap carries `É`. The [Universal Firmware](Module-Firmware) lets you print and
+configure your own character set — see **[Flaps & character
+sets](Flaps-and-Character-Sets)**.
 
 ## The gateway, in one place
 

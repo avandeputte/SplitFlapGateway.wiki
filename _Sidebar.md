@@ -7,6 +7,7 @@
 **Build it**
 - [Hardware](Hardware)
 - [Module Firmware](Module-Firmware)
+- [Flaps & Character Sets](Flaps-and-Character-Sets)
 - [Gateway](Gateway)
 - [Matrix Portal Gateway](Matrix-Portal-Gateway)
 

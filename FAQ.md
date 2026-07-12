@@ -5,7 +5,7 @@
 | Term | What it means |
 |---|---|
 | **Module** | One split-flap character cell — an ATtiny1616 board with a reel, stepper and Hall sensor. |
-| **Reel / flaps** | The printed flaps on a module. A default reel has 64 flaps, including 7 colour flaps. |
+| **Reel / flaps** | The printed flaps on a module. A default reel has 64 flaps, including 7 colour flaps. The count and characters are [configurable](Flaps-and-Character-Sets). |
 | **Bus / RS-485** | The shared serial pair all modules sit on, carried by the DIN conductor rail (with 12 V and ground) that modules contact via pogo pins. 9600 baud. |
 | **Gateway** | The ESP32 that bridges your network to the bus and serves the web UI. |
 | **Provisioning** | Assigning a bus ID to a freshly-flashed module (which starts with none). |
@@ -23,11 +23,37 @@ matrix and behaves exactly like a real gateway. It's the fastest way to try ever
 
 **Do I need the Companion?**
 No — the [Gateway](Gateway) can show text on its own from its web UI. The companion is what
-adds apps, playlists, schedules and the Home Assistant surfaces. Most people want it.
+adds apps, playlists, schedules and the Home Assistant surfaces.
 
 **Do I need Home Assistant?**
 No. It's one of several optional ways to drive the companion. See
 [Home Assistant](Home-Assistant).
+
+**How do I get the gateway onto my WiFi in the first place?**
+It raises its own access point when it has no network: join **`Split-Flap-GW`** (password
+**`12345678`**), open **http://192.168.4.1**, and save your SSID/password in Settings → WiFi.
+It then joins your LAN and the AP disappears. →
+[Gateway → Join it to WiFi](Gateway#2-join-it-to-wifi)
+
+**`http://splitflap-gw.local` doesn't load.**
+mDNS is best-effort — it commonly fails across VLANs or guest/IoT SSIDs, on routers that block
+multicast, on Windows, and from VMs and containers. **Use the IP instead:** find it in your
+router's DHCP/attached-devices list (the host is named `splitflap-gw`), or read it off the
+gateway's Status tab / USB serial console. Give it a DHCP reservation and use
+`http://<that-ip>` everywhere — including `GATEWAY_URL`. →
+[Finding it on your network](Gateway#finding-it-on-your-network)
+
+**How do I install the companion in Home Assistant?**
+Two separate things, either or both: the **App** (the full UI in your sidebar) — add
+`https://github.com/avandeputte/SplitFlapGatewayCompanion` under Settings → Apps → App Store →
+⋮ → Repositories; and the **HACS integration** (entities for automations) — add the same URL
+as a *custom repository of type Integration* in HACS, then restart and add the integration,
+pointing it at the **companion's** URL. Full steps:
+[Home Assistant](Home-Assistant#1-the-app-add-on).
+
+**Can I print my own flaps — with accents, or fewer of them?**
+Yes, with the Universal Firmware (v31+): both the flap count and the character set are
+configurable per module. → [Flaps & character sets](Flaps-and-Character-Sets)
 
 **Where do I set the grid size?**
 On the **gateway**, in Settings → Display Layout. The companion reads it from there — set it
