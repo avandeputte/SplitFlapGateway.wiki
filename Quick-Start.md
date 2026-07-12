@@ -14,7 +14,8 @@ marked, so you can see the shortest path to *your* setup.
 | The result | clacking mechanical flaps | virtual flaps on an LED matrix |
 
 Path B is the fastest way to see the entire stack working. Everything from step 5 on is
-identical for both.
+identical for both. (These aren't the only mixes — **[Choosing a Configuration](Choosing-a-Configuration)**
+compares every viable combination, including splitflap-os-based ones.)
 
 ---
 

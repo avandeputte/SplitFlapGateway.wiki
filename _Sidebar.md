@@ -2,6 +2,7 @@
 
 **Start**
 - [Quick Start](Quick-Start)
+- [Choosing a Configuration](Choosing-a-Configuration)
 
 **Build it**
 - [Hardware](Hardware)
