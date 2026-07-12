@@ -1,0 +1,21 @@
+**[SplitFlap wiki](Home)**
+
+**Start**
+- [Quick Start](Quick-Start)
+
+**Build it**
+- [Hardware](Hardware)
+- [Module Firmware](Module-Firmware)
+- [Gateway](Gateway)
+- [Matrix Portal Gateway](Matrix-Portal-Gateway)
+
+**Drive it**
+- [Companion](Companion)
+- [Home Assistant](Home-Assistant)
+- [Using splitflap-os](Using-splitflap-os)
+
+**Reference**
+- [FAQ & Glossary](FAQ)
+
+---
+*Hardware © [Adam G Makes](https://github.com/adamgmakes/SplitFlapDisplay)*

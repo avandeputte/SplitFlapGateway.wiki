@@ -1,1 +1,57 @@
-Welcome to the SplitFlapGateway wiki!
+# SplitFlap — the complete guide
+
+Build a mechanical **split-flap display** — the kind you hear clacking in old train
+stations and airports — and drive it with rich, live content: clocks, weather, stocks,
+transit, sports, quotes, animations, or a message you type. This wiki is the single place
+that ties the whole project together, from a bare circuit board to a message on the wall,
+and into Home Assistant.
+
+![The SplitFlap ecosystem](ecosystem.png)
+
+## The pieces, and how they fit
+
+The project is a small stack. Each layer does one job and hands off to the next; you only
+build the layers you need.
+
+| Layer | What it is | Required? |
+|---|---|---|
+| **[Hardware](Hardware)** | The physical split-flap modules — Adam G Makes' design (ATtiny1616, stepper, Hall sensor, RS-485). | Required (unless you use the Matrix Portal below) |
+| **[Module firmware](Module-Firmware)** | The Universal Firmware each module runs. Flash once; identity is assigned later. | Required for real modules |
+| **[Gateway](Gateway)** | An ESP32 that bridges your network to the module bus, with a web UI to provision, calibrate and drive the wall. | Required |
+| **[Companion](Companion)** | The content app: apps, playlists, schedules, triggers, compose, a live view. | Optional but recommended |
+| **[Home Assistant](Home-Assistant)** | Add-on, HACS integration, MQTT device, Vestaboard API, MCP server. | Optional |
+
+Two branches keep the whole thing flexible:
+
+- **No mechanical build?** The **[Matrix Portal Gateway](Matrix-Portal-Gateway)** is the same
+  gateway running on an LED matrix with *virtual* flaps. It replaces the modules **and** the
+  gateway; the companion can't tell the difference. Great for trying the full stack, or as an
+  LED-matrix display in its own right.
+- **Don't want the companion?** You can drive the gateway with
+  **[csader's splitflap-os](Using-splitflap-os)** instead — the same app library, a different
+  content engine.
+
+## Start here
+
+**[→ Quick Start: from parts to a message on the wall](Quick-Start)** — the recommended
+end-to-end path, with every optional step clearly marked.
+
+## All pages
+
+1. **[Quick Start](Quick-Start)** — the whole flow, start to finish
+2. **[Hardware](Hardware)** — Adam G Makes' split-flap modules; what to build or buy
+3. **[Module Firmware](Module-Firmware)** — flash, provision, calibrate a module
+4. **[Gateway](Gateway)** — flash the ESP32, join WiFi, tour the web UI
+5. **[Matrix Portal Gateway](Matrix-Portal-Gateway)** — the no-hardware alternative
+6. **[Companion](Companion)** — the content app: install and use it
+7. **[Home Assistant](Home-Assistant)** — five ways to use it from HA
+8. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
+9. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
+
+---
+
+**Credits.** The split-flap module hardware and the original bus protocol are by
+**[Adam G Makes](https://www.youtube.com/@AdamGMakes)**
+([hardware repo](https://github.com/adamgmakes/SplitFlapDisplay)). The companion's app
+library is **[csader/splitflap-os](https://github.com/csader/splitflap-os)**. Everything
+here is **CC BY-NC-SA 4.0** (non-commercial, share-alike, attribution).
