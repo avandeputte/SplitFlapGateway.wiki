@@ -100,11 +100,35 @@ needs the count and the set to *match what you actually printed*.
 - **[Companion](Companion) localization** picks the *words* (French app text, `9 juillet`,
   `1 234,50`). Whether those words can be *shown* depends on your reels. Language and
   flaps are independent settings — set both.
-- On a **physical wall** the companion does not police characters: it sends what the app
-  produced, and each module shows it or homes. So a mixed wall (some reels with accents,
-  some without) is fine — it just degrades per module.
 - Text is handled as **Windows-1252**, which is why the character sets above stay inside
   that code page.
+
+## What happens to a character your reel doesn't have
+
+A split-flap fails quietly. Send a module a character that is not printed on its reel and it
+does not complain and does not substitute — it **homes**. You get a blank cell in the middle
+of a word, and nothing anywhere reports it.
+
+The gateway now tells the companion what it can show (`GET /api/capabilities`, asked on boot
+and on every resync — it knows, because it is the thing that configures the modules). On a
+**mixed wall** it reports the *intersection*: a character only half your modules carry is a
+character that will punch holes in the other half.
+
+So the companion no longer sends a character and hopes. What your reel cannot show becomes the
+nearest thing it can:
+
+| the app sends | your reel has no… | you get |
+|---|---|---|
+| `Åre` | `Å` | `ARE` — the accent goes, the word survives |
+| `Dinner — 7pm` | em dash | `DINNER - 7PM` |
+| `15:30` | colon (the `fr-FR` reel has none) | `15.30` |
+| `♥` | pictograph flaps | a space, deliberately |
+
+And what your reel *does* have, it keeps: on the French reel above, `Prévu` goes out as
+**`PRÉVU`**, accent and all. That is what those thirteen accent flaps are for.
+
+A gateway too old to answer is left exactly as it was — the companion sends the character and
+the module does what it does.
 
 ## Case: the wall decides, not the app
 
