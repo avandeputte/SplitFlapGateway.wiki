@@ -123,6 +123,14 @@ nearest thing it can:
 | `Dinner — 7pm` | em dash | `DINNER - 7PM` |
 | `15:30` | colon (the `fr-FR` reel has none) | `15.30` |
 | `♥` | pictograph flaps | a space, deliberately |
+| `Straße` | `ß` | `STRASSE` — **two** flaps, the documented German fallback |
+
+**ß is the interesting one.** A reel that carries it carries only the *lowercase* form — there
+is no uppercase `ẞ` flap — so an all-caps German page correctly shows `STRAßE`, and that is not
+a bug. Only a reel with no `ß` at all falls back to `SS`, which costs a second module: the
+substitution therefore happens while the text is still text, before it is centred, so the line
+is wrapped knowing it got longer. (A single `S` is not a shorter spelling of `SS`; it is a
+misspelling.)
 
 And what your reel *does* have, it keeps: on the French reel above, `Prévu` goes out as
 **`PRÉVU`**, accent and all. That is what those thirteen accent flaps are for.
