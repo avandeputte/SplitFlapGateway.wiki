@@ -62,14 +62,53 @@ same web UI as the gateway — same tabs, same settings.
   config, version/identity queries, broadcasts, and batch queries. Each virtual module even
   reports a (fabricated but stable) serial number, so the gateway discovers them exactly as
   it would real modules.
-- **The reel is bigger:** a virtual module carries the full set of printable characters (over
-  200 glyphs) plus the seven colour flaps, so it can show lowercase and accents a physical
-  64-flap reel can't. To stay backward-compatible, `m38-r` still resolves to the **red
-  flap**; the lowercase letter `r` is reachable only by index.
+- **The reel is bigger:** nothing is drawn from a physical reel, so nothing is rationed. A
+  virtual module carries **237 flaps** where a real one carries 64:
+
+  | flaps | what they are |
+  |---|---|
+  | 0–155 | every Windows-1252 glyph — letters, digits, punctuation, accents |
+  | 156–162 | the seven colour flaps — red, orange, yellow, green, blue, violet, white |
+  | 163–222 | the 60 **lowercase** letters, accents included |
+  | 223–236 | 14 **pictographs** — ♥ ♦ ♣ ♠ ☀ ☺ ♪ ● ■ ⌂ and the four arrows |
+
 - **Not emulated:** the mechanism. There's no stepper, Hall sensor or EEPROM, so calibration,
   diagnostics and provisioning are no-ops (the modules are "born" provisioned). You won't use
   the Calibration or Provision tabs here.
 - **The flip is a rendering effect**, not a physics simulation — you can cap or disable it.
+
+## Reaching the extra flaps
+
+The last two rows of that table are the interesting ones, and they need a word of explanation,
+because for a long time they were **on the reel but unreachable**.
+
+The gateway's original display protocol carries **one byte per character**, and it has a
+collision it can never fix: *the byte for lowercase `r` already means RED*. That is why
+`m38-r` sets the red flap, and it is why, on that path, lowercase has to fold to uppercase and
+a heart — which has no Windows-1252 byte at all — cannot be addressed by character in **any**
+way. This is not a bug to be tidied up; it is the price of a protocol that spends seven of its
+letters on colours.
+
+Firmware **1.6** answers it by adding a second, **index-addressed** endpoint:
+
+```
+POST /api/display/cells
+{ "start": 0, "step_ms": 15,
+  "cells": [ {"ch": "H"}, {"ch": "i"}, {"color": "red"}, {"skip": true} ] }
+```
+
+A cell names a **character**, a **colour by name**, a **blank**, or `skip` (leave that module
+alone). Because a colour is now a *name* rather than a borrowed letter, `i` can simply be the
+letter `i` — and flap 223 can be a heart.
+
+The old character protocol still works exactly as it did, byte for byte. Nothing about a
+physical wall changes.
+
+**You do not have to do any of this yourself.** The [Companion](Companion) asks the gateway
+what it is (`GET /api/config`), and if it finds a Matrix Portal on firmware 1.6 or newer it
+uses the index API automatically — so apps render in mixed case, colours stay colours, and
+pictographs appear. Point it at a physical wall and it falls back to the character protocol
+and folds everything to capitals. Same app, same companion, whichever wall you own.
 
 ## How it fits the rest of the wiki
 

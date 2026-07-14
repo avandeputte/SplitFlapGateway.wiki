@@ -71,6 +71,20 @@ A missing or wrong key returns **`401`** with the plain-text body `Invalid API k
 `POST /local-api/enablement` returns the key — both quirks of the real Local API that clients
 test for verbatim.
 
+### More than one wall
+
+A Vestaboard client has no way to say *which* board it means — the real product is one board —
+so `/local-api/message` always drives the **default** display.
+
+To reach another wall, put its id in the path:
+
+```
+GET  /local-api/office-wall/message
+POST /local-api/office-wall/message
+```
+
+Everything else is identical, key included. See **[Multiple Displays](Multiple-Displays)**.
+
 ## Using it from Home Assistant
 
 Two ways, and neither needs the [HACS integration](Home-Assistant#2-the-hacs-integration):

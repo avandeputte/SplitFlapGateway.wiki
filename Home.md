@@ -49,11 +49,12 @@ end-to-end path, with every optional step clearly marked.
 6. **[Gateway](Gateway)** — flash the ESP32, join WiFi, tour the web UI
 7. **[Matrix Portal Gateway](Matrix-Portal-Gateway)** — the no-hardware alternative
 8. **[Companion](Companion)** — the content app: install and use it
-9. **[Home Assistant](Home-Assistant)** — the app, the HACS integration, the MQTT device
-10. **[Vestaboard-compatible API](Vestaboard-API)** — reuse anything written for a Vestaboard
-11. **[MCP Server](MCP-Server)** — let Claude read and drive the board
-12. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
-13. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
+9. **[Multiple Displays](Multiple-Displays)** — drive several walls from one companion
+10. **[Home Assistant](Home-Assistant)** — the app, the HACS integration, the MQTT device
+11. **[Vestaboard-compatible API](Vestaboard-API)** — reuse anything written for a Vestaboard
+12. **[MCP Server](MCP-Server)** — let Claude read and drive the board
+13. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
+14. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
 
 ---
 

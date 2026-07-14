@@ -43,24 +43,43 @@ claude mcp add --transport http splitflap http://companion-host:8000/mcp \
 
 ## What it exposes
 
-Eleven tools — enough to see the board, change it, and run the content engine:
+Twelve tools — enough to see the board, change it, and run the content engine:
 
 | Tool | What it does |
 |---|---|
 | `get_display` | What the display is showing right now — the text, the grid, and which app or playlist is running. **This is the one that makes the rest work**: the model can *look before it acts.* |
 | `show_message` | Show text, centred and word-wrapped. Optional `style` (transition) and `seconds` — with `seconds`, the board **reverts to whatever was playing** afterwards. |
 | `clear_display` | Blank every module, stopping anything running. |
-| `stop` | Stop the app/playlist but leave the last frame on the flaps. |
+| `stop` | Stop the app/playlist. Nothing is running, so the wall blanks. |
 | `list_apps` | The installed apps (weather, clock, stocks, …). |
 | `run_app` | Run one of them. |
 | `get_app_settings` | An app's settings and their current values. |
 | `configure_app` | Change them. |
 | `list_playlists` / `run_playlist` | The saved playlists, and run one by name. |
 | `list_styles` | The flap transition styles `show_message` accepts. |
+| `list_displays` | Every wall this companion drives, and which one is the default. |
 
 Notice what that combination buys you: **read → decide → act → revert**. The model can check
 what's on the board before overwriting it, and it can borrow the display for a moment without
 destroying your playlist.
+
+## More than one wall
+
+Every tool takes an optional **`display`** argument. Omit it and the tool drives the
+**default** display, which is what a single-wall setup has always done — so nothing an agent
+already knows how to do changes.
+
+`list_displays` is how an agent discovers the others. Ask for "what's on the office wall" and
+it can look the id up and pass it:
+
+```
+list_displays()                        -> [{id: "default", name: "Living room", default: true},
+                                            {id: "office-wall", name: "Office wall"}]
+get_display(display="office-wall")     -> what that wall is showing
+run_app("weather", display="office-wall")
+```
+
+See **[Multiple Displays](Multiple-Displays)**.
 
 ## What you can actually do with it
 

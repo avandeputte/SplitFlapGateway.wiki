@@ -13,6 +13,7 @@
 
 **Drive it**
 - [Companion](Companion)
+- [Multiple Displays](Multiple-Displays)
 - [Home Assistant](Home-Assistant)
 - [Vestaboard API](Vestaboard-API)
 - [MCP Server](MCP-Server)

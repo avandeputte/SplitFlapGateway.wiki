@@ -55,7 +55,10 @@ README.
   ![Compose — the click-to-type grid](companion-compose.png)
 - **Playlists** — sequence apps and messages with per-entry durations; save, run, loop. The
   same app can appear more than once with **different settings** (e.g. weather for two cities
-  in two languages).
+  in two languages). **Edit** a saved playlist and the editor keeps its name, so saving your
+  change is one click — you don't retype the name to overwrite it.
+
+  ![Playlists — editing a saved playlist, which keeps its name](companion-playlists.png)
 - **Schedules** — run an app or playlist, or turn the display off, in time-of-day windows per
   weekday, plus **quiet hours**.
 - **Triggers** — apps that watch for something (the ISS passing overhead, a game, a weather
@@ -63,6 +66,18 @@ README.
 - **Global settings** — **Language**, **Location** and **Timezone** at the top (they drive
   translations, date/number formats, currency and holidays for apps that adapt), then
   provider keys and defaults.
+
+**Stop means stop.** When you stop an app or a playlist and nothing else is running, the wall
+**blanks** rather than leaving the last thing it happened to be showing. A display with nothing
+running shows nothing.
+
+## Several displays
+
+One companion can drive **several walls** — a split-flap in the living room and a Matrix Portal
+in the office, say. A switcher appears in the header as soon as there is more than one, and
+each wall keeps its own apps, playlists, triggers and settings.
+
+See **[Multiple Displays](Multiple-Displays)**.
 
 ## Localization
 
@@ -76,6 +91,25 @@ Whether those words can actually be *shown* depends on what's printed on your re
 appears if a flap carries `É`. The [Universal Firmware](Module-Firmware) lets you print and
 configure your own character set — see **[Flaps & character
 sets](Flaps-and-Character-Sets)**.
+
+## The wall decides the case
+
+Apps write their words the way a person writes them — `Partly cloudy`, not `PARTLY CLOUDY`.
+The companion **folds them to capitals on the way out**, and only for a wall with no lowercase
+flaps. So one app feeds both kinds of display, and it is the display that decides how it looks.
+
+Here is the same app, at the same minute, on two walls:
+
+| a split-flap | a [Matrix Portal](Matrix-Portal-Gateway) |
+|---|---|
+| ![Word Clock on a split-flap](companion-apps.png) | ![Word Clock on a Matrix Portal](companion-matrix-portal.png) |
+
+If you own a physical wall, none of this is visible to you — the output is exactly what it
+always was. On a Matrix Portal you get the lowercase letters, the accents and the
+[pictographs](Flaps-and-Character-Sets#the-extra-flaps-on-a-matrix-portal) the emulated reel
+has been carrying all along.
+
+Prefer it to shout anyway? **Always uppercase** in the global settings, per display.
 
 ## The gateway, in one place
 

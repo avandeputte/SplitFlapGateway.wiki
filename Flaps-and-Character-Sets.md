@@ -97,16 +97,51 @@ needs the count and the set to *match what you actually printed*.
 
 ## How this relates to the rest of the stack
 
-- **[Companion](Companion) localization** picks the *words* (French app text, `9 JUILLET`,
+- **[Companion](Companion) localization** picks the *words* (French app text, `9 juillet`,
   `1 234,50`). Whether those words can be *shown* depends on your reels. Language and
   flaps are independent settings — set both.
-- The companion **never polices characters**: it sends what the app produced, and each
-  module shows it or homes. So a mixed wall (some reels with accents, some without) is
-  fine — it just degrades per module.
+- On a **physical wall** the companion does not police characters: it sends what the app
+  produced, and each module shows it or homes. So a mixed wall (some reels with accents,
+  some without) is fine — it just degrades per module.
 - Text is handled as **Windows-1252**, which is why the character sets above stay inside
   that code page.
-- On the **[Matrix Portal Gateway](Matrix-Portal-Gateway)** there are no printed flaps at
-  all — its virtual reels carry the full printable set, so accents and lowercase come free.
+
+## Case: the wall decides, not the app
+
+An app writes its words the way a person writes them — `Partly cloudy`, not `PARTLY CLOUDY`.
+The **companion folds them to capitals on the way out**, and only for a wall that has no
+lowercase flaps. So the same app feeds both kinds of display:
+
+| the app produces | a split-flap shows | a Matrix Portal shows |
+|---|---|---|
+| `It's five past three` | `IT'S FIVE PAST THREE` | `It's five past three` |
+
+If you own a physical wall, nothing about this is visible to you — the output is byte-for-byte
+what it always was. If you'd rather a Matrix Portal shouted anyway (it is, after all, what a
+split-flap *looks* like), turn on **Always uppercase** in the companion's global settings, per
+display.
+
+## The extra flaps on a Matrix Portal
+
+A **[Matrix Portal Gateway](Matrix-Portal-Gateway)** has no printed flaps at all — its virtual
+reels carry **237** of them, so on top of the full Windows-1252 set it has the 60 lowercase
+letters and **14 pictographs**:
+
+| | | |
+|---|---|---|
+| `♥` heart | `♦` diamond | `♣` club |
+| `♠` spade | `☀` sun | `☺` smiley |
+| `♪` note | `●` dot | `■` block |
+| `⌂` house | `←` `↑` `→` `↓` | the four arrows |
+
+Apps use them only when the wall has them. Ask the display what it can do (see
+[Writing apps](https://github.com/avandeputte/SplitFlapGatewayCompanion/blob/main/WRITING_APPS.md))
+and fall back when it can't: the arrows degrade to `< ^ > v`, which still read; a heart has no
+honest substitute, so an app that wants one has to check first.
+
+The seven **colours** work on both, but differently. On a physical wall a colour is spelled
+with a letter — `r` is the red flap, which is exactly why lowercase `r` cannot also be the
+letter. A Matrix Portal names its colours instead, so it keeps both.
 
 ---
 **Next:** [Module Firmware](Module-Firmware) · [Companion](Companion)

@@ -120,6 +120,18 @@ Companion** MQTT device with **App** and **Playlist** selects and a **Stop** but
 if you already run MQTT and don't want the HACS integration. (The gateway also publishes its
 own MQTT device — see [Gateway](Gateway#what-else-the-gateway-offers).)
 
+### More than one wall
+
+If the companion drives [several displays](Multiple-Displays), it publishes **one device per
+wall**, named after it — *SplitFlap Companion (Office wall)*.
+
+The **default** display keeps the entity ids it has always had, unsuffixed. That is deliberate:
+hanging a second display must not rename the entities in automations you already wrote. The
+other walls get their display id appended, so nothing collides.
+
+Set the default with **Make default** in the companion's Displays dialog — it is also the wall
+that every service call, Vestaboard post and MCP call drives when it doesn't name one.
+
 ## Also reachable from HA (but not HA features)
 
 ### The Vestaboard-compatible API
