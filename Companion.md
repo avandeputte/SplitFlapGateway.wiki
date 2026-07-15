@@ -44,7 +44,7 @@ README.
 ## What's in it
 
 - **Apps** — a tile grid of a vendored [splitflap-os](Using-splitflap-os) app library
-  snapshot. One tap
+  snapshot (the catalog: [Built-in Apps](Built-in-Apps)). One tap
   runs an app; a live "▶ running" marker shows what's on. An **App Library** lets you add or
   remove apps, or **upload your own** as a `.zip` — the authoring guide is
   [Writing Apps](Writing-Apps).

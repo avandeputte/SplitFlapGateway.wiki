@@ -13,6 +13,7 @@
 
 **Drive it**
 - [Companion](Companion)
+- [Built-in Apps](Built-in-Apps)
 - [Multiple Displays](Multiple-Displays)
 - [Home Assistant](Home-Assistant)
 - [Vestaboard API](Vestaboard-API)
