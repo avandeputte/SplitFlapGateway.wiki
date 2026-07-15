@@ -103,9 +103,30 @@ on — that's the exact reachability the integration needs.
 | **Playlist** (select) | Run a saved playlist, or `Off` |
 | **Showing** (sensor) | Which app is on the flaps right now — even mid-playlist |
 | **Message** (sensor) | What the board reads, as text (`lines` attribute) |
-| **Board** (image) | The wall as a live picture — split-flap tiles, colour flaps and all. Drop it in any Picture card; it also shows on the device page and can ride along in notifications. Redrawn only when the board changes. |
+| **Board** (image) | The wall as a live picture — see below |
 | **Clear / Stop / Home all** (buttons) | — |
-| `splitflap.message` (service) | Show text, with optional style and a **timed auto-revert** |
+| `splitflap.message` (service) | Show text, with optional style and a **timed auto-revert** — sent to **every** configured wall |
+
+### The board as a picture
+
+The **Board** image entity renders the wall's current state as a picture, drawn
+in the companion's own visual language — split-flap tiles with the hinge line,
+the seven colour flaps as solid tiles, and every character the wall can show
+(the full Windows-1252 set with its accents, plus the fourteen pictograph
+flaps):
+
+![The Board image entity — what any Picture card shows](hacs-board-image.png)
+
+Drop it in a **Picture card** (`image.<display>_board`), glance at it on the
+device page, or attach it to a notification — *"here's what the wall says right
+now."* It is redrawn only when the board actually changes, so a ticking clock
+doesn't make the frontend re-download every poll. With
+[multiple displays](Multiple-Displays), each wall's entry renders its own board.
+
+> **The integration's icon** ships inside the integration itself (Home Assistant
+> 2026.3+ serves it from the integration's `brand/` folder — the central brands
+> repository no longer takes custom integrations). On older HA versions the
+> integration works fine but shows the generic placeholder icon.
 
 Unlike a Vestaboard integration, this surfaces the **apps and playlists** as entities. The
 message service with `seconds` set shows a message, then returns the board to whatever was
