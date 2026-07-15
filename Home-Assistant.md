@@ -103,6 +103,7 @@ on — that's the exact reachability the integration needs.
 | **Playlist** (select) | Run a saved playlist, or `Off` |
 | **Showing** (sensor) | Which app is on the flaps right now — even mid-playlist |
 | **Message** (sensor) | What the board reads, as text (`lines` attribute) |
+| **Board** (image) | The wall as a live picture — split-flap tiles, colour flaps and all. Drop it in any Picture card; it also shows on the device page and can ride along in notifications. Redrawn only when the board changes. |
 | **Clear / Stop / Home all** (buttons) | — |
 | `splitflap.message` (service) | Show text, with optional style and a **timed auto-revert** |
 
