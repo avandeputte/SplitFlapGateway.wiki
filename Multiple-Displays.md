@@ -8,7 +8,7 @@ playlists, triggers and settings.
 If you only own one display, nothing here applies and nothing has changed — the switcher only
 appears once there is a second wall.
 
-![The Displays dialog](companion-displays.png)
+![The Displays dialog — the network scan has found two gateways, one tap adds them](companion-displays.png)
 
 ## Adding one
 
