@@ -167,7 +167,7 @@ letters and **14 pictographs**:
 | `⌂` house | `←` `↑` `→` `↓` | the four arrows |
 
 Apps use them only when the wall has them. Ask the display what it can do (see
-[Writing apps](https://github.com/avandeputte/SplitFlapGatewayCompanion/blob/main/WRITING_APPS.md))
+[Writing Apps](Writing-Apps))
 and fall back when it can't: the arrows degrade to `< ^ > v`, which still read; a heart has no
 honest substitute, so an app that wants one has to check first.
 

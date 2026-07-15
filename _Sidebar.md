@@ -19,6 +19,10 @@
 - [MCP Server](MCP-Server)
 - [Using splitflap-os](Using-splitflap-os)
 
+**Extend it**
+- [Writing Apps](Writing-Apps)
+- [Compatibility](Compatibility)
+
 **Reference**
 - [FAQ & Glossary](FAQ)
 

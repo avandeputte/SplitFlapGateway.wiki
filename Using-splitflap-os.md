@@ -18,10 +18,8 @@ In other words: the companion is a bridge that lets csader's apps drive Adam G M
 hardware through the ESP32 gateway. You get the splitflap-os app ecosystem without splitflap-os
 needing to know anything about this gateway.
 
-> The compatibility contract is documented in the companion repo's
-> [`COMPATIBILITY.md`](https://github.com/avandeputte/SplitFlapGatewayCompanion/blob/main/COMPATIBILITY.md),
-> and there's a full app-authoring guide in
-> [`WRITING_APPS.md`](https://github.com/avandeputte/SplitFlapGatewayCompanion/blob/main/WRITING_APPS.md).
+> The compatibility contract is documented in [Compatibility](Compatibility),
+> and there's a full app-authoring guide in [Writing Apps](Writing-Apps).
 
 ## Your options
 
@@ -49,8 +47,7 @@ both. A plugin is a `manifest.json` plus:
 
 Upload a `.zip` from the companion's **App Library**, and it loads immediately. The full ABI —
 `fetch()` arguments, settings fields, the injected `i18n` / `get_weather` / `get_location`
-helpers, triggers and animations — is in
-[`WRITING_APPS.md`](https://github.com/avandeputte/SplitFlapGatewayCompanion/blob/main/WRITING_APPS.md).
+helpers, triggers and animations — is in [Writing Apps](Writing-Apps).
 
 ## Credit
 

@@ -46,7 +46,8 @@ README.
 - **Apps** — a tile grid of a vendored [splitflap-os](Using-splitflap-os) app library
   snapshot. One tap
   runs an app; a live "▶ running" marker shows what's on. An **App Library** lets you add or
-  remove apps, or **upload your own** as a `.zip`.
+  remove apps, or **upload your own** as a `.zip` — the authoring guide is
+  [Writing Apps](Writing-Apps).
 - **Live view + Home all** — the board mirrors exactly what's on the wall, updated in real
   time. **⌂ Home all** returns every module home.
 - **Compose** — a click-to-type grid with colour tiles and every transition style. Click a
