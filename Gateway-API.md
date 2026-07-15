@@ -160,6 +160,7 @@ reports set arithmetic, not a single alphabet:
 | `colors` | The colour flaps the wall actually has, **by name** (`["red","orange",…]`) |
 | `maxFlaps` | Flaps a module can carry — 64 real, 237 drawn |
 | `features` | e.g. `["colors","index","batch","quiet","maintenance","ha","ota","flapconfig"]` |
+| `motion` | **How the wall moves** (Gateway 3.10+, Matrix Portal 1.12+): `{"kind": "drawn" \| "mechanical", "settleMs": …}`. `drawn` — a cell is a repaint, interruptible, nothing queues, so sub-second updates are honest; `mechanical` — motion must physically complete, and `settleMs` (~4000: a full revolution) is a real constraint. On the drawn wall `settleMs` is the worst-case flip *animation* (`flapMs × flapMax`, live-configurable) — cosmetic pacing, advisory. Stated directly so a client never infers the wall's nature from which endpoints exist. |
 
 Plus `product`, `fw`, `api`, `grid` (rows × cols) and `modules`.
 

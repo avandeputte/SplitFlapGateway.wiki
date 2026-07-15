@@ -298,6 +298,7 @@ on boot and on every resync, and this is its answer:
 | `lowercase` | it has lowercase flaps |
 | `pictographs` | it has the fourteen extra flaps |
 | `named_colours` | colours are named, not spelled with `r/o/y/g/b/p/w` |
+| `instant` | **are sub-second updates honest here?** `True` on a drawn wall (a cell is a repaint); `False` where mechanical flaps must physically finish a move. Gate any ticking display — a seconds field, a fast bar — on this. Use `getattr(caps, 'instant', False)` so the app still runs on stock splitflap-os. |
 | `can_show(ch)` | **can every module on this wall show this exact character?** |
 | `charset` | every character it can show (the intersection across its modules) |
 | `uniform` | whether all its modules carry the same reel |
