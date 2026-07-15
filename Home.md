@@ -56,13 +56,12 @@ end-to-end path, with every optional step clearly marked.
 13. **[Vestaboard-compatible API](Vestaboard-API)** — reuse anything written for a Vestaboard
 14. **[MCP Server](MCP-Server)** — let Claude read and drive the board
 15. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
-16. **[Serial Bridge](Serial-Bridge)** — splitflap-os over the gateway's MQTT, no wires
-17. **[Writing Apps](Writing-Apps)** — build an app of your own
-18. **[Compatibility](Compatibility)** — the plugin ABI contract with splitflap-os
-19. **[Bus Protocol](Bus-Protocol)** — the RS-485 wire-level reference
-20. **[Gateway API](Gateway-API)** — the REST & MQTT reference, both gateways
-21. **[Languages & Localization](Localization)** — every language surface, and how to add one
-22. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
+16. **[Writing Apps](Writing-Apps)** — build an app of your own
+17. **[Compatibility](Compatibility)** — the plugin ABI contract with splitflap-os
+18. **[Bus Protocol](Bus-Protocol)** — the RS-485 wire-level reference
+19. **[Gateway API](Gateway-API)** — the REST & MQTT reference, both gateways
+20. **[Languages & Localization](Localization)** — every language surface, and how to add one
+21. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
 
 **Release notes** live with the code: the
 [companion changelog](https://github.com/avandeputte/SplitFlapGatewayCompanion/blob/main/addon/CHANGELOG.md),

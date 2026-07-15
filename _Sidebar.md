@@ -20,7 +20,6 @@
 - [Vestaboard API](Vestaboard-API)
 - [MCP Server](MCP-Server)
 - [Using splitflap-os](Using-splitflap-os)
-- [Serial Bridge](Serial-Bridge)
 
 **Extend it**
 - [Writing Apps](Writing-Apps)

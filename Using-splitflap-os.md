@@ -36,8 +36,9 @@ Assistant surfaces. Nothing extra to set up — see [Companion](Companion).
 tooling, or to develop apps against it — head to
 [github.com/csader/splitflap-os](https://github.com/csader/splitflap-os). It runs on a
 Raspberry Pi and drives the modules directly over USB-RS485, or **through the Gateway over
-MQTT** — the [Serial Bridge](Serial-Bridge) gives it a virtual serial port so it never knows
-the difference; it works with the original firmware and the Universal Firmware alike. This wiki
+MQTT** — splitflap-os speaks MQTT natively, so pointing it at the gateway's broker is a
+settings change, nothing more; it works with the original firmware and the Universal
+Firmware alike. This wiki
 documents the gateway + companion path in depth; splitflap-os has its own docs.
 
 **Write your own apps.** Because the runtimes share a plugin format, an app you write works in
