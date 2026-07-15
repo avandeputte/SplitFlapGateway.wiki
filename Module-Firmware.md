@@ -8,6 +8,8 @@ and assigned *after* flashing, so there is nothing to change per module before y
 > · target: **ATtiny1616** · toolchain: **PlatformIO** · programmer: **SerialUPDI**
 
 Three stages take a bare module to a working cell: **flash → provision → calibrate**.
+Everything below rides the RS-485 wire protocol — every command, reply and result code is
+specified in [Bus Protocol](Bus-Protocol).
 
 ---
 
@@ -43,9 +45,10 @@ clock, `eesave` on, SerialUPDI at 57600 baud).
 
 A freshly flashed module has **no ID** (it reports `255`) and doesn't answer numeric
 commands. Instead it **advertises its serial number** on the bus every 10–15 seconds. You
-assign it a bus ID with the included `provision.py` tool (run on the gateway host or any
-serial host), **or** — much easier — from the **[Gateway's](Gateway#the-web-ui-tab-by-tab) Provision
-tab** in the web UI, which does the same thing with a point-and-click flow.
+assign it a bus ID from the **[Gateway's](Gateway#the-web-ui-tab-by-tab) Provision tab**,
+from **splitflap-os's own UI** (provisioning is built into the product) if that is what
+drives your wall, or with the included `provision.py` terminal tool on any serial host —
+all three do the same thing.
 
 The flow, either way:
 

@@ -49,12 +49,26 @@ end-to-end path, with every optional step clearly marked.
 6. **[Gateway](Gateway)** — flash the ESP32, join WiFi, tour the web UI
 7. **[Matrix Portal Gateway](Matrix-Portal-Gateway)** — the no-hardware alternative
 8. **[Companion](Companion)** — the content app: install and use it
-9. **[Multiple Displays](Multiple-Displays)** — drive several walls from one companion
-10. **[Home Assistant](Home-Assistant)** — the app, the HACS integration, the MQTT device
-11. **[Vestaboard-compatible API](Vestaboard-API)** — reuse anything written for a Vestaboard
-12. **[MCP Server](MCP-Server)** — let Claude read and drive the board
-13. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
-14. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
+9. **[Built-in Apps](Built-in-Apps)** — every shipped app at a glance
+10. **[Companion without Home Assistant](Companion-Standalone)** — Docker, the install script, the configuration reference
+11. **[Multiple Displays](Multiple-Displays)** — drive several walls from one companion
+12. **[Home Assistant](Home-Assistant)** — the app, the HACS integration, the MQTT device
+13. **[Vestaboard-compatible API](Vestaboard-API)** — reuse anything written for a Vestaboard
+14. **[MCP Server](MCP-Server)** — let Claude read and drive the board
+15. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
+16. **[Serial Bridge](Serial-Bridge)** — splitflap-os over the gateway's MQTT, no wires
+17. **[Writing Apps](Writing-Apps)** — build an app of your own
+18. **[Compatibility](Compatibility)** — the plugin ABI contract with splitflap-os
+19. **[Bus Protocol](Bus-Protocol)** — the RS-485 wire-level reference
+20. **[Gateway API](Gateway-API)** — the REST & MQTT reference, both gateways
+21. **[Languages & Localization](Localization)** — every language surface, and how to add one
+22. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
+
+**Release notes** live with the code: the
+[companion changelog](https://github.com/avandeputte/SplitFlapGatewayCompanion/blob/main/addon/CHANGELOG.md),
+the [gateway](https://github.com/avandeputte/SplitFlapGateway/blob/main/RELEASE_NOTES.md),
+the [Matrix Portal gateway](https://github.com/avandeputte/MatrixPortalGateway/blob/main/RELEASE_NOTES.md),
+and the [module firmware](https://github.com/avandeputte/SplitFlapUniversalFirmware/blob/main/RELEASE_NOTES.md).
 
 ---
 

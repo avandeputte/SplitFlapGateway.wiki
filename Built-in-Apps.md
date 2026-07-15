@@ -21,14 +21,15 @@ rows × columns.
 
 | App | What it shows | Min grid |
 |---|---|---|
-| **Time** 🌐 | A live clock. | 1×8 |
+| **Time** 🌐 | A live clock. Optional seconds on a Matrix Portal. | 1×8 |
+| **Binary Clock** | The time as a classic BCD binary clock — colour flaps as bits, colours for 1 and 0 yours to pick. Seconds on a Matrix Portal. | 4×8 |
 | **Date** 🌐 | The full date, laid out for your wall. | 2×10 |
 | **World Clock** 🌐⚡ | Three time zones side by side. | 1×10 |
 | **Word Clock** 🌐 | The time as a written phrase — "QUARTER PAST NINE". | 3×12 |
 | **Art Clock** 🎞 | The time drawn in colour art. | 3×12 |
 | **Dashboard** 🌐 | Time + weather on one screen. | 3×12 |
 | **Calendar** 🌐 | Your next events from iCal feeds (Google, Apple, …), recurring events included. | 2×12 |
-| **Countdown** 🌐⚡ | A timer to a moment you pick. | 1×6 |
+| **Countdown** 🌐⚡ | A timer to a moment you pick. Optional seconds on a Matrix Portal. | 1×6 |
 | **Time Since** 🌐⚡ | Elapsed time since a moment — days without incident, days since launch. | 3×10 |
 | **Public Holidays** 🌐 | Upcoming public holidays for your country. | 2×12 |
 

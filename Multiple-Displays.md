@@ -14,6 +14,13 @@ appears once there is a second wall.
 
 **⚙ → Displays → Add display.** Give it a name and its gateway's URL. That's the whole thing.
 
+You usually don't even need the URL: opening the Displays dialog **scans the network for
+gateways** and lists what it finds — `url · rows×cols · version` — with a one-tap **Add**
+(walls you already drive are filtered out; **Scan again** re-runs it). The scan probes the
+subnets the companion can see for the gateway fingerprint (`GET /api/config`), plus mDNS
+where multicast reaches it, so it works from inside the Home Assistant add-on and Docker
+too. It runs only while that dialog is open — never in the background.
+
 The new display starts from the current one's **global settings** — location, language, API
 keys are copied across so you don't retype them. From that moment they are its own: change the
 location on one wall and the other keeps its own.

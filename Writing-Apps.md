@@ -511,9 +511,10 @@ page, and a word that fits in English often doesn't in German.
 An animation is just a functional app that returns many pages (frames) built from
 colour codes, marked with `"animation": true` (or an `anim_` id). The play loop
 plays the frames back-to-back — each held for this app's own `anim_speed` (seconds per frame,
-default `2` — sized for a physical wall, whose modules need on the order of a second to reach
-a flap) and revealed in its own `anim_style` order, rather than the normal `loop_delay` and
-transition timing. Both are per-app settings: each animation keeps its own.
+default `4` — sized for a physical wall: a frame can send any flap anywhere, and a module's
+full revolution takes up to ~4 s) and revealed in its own `anim_style` order, rather than the
+normal `loop_delay` and transition timing. Both are per-app settings: each animation keeps
+its own.
 
 ```json
 { "name": "Rainbow", "icon": "🌈", "type": "functional",

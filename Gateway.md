@@ -107,9 +107,11 @@ reads it from here, so you set the grid **once**, on the gateway.
 
 ## What else the gateway offers
 
-- **REST API** — a full JSON API (see the repo's `openapi.yaml`). The one the companion
-  leans on most is `POST /api/rs485/batch`: a whole page of flaps in a single request, which
-  is what keeps animations smooth with no broker involved.
+- **REST API** — a full JSON API, documented endpoint by endpoint in
+  [Gateway API](Gateway-API) (machine-readable spec: the repo's `openapi.yaml`). The one
+  the companion leans on most is `POST /api/rs485/batch`: a whole page of flaps in a single
+  request, which is what keeps animations smooth with no broker involved. The raw bus
+  frames all of it wraps are specified in [Bus Protocol](Bus-Protocol).
 - **MQTT** — optional; publishes bus traffic and a periodic status blob, and subscribes to
   command topics. Default prefix `splitflap`, port 1883.
 - **Home Assistant discovery** — opt-in on the Settings tab (needs MQTT). Creates a gateway

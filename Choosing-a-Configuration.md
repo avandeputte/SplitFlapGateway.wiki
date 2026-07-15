@@ -25,8 +25,9 @@ the web UI, apps, compose and playlists. Entirely Gateway-free.
 - **A — with the original firmware**: every module needs its own firmware build (the ID
   is compiled in).
 - **B — with the Universal Firmware**: flash **one binary to every module** and assign
-  IDs at runtime with the `provision.py` terminal tool on the Pi. splitflap-os is
-  compatible with both firmwares, so nothing else changes.
+  IDs at runtime, straight from splitflap-os's own UI — provisioning is built into the
+  product (the firmware's `provision.py` terminal tool still works if you prefer a
+  shell). splitflap-os is compatible with both firmwares, so nothing else changes.
 
 Either way you get its apps, compose grid, playlists, **schedules, event triggers and
 quiet hours**. What it doesn't have: uploading your own apps from the browser, a
@@ -79,7 +80,7 @@ care — with the same hardware-tooling caveats as C.)*
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | **Hardware you run** | Pi | Pi | ESP32 | ESP32 | ESP32 + Pi | ESP32 + Pi | ESP32 + Docker/HA host |
 | Flash every module with one binary | — | ✅ | — | ✅ | — | ✅ | ✅ |
-| Assign module IDs at runtime | — | ✅ ¹ | — | ✅ (web UI) | — | ✅ (web UI) | ✅ (web UI) |
+| Assign module IDs at runtime | — | ✅ (web UI) ¹ | — | ✅ (web UI) | — | ✅ (web UI) | ✅ (web UI) |
 | Calibration tooling | ✅ | ✅ | ✅ (wizard) ² | ✅ (wizard) | ✅ (wizard) ² | ✅ (wizard) | ✅ (wizard) |
 | Module self-tests (Hall / mechanical) | — | ⚠️ ³ | — | ✅ | — | ✅ | ✅ |
 | [Custom flap character set](Flaps-and-Character-Sets) | — | ⚠️ ³ | — | ✅ (web UI) | — | ✅ (web UI) | ✅ (web UI) |
@@ -105,8 +106,9 @@ care — with the same hardware-tooling caveats as C.)*
 
 **Notes**
 
-1. Via the `provision.py` terminal tool on the Pi — splitflap-os's own UI doesn't
-   provision; the tool ships with the [Universal Firmware](Module-Firmware).
+1. In splitflap-os's own UI — provisioning is built into the product. (Older
+   splitflap-os needed the `provision.py` terminal tool, which still ships with the
+   [Universal Firmware](Module-Firmware) for anyone driving the bus by hand.)
 2. **Calibration is fully compatible with the original firmware.** The gateway's Calibration
    tab — measure the revolution, set the home offset, nudge, set total steps, drive to a raw
    step, tune the per-flap map, and the guided wizard — issues only the original protocol's
@@ -121,7 +123,7 @@ care — with the same hardware-tooling caveats as C.)*
    Self-tests are the same story — the firmware answers them; the gateway is the UI.
 4. splitflap-os is a Flask app with HTTP endpoints its own UI calls (`/connection`,
    `/universal/*`, …), but there's no documented/public API. The gateway and the companion
-   both ship one (the gateway's is specified in `openapi.yaml`).
+   both ship one (the gateway's is documented in [Gateway API](Gateway-API)).
 5. The gateway updates OTA; the Pi (the splitflap-os host) updates like any Linux box
    (`git pull` / reinstall).
 6. Gateway settings (WiFi, MQTT, grid, calibration backup) live on the ESP32 itself;

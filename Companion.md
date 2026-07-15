@@ -38,8 +38,9 @@ docker run -d --name splitflap-companion -p 8000:8000 \
 ```
 
 The image is multi-arch (x86 + arm64), so the same tag runs on a Pi or a PC. There's also a
-one-line **install script** that sets up Docker and a compose project for you — see the repo
-README.
+one-line **install script** that sets up Docker and a compose project for you — that, the
+compose file, and the full configuration reference are on
+[Companion without Home Assistant](Companion-Standalone).
 
 ## What's in it
 
