@@ -89,6 +89,11 @@ Requires [HACS](https://hacs.xyz) (if you don't have it, follow its
 
    Submit, and a **SplitFlap** device appears with the entities below.
 
+7. **Several walls?** If the companion drives [multiple displays](Multiple-Displays), the
+   flow asks *which* one this entry is for — each display is its own device, so add the
+   integration once per wall. (The `splitflap.message` service sends to every configured
+   wall.)
+
 If the config flow can't connect, open that URL in a browser from the same machine HA runs
 on — that's the exact reachability the integration needs.
 
