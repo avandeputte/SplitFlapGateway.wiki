@@ -632,6 +632,7 @@ without declaring it.
 | `text` | Single-line text input. |
 | `number` | Numeric input (with optional `stepper`, `min`/`max`/`step`). |
 | `password` | Masked text input (API keys). |
+| `datetime-local` / `date` / `time` | The browser's native calendar/time picker. `datetime-local` yields the exact ISO string `datetime.fromisoformat` parses — use it for any target-date setting (the Countdown app does). |
 | `textarea` | Multi-line text. |
 | `select` | Dropdown from `options`. |
 | `toggle` | Segmented buttons from `options` (`{value,label}`). |
