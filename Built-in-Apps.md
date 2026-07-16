@@ -31,7 +31,7 @@ rows × columns.
 | **Calendar** 🌐 | Your next events from iCal feeds (Google, Apple, …), recurring events included. | 2×12 |
 | **Countdown** 🌐⚡ | A timer to a moment you pick (up to five at once). On walls five rows or taller, each unit gets its own row with a colour bar of how much of its cycle remains. Optional seconds on a Matrix Gateway. | 1×6 |
 | **Time Since** 🌐⚡ | Elapsed time since a moment — days without incident, days since launch. Live seconds on a Matrix Gateway. | 3×10 |
-| **Public Holidays** 🌐 | Upcoming public holidays for your country. | 2×12 |
+| **Public Holidays** 🌐 | Upcoming holidays for your country and province/state — ten years bundled with the app, works offline. Optional religious observances, filtered by tradition. | 2×12 |
 
 ## Weather & nature
 
@@ -79,7 +79,7 @@ rows × columns.
 | **News Headlines** ⚡ | Latest news from RSS feeds you choose. | 3×10 |
 | **Wikipedia Today** 🌐 | Wikipedia's featured article & most-read pages. | 2×15 |
 | **On This Day** | Historical events that happened today — up to three per day. | 3×10 |
-| **National Today** | Today's holiday — the official and the absurd. | 3×10 |
+| **National Today** 🌐 | Today's holiday — the official and the absurd. Walls with a Location lead with their own country's days. | 3×10 |
 | **Word of the Day** 🌐 | A new word every day. | 2×15 |
 | **Trivia** | Random trivia questions. | 3×10 |
 
