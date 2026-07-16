@@ -114,12 +114,12 @@ manually, and **Revert** resets it to the firmware default (`4096`).
 
 ## Step 2 — Fix the home position
 
-<img src="calibration-nudge.png" alt="The nudge row — each press moves the reel and saves the offset" width="1214">
-
 After homing, flap 0 (the blank/black flap) should sit centered in the window. If it's
 high or low, the **Home Offset** is off. There are two ways to adjust it.
 
 ### Option A — Nudge live (easiest)
+
+<img src="calibration-nudge.png" alt="The nudge row — each press moves the reel and saves the offset" width="1214">
 
 Right when you're standing at the wall watching the reel and dialing it in by eye. The
 nudge row (`−32 −16 −4 −1 / +1 +4 +16 +32`, labeled **NUDGE OFFSET**) moves the reel
