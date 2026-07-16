@@ -31,9 +31,15 @@ without any changes and cannot tell the difference from real hardware.**
 | A **HUB75 LED panel** | Default layout is a **15 × 3** wall on a **128 × 32** chain (two 64×32 panels in series, or one native 128×32). Bigger panels give roomier cells. |
 | A **5 V power supply** | Sized for your panel — check the panel/Adafruit specs. |
 
-64-row panels (128×64) need the HUB75 **E** address line wired; a solder jumper on the
-MatrixPortal selects which pin that reaches — match it to your panel. See the repo's README
-for the panel/size table.
+64-row panels (128×64) use the HUB75 **E** address line — which the MatrixPortal wires
+**out of the box** to connector pin 8, the common panel layout, so a 64-row panel normally
+just works with no board changes. Only a panel that expects E on **pin 16** needs the
+board's solder jumper moved. See the repo's README for the panel/size table.
+
+Panel wiring varies one other way: some panels are **BGR** rather than RGB. Nothing can
+detect that — it shows up as every colour being wrong in a telltale pattern (red draws
+blue, yellow draws cyan, while green and white look fine). That's a **setting, not a
+hardware fix**: Settings → LED Panel → **BGR**.
 
 ## Flash & set up
 
