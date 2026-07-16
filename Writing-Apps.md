@@ -442,62 +442,57 @@ use packages already present (there's no per-app dependency install).
 
 ## 5. Channel apps — `data.json`
 
-A channel app has no code. Its `data.json` lists the pages:
+A channel app has no code. Its `data.json` lists the content as **groups** — you
+write the words, and the engine wraps them to whatever wall it's on:
 
 ```json
 {
-  "pages": [
-    {"lines": ["MAY THE FORCE", "BE WITH YOU", "- OBI WAN"]},
-    {"lines": ["DO OR DO NOT", "THERE IS NO TRY", "- YODA"]},
-    "R O Y G B P W"
+  "groups": [
+    "May the Force be with you\n- Obi Wan",
+    "Do or do not, there is no try\n- Yoda",
+    ["Why did the scarecrow win?", "He was outstanding in his field"]
   ]
 }
 ```
 
-Each entry in `pages` is either:
+Each entry in `groups` is one **item**, and an item is either:
 
-- an **object** `{"lines": [...]}` — the lines are run through `format_lines`
-  (centred & padded to the grid), or
-- a **raw string** — used exactly as-is (must already be `rows × cols`; handy for
-  colour rows).
+- a **string** — a single-page item (a quote, a fortune, one 8-ball answer). The
+  engine word-wraps it to the wall. A `\n` forces a line break, which is how you
+  keep an attribution (`- Yoda`) or a header on its own line; everything else
+  flows.
+- a **list of strings** — a multi-page item, one string per page (a joke's setup
+  then punchline, a quote that needs two pages). The pages stay **together and in
+  order**, always — a shuffle can never tear a punchline off its setup, because
+  the grouping is in the data, not guessed.
+
+You write the *text*, not the line breaks. `"May the Force be with you"` reads
+the same on a 12-column wall (three lines) and a 22-column one (one line) — you
+don't split it yourself.
 
 The manifest `type` must be `"channel"`, and channel apps ignore
 `refresh_interval` (the pages are static). Pages rotate at `loop_delay`.
 
 ### Page order — sequential or random
 
-By default a channel plays its pages **in file order** (`"order": "sequential"`).
-A channel whose pages are independent — one quote, one fortune, one 8-ball
-answer per page — reads better **shuffled** so it doesn't march the same way
-every day. Set it in the manifest:
+By default a channel plays in **file order** (`"order": "sequential"`). A channel
+whose items are independent — one quote, one fortune, one answer each — reads
+better **shuffled** so it doesn't march the same way every day:
 
 ```json
 { "type": "channel", "order": "random" }
 ```
 
-The shuffle is by **item**, and an item can be more than one page — a joke's
-setup and punchline, a quote that needs two pages. Those must never come apart,
-so a random channel keeps each item together and in order. Tell it what an item
-is, one of two ways:
+Because items are grouped in the data, `random` is always safe: a two-page joke
+shuffles as a unit, its setup still followed by its punchline. Set `random` for
+quote/answer channels; leave setup-then-punchline **jokes** `sequential` if you
+want them told in a fixed order.
 
-- **Uniform** — every item is the same number of pages (e.g. every joke is
-  setup + punchline): `"group_size": 2` in the manifest.
-- **Mixed** — some items are one page, some more: give each multi-page item's
-  pages a shared `"group"` in `data.json`. Consecutive pages with the same
-  `group` are one item; a page with no `group` stands alone.
-
-```json
-{ "pages": [
-    {"lines": ["A single thought"]},
-    {"lines": ["The setup..."],      "group": "j1"},
-    {"lines": ["...the punchline!"], "group": "j1"}
-] }
-```
-
-A **jokes** channel (setup → punchline) should stay `sequential`, or be
-`random` **with** grouping — never `random` ungrouped, which would tear the
-punchline off its setup. Both `group_size` and `group` are ignored under
-`sequential`, so they cost nothing to leave in.
+> **Legacy format.** The older `{"pages": [{"lines": [...]}]}` shape (hand-split
+> lines, one page per entry) still loads — a splitflap-os channel drops in
+> unchanged. Under it, multi-page grouping comes from the manifest's
+> `"group_size": N` (every item is N pages) or a per-page `"group"` id. Prefer
+> `groups` for anything new: you write text, not wall-width line breaks.
 
 ### Localizing a channel app
 
@@ -516,8 +511,8 @@ apps/good-morning/
 
 The filename is `data_<lang>.json`, where `<lang>` is a language code from the
 Language setting (`fr`, `de`, `pt-BR`, `fr-CA` …). Each file has exactly the same
-shape as `data.json` — a `pages` list — and should have the same number of pages,
-though nothing enforces that.
+shape as `data.json` — a `groups` list (or the legacy `pages`) — with the same
+items in the same order, so item *N* is the same quote or joke in every language.
 
 At render time the companion picks the file from the **effective Language** (the
 per-app override if set, otherwise the global one), with this precedence:
