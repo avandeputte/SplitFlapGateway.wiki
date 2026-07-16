@@ -34,7 +34,7 @@ and we make no guarantees of it.
   > top with two dead rows beneath it. An app is unaffected either way: it still
   > returns the same lines, and `get_rows()` still tells it how much room it has.
   >
-  > **Case is the display's business, not the app's.** The vendored apps no longer call
+  > **Case is the display's business, not the app's.** The built-in apps no longer call
   > `.upper()` on the text they show. `normalize()` folds a non-raw page for a wall that
   > cannot show lowercase — which every split-flap is — so the flaps are unchanged; a
   > Matrix Gateway (whose index-addressed API *can* show lowercase) gets the text as
@@ -57,7 +57,7 @@ and we make no guarantees of it.
   >
   > Declaring `"top"` is what an app needs if it places its own blank rows. Without it,
   > an app that centres its own block gets centred a *second* time and drifts below the
-  > middle — which is exactly what happened to three vendored apps in 1.9.0-beta.5.
+  > middle — which is exactly what happened to three built-in apps in 1.9.0-beta.5.
 - **`settings` dict** — manifest defaults merged with saved user values, same key
   resolution, including any global keys apps read (e.g. `currency_symbol`).
 - **Optional `caps` argument** — like `i18n` and `get_location`, injected by parameter name
@@ -75,7 +75,7 @@ and we make no guarantees of it.
 - **`search_chips` `searchUrl` endpoints** — served at the same paths with the
   same response shapes: `/location_search`, `/location_timezone`, `/timezones`,
   `/stocks_search`, `/crypto_search`, `/sports_search` (leagues and teams in one
-  call — the endpoint the vendored sports app declares).
+  call — the endpoint the built-in sports app declares).
 - **Rendering** — the emoji→colour-code map and all transition orderings (apps
   emit colour codes and expect the same animation styles).
 - **Caching / paging** — results cached per `refresh_interval`; each page shown
@@ -99,7 +99,7 @@ drop-in compatible here.
   (a drift here is a compatibility regression).
 - `backend/tests/test_plugins.py::test_every_app_loads` imports every `apps/*`
   and asserts its manifest + `fetch`/`data` satisfy this contract. The manual
-  drop-in check still holds: copy a not-pre-vendored splitflap-os app into
+  drop-in check still holds: copy a splitflap-os app the companion never shipped into
   `apps/` and confirm it appears, configures, and runs with no changes.
 
 ## When upstream changes

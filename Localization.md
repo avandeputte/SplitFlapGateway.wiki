@@ -155,7 +155,7 @@ splitflap-os manifest). Two layers, same shape:
 
 | File | Covers | Wins |
 |---|---|---|
-| `backend/app/app_i18n/<lang>.json` | the whole vendored app library, one file per language, keyed by app id | |
+| `backend/app/app_i18n/<lang>.json` | the whole built-in app library, one file per language, keyed by app id | |
 | `apps/<id>/i18n/<lang>.json` | one app — travels inside an uploaded `.zip`, validated at upload | over the central file |
 
 Recognised keys per app: `name`, `description`, `flap_name`, and `settings`

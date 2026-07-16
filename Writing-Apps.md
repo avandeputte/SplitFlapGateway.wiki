@@ -514,7 +514,7 @@ then base, then the manifest's English). `flap_name` exists for the fallback
 pages rendered *onto the flaps* ("NO DATA"…), which follow the content Language
 and the reel's character set — set it when the pretty translated name can't
 survive the reel. Files are validated at upload; a broken one is rejected with
-the reason. The vendored library is covered centrally in
+the reason. The built-in library is covered centrally in
 `backend/app/app_i18n/<lang>.json` — a sidecar in your app wins over it.
 
 Mind the width: translations are centred and truncated to the grid like any other
@@ -724,7 +724,7 @@ Two ways:
 
 1. **Drop-in (built-in style).** Put the folder in `apps/<id>/` and (re)start the
    companion. It appears in the **App Library**; enable it there to load it. This
-   is how the vendored apps ship.
+   is how the built-in apps ship.
 
 2. **Upload a `.zip` (no restart).** In the UI: **App Library → Upload**. Zip the
    **app folder** so the archive contains exactly one `manifest.json` (its parent

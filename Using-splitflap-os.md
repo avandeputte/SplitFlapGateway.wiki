@@ -9,10 +9,11 @@ options.
 
 - **splitflap-os** (by csader) is the original project: a controller plus a plugin library of
   apps, designed for its own setup.
-- **The [Companion](Companion)** ships a **vendored snapshot of that app library**, run
-  through a **behavior-identical
-  plugin runtime**, so any splitflap-os app runs unchanged against *this* project's
-  [SplitFlap Gateway](SplitFlap-Gateway). A conformance test asserts the runtime honours the plugin contract.
+- **The [Companion](Companion)** has **its own app library** — some apps originated in
+  splitflap-os and have been enhanced since, many more were created here — running on a
+  **behavior-identical plugin runtime**, so any splitflap-os app also runs unchanged
+  against *this* project's [SplitFlap Gateway](SplitFlap-Gateway). A conformance test
+  asserts the runtime honours the plugin contract.
 
 In other words: the companion is a bridge that lets csader's apps drive Adam G Makes'
 hardware through the ESP32 gateway. You get the splitflap-os app ecosystem without splitflap-os
@@ -26,11 +27,9 @@ needing to know anything about this gateway.
 *(A side-by-side feature grid of every combination — firmwares × drivers — is in
 [Choosing a Configuration](Choosing-a-Configuration).)*
 
-**Use the companion (recommended).** You already have a vendored snapshot of the
-splitflap-os app library (the libraries are maintained separately and may diverge over
-time — and you can upload your own apps),
-plus playlists, schedules, triggers, compose, a live view, localization and the Home
-Assistant surfaces. Nothing extra to set up — see [Companion](Companion).
+**Use the companion (recommended).** Its own app library is larger than splitflap-os's
+(and you can upload your own apps), plus playlists, schedules, triggers, compose, a live
+view, localization and the Home Assistant surfaces. Nothing extra to set up — see [Companion](Companion).
 
 **Run splitflap-os itself.** If you'd rather use csader's original project — for its own
 tooling, or to develop apps against it — head to
