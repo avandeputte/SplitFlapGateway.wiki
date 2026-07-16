@@ -1,10 +1,13 @@
 # The Gateway API (REST & MQTT)
 
 This is the integrator's reference for driving a gateway programmatically — both the
-[Gateway](Gateway) (the ESP32 driving a real RS-485 wall) and the
+[Gateway](Gateway) (driving a real RS-485 wall) and the
 [Matrix Portal Gateway](Matrix-Portal-Gateway) (the same firmware family drawing virtual
 modules on an LED panel). They speak **the same API by design**; where they differ, this page
-says so. Every display endpoint here ultimately wraps the raw bus frames documented in
+says so. (Both products run on ESP32-class boards — the Matrix Portal is an ESP32-S3 —
+so this page never says "ESP32" to tell them apart: the distinction is the wall each
+drives, and the labels are **RS-485 gateway** and **Matrix Portal**.) Every display
+endpoint here ultimately wraps the raw bus frames documented in
 [Bus Protocol](Bus-Protocol) — `POST /api/flap/char` with `{"id":5,"char":"A"}` becomes
 `m5-A\n` on the wire.
 
@@ -14,7 +17,7 @@ that's [Vestaboard API](Vestaboard-API), not this page.)*
 ## Orientation
 
 - **Base URL:** `http://<gateway-ip>` — or `http://192.168.4.1` while on the setup AP. The
-  ESP32 gateway advertises itself over mDNS as **`http://splitflap-gw.local`**; the Matrix
+  RS-485 gateway advertises itself over mDNS as **`http://splitflap-gw.local`**; the Matrix
   Portal's hostname is configurable and defaults to `splitflap-gw-<6 hex digits>`. mDNS is
   best-effort — see [finding it on your network](Gateway#finding-it-on-your-network).
 - **JSON in, JSON out.** All `POST` endpoints accept and return `application/json` (the two
@@ -36,8 +39,8 @@ that's [Vestaboard API](Vestaboard-API), not this page.)*
 
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
-| `GET` | `/api/rs485/messages` | — | Frames buffered since the last call (up to 64); each call drains the buffer | ESP32 only |
-| `GET` | `/api/log` | — | Commands acted on (REST + MQTT) since the last call, up to 64 — same drain-cursor idea, but there is no wire to trace on a drawn wall | Matrix only |
+| `GET` | `/api/rs485/messages` | — | Frames buffered since the last call (up to 64); each call drains the buffer | RS-485 gateway only |
+| `GET` | `/api/log` | — | Commands acted on (REST + MQTT) since the last call, up to 64 — same drain-cursor idea, but there is no wire to trace on a drawn wall | Matrix Portal only |
 | `POST` | `/api/rs485/send` | `{"data":"m5-A\n"}` — optional `"raw":true` | `{ok,bytes}` | both |
 | `POST` | `/api/rs485/batch` | `{"frames":["m00-A\n","m01-B\n",…],"step_ms":15}` | `{ok,sent}` | both |
 
@@ -69,7 +72,7 @@ its stagger past that point; the frames still all arrive).
 colour codes `r o y g b p w`, which address the colour flaps and go through as-is. Characters
 with no Windows-1252 representation are rejected.
 
-The ESP32 gateway also carries a whole **hardware-maintenance tier** under `/api/flap/*` —
+The RS-485 gateway also carries a whole **hardware-maintenance tier** under `/api/flap/*` —
 version/EEPROM queries, calibration, provisioning, self-diagnostics, per-module flap-set
 config, restore-by-serial. The Matrix Portal omits all of it by design: its modules are
 drawn, so there is nothing to calibrate or provision. That tier is documented in the
@@ -80,9 +83,9 @@ SplitFlapGateway README and `openapi.yaml` (see [the footer](#canonical-sources)
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
 | `GET` | `/api/display/state` | — | `{rows,cols,cells:[…]}` — cell index = row·cols + col = module id; `null` = no module there | both |
-| `POST` | `/api/display/cells` | `{"start":0,"step_ms":15,"cells":[{"ch":"H"},{"color":"red"},{"blank":true},{"skip":true}]}` | ESP32: `{ok,cells,sent,skipped}` · Matrix: `{ok,cells,sent}` | both — gateway 3.8, Matrix 1.6 |
+| `POST` | `/api/display/cells` | `{"start":0,"step_ms":15,"cells":[{"ch":"H"},{"color":"red"},{"blank":true},{"skip":true}]}` | RS-485: `{ok,cells,sent,skipped}` · Matrix Portal: `{ok,cells,sent}` | both — gateway 3.8, Matrix 1.6 |
 
-`/api/display/state` drives the Live Display. On the ESP32 gateway a cell is the *tracked*
+`/api/display/state` drives the Live Display. On the RS-485 gateway a cell is the *tracked*
 character (`"?"` when unknown, e.g. after a home or an index set); on the Matrix Portal it is
 read straight from the module and reported as a **code point**, so lowercase, accents and a
 `♥` read back as themselves (a colour flap reports as its protocol letter).
@@ -98,7 +101,7 @@ flaps](Matrix-Portal-Gateway#reaching-the-extra-flaps).
 
 One deliberate difference:
 
-| | ESP32 gateway | Matrix Portal |
+| | RS-485 gateway | Matrix Portal |
 |---|---|---|
 | A cell the wall can't show | **Lenient** — skipped, reported in `skipped` (real reels differ per module; only structural errors 400) | **Strict** — the whole request is a `400` ("no flap for U+1F600"), resolved before anything is sent |
 | Sent on the (emulated) bus as | `m<id>-<char>` — each module maps the byte against its own reel | `m<id>+<n>` — one shared reel, so an index always names the same flap |
@@ -114,7 +117,7 @@ A client that needs certainty consults `/api/capabilities` first.
 | `POST` | `/api/config/wifi` | `{"ssid":"…","pass":"…"}` | `{ok}` — reconnects | both |
 | `POST` | `/api/config/mqtt` | `{"host":"…","port":1883,"user":"…","pass":"…","prefix":"splitflap"}` | `{ok}` — reconnects | both |
 | `POST` | `/api/config/settings` | Send only what you're changing: `posixTZ`, `ntpServer`, `serialDebug`, `haEnabled`, `otaPassword` — the Matrix Portal adds grid, panel and flip-effect fields | `{ok}` | both |
-| `POST` | `/api/config/rs485` | Bus parameters (baud, data bits, parity, stop bits) | `{ok}` | ESP32 only — the Matrix Portal removed it (there is no UART) |
+| `POST` | `/api/config/rs485` | Bus parameters (baud, data bits, parity, stop bits) | `{ok}` | RS-485 gateway only — the Matrix Portal removed it (there is no RS-485 bus) |
 | `GET` | `/api/capabilities` | — | What the wall can show — [see below](#apicapabilities-one-contract-across-walls) | both, identical shape |
 | `GET` / `POST` | `/api/maintenance` | `{"on":true}` | `{ok,on}` | both |
 | `GET` / `POST` | `/api/quiet` | `{"on":true}` | `{ok,on}` | both |
@@ -260,7 +263,7 @@ only when **Home Assistant integration** is enabled on the Settings tab.
 | `splitflap/flap/set` | `{"id":5,"char":"A"}` | Show character |
 | `splitflap/flap/home` | `{"id":5}` | Home module |
 | `splitflap/flap/provision` | `{"sn":"AABBCC…","id":5}` | Provision module |
-| `splitflap/flap/flapconfig` | `{"id":5,"flapCount":40,"charSet":" ABC…€é"}` | Configure a module's flap set (fw v31+) — ESP32 only; the Matrix Portal dropped this topic (its reel isn't configurable) |
+| `splitflap/flap/flapconfig` | `{"id":5,"flapCount":40,"charSet":" ABC…€é"}` | Configure a module's flap set (fw v31+) — RS-485 gateway only; the Matrix Portal dropped this topic (its reel isn't configurable) |
 | `splitflap/display/set` | `HELLO` | Show a string from module 0 (the Home Assistant text entity) |
 | `splitflap/maintenance/set` | `ON`/`OFF`/`true`/`1` | Set maintenance mode (reachable even while it's on) |
 | `splitflap/quiet/set` | `ON`/`OFF`/`true`/`1` | Set quiet time |
@@ -283,7 +286,7 @@ for interactive try-it-out docs), or **Insomnia**:
 
 | Gateway | README (API sections) | OpenAPI spec |
 |---|---|---|
-| ESP32 Split-Flap Gateway | [README.md](https://github.com/avandeputte/SplitFlapGateway/blob/main/README.md) | [openapi.yaml](https://github.com/avandeputte/SplitFlapGateway/blob/main/openapi.yaml) |
+| Split-Flap Gateway (RS-485) | [README.md](https://github.com/avandeputte/SplitFlapGateway/blob/main/README.md) | [openapi.yaml](https://github.com/avandeputte/SplitFlapGateway/blob/main/openapi.yaml) |
 | Matrix Portal Gateway | [README.md](https://github.com/avandeputte/MatrixPortalGateway/blob/main/README.md) | [openapi.yaml](https://github.com/avandeputte/MatrixPortalGateway/blob/main/openapi.yaml) |
 
 The specs can lag the READMEs in places — the Matrix Portal spec, for instance, still caps
