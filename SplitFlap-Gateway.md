@@ -7,7 +7,8 @@ has no notion of "a weather app" or "a playlist"; that's the [Companion's](Compa
 
 > **Repo:** [github.com/avandeputte/SplitFlapGateway](https://github.com/avandeputte/SplitFlapGateway)
 > · board: Waveshare **ESP32-S3-RS485-CAN** (RS-485 transceiver on board) · reach it at
-> **http://splitflap-gw.local** — or by IP, [see below](#finding-it-on-your-network)
+> **http://splitflap-gw-xxxxxx.local** (six hex digits unique to the board — printed at
+> boot) — or by IP, [see below](#finding-it-on-your-network)
 
 ![The gateway's dashboard — the Modules tab](gateway-modules.png)
 
@@ -48,7 +49,10 @@ access point** — on first boot, and again any time it later loses your WiFi.
 ### Finding it on your network
 
 Once it's on your LAN, the gateway advertises itself over **mDNS** as
-**http://splitflap-gw.local**. That's the easy address — but mDNS is a *best-effort*
+**http://splitflap-gw-xxxxxx.local**, where  is six hex digits unique to this
+board — the name is printed in the boot log, and it's the same name your router's device
+list shows. (Firmware before 3.11 used plain `splitflap-gw`, which collides the moment a
+second gateway joins the LAN.) That's the easy address — but mDNS is a *best-effort*
 convenience, not a guarantee. It commonly doesn't resolve when:
 
 - your client is on a **different VLAN / subnet** from the gateway (mDNS doesn't route), or
@@ -59,18 +63,19 @@ convenience, not a guarantee. It commonly doesn't resolve when:
 - a **Home Assistant container** is doing the lookup (this is why the companion's
   `gateway_url` is often happier with an IP).
 
-**If `splitflap-gw.local` doesn't load, use the IP address instead.** To find it:
+**If the `.local` name doesn't load, use the IP address instead.** To find it:
 
 - **From the gateway itself** — while still on the setup AP, the **Status** tab shows the IP
   it got. Or watch the USB serial console at boot (115200 baud); it prints the IP.
 - **From your router** — open its admin page and look at the DHCP client / "attached
-  devices" list for a host named **`splitflap-gw`**. This is the most reliable route, and
+  devices" list for a host named **`splitflap-gw-xxxxxx`**. This is the most reliable route, and
   while you're there it's worth giving the gateway a **DHCP reservation** so the address
   never changes.
-- **By scanning** — e.g. `ping splitflap-gw.local`, or `arp -a`, or `nmap -sn 192.168.1.0/24`
+- **By scanning** — `dns-sd -B _http._tcp` (macOS) lists every `splitflap-gw-*` on the
+  network; or `arp -a`, or `nmap -sn 192.168.1.0/24`
   on your subnet.
 
-Then use `http://<that-ip>` everywhere this wiki says `http://splitflap-gw.local` —
+Then use `http://<that-ip>` everywhere this wiki shows a `.local` gateway address —
 including the companion's `GATEWAY_URL` / `gateway_url`. A reserved IP is the setup least
 likely to surprise you later.
 

@@ -17,8 +17,9 @@ that's [Vestaboard API](Vestaboard-API), not this page.)*
 ## Orientation
 
 - **Base URL:** `http://<gateway-ip>` — or `http://192.168.4.1` while on the setup AP. The
-  SplitFlap Gateway advertises itself over mDNS as **`http://splitflap-gw.local`**; the Matrix
-  Portal's hostname is configurable and defaults to `splitflap-gw-<6 hex digits>`. mDNS is
+  Both gateways advertise mDNS names of the form **`splitflap-gw-<6 hex digits>.local`** —
+  the board's own id (SplitFlap Gateway since firmware 3.11; before that, plain
+  `splitflap-gw`). The Matrix Gateway's hostname is also configurable. mDNS is
   best-effort — see [finding it on your network](SplitFlap-Gateway#finding-it-on-your-network).
 - **JSON in, JSON out.** All `POST` endpoints accept and return `application/json` (the two
   binary exceptions — OTA upload and the companion settings blob — are called out below).

@@ -38,7 +38,7 @@ configured from the Configuration tab (no environment variables, no command line
 4. **Install.** It downloads a prebuilt multi-arch image (`amd64`, `aarch64`, `armv7`) —
    there's no local build, so it's quick.
 5. Open the **Configuration** tab and set **`gateway_url`** — the gateway's address, e.g.
-   `http://192.168.1.42`. **Use the IP**, not `splitflap-gw.local`: the App runs in a
+   `http://192.168.1.42`. **Use the IP**, not the `.local` name: the App runs in a
    container that often can't resolve mDNS. (→ [Finding the gateway's
    IP](SplitFlap-Gateway#finding-it-on-your-network)). **Save.**
 6. Back on the **Info** tab, switch on **Start on boot**, **Watchdog** and **Show in

@@ -51,7 +51,7 @@ terminal tool. Pick whichever is in front of you.
 ## In the SplitFlap Gateway
 
 The point-and-click way. Open the [SplitFlap Gateway](SplitFlap-Gateway)'s web UI
-(`http://splitflap-gw.local`) and go to the
+(its `splitflap-gw-xxxxxx.local` address, or the IP) and go to the
 **[Provision tab](SplitFlap-Gateway#the-web-ui-tab-by-tab)**.
 
 ### 1. Discover

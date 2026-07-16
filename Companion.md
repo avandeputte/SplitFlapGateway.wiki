@@ -20,7 +20,7 @@ the project comes alive.
 The only thing you must configure is **`GATEWAY_URL`** — where your gateway is. The companion
 reads the grid size and everything else from the gateway. It **refuses to start** without it.
 
-> Use the gateway's **IP address**, not `splitflap-gw.local`. The companion runs in a
+> Use the gateway's **IP address**, not its `.local` name. The companion runs in a
 > container, and containers frequently can't resolve mDNS names.
 > → [Finding the gateway's IP](SplitFlap-Gateway#finding-it-on-your-network)
 

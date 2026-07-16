@@ -12,7 +12,7 @@ way; the add-on just replaces environment variables with a Configuration tab.
 ## Quick start
 
 The only thing you **must** configure is `GATEWAY_URL` — the companion refuses to start
-without it. Use the gateway's **IP address**, not `splitflap-gw.local`: containers
+without it. Use the gateway's **IP address**, not its `.local` name: containers
 frequently can't resolve mDNS names (→ [Finding the gateway's IP](SplitFlap-Gateway#finding-it-on-your-network)).
 
 ```bash
