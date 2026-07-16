@@ -225,8 +225,17 @@ def fetch(settings, format_lines, get_rows, get_cols, get_location=None):
     country     = loc.get("country")      # ISO 3166-1 alpha-2, e.g. "CA"
     subdivision = loc.get("subdivision")  # ISO 3166-2, e.g. "CA-QC" (Quebec); may be None
     currency    = loc.get("currency")     # ISO 4217, e.g. "CAD" (None if unknown/unset)
-    # loc["ok"] is False when no location is set or the lookup failed.
+    lat, lon    = loc.get("lat"), loc.get("lon")   # the configured coordinates
+    city        = loc.get("city")         # geocoded display name, e.g. "BOSTON"
+    # loc["ok"] is False when no location is set or the reverse lookup failed.
+    # lat/lon can still be present then (precise coordinates need no lookup), so
+    # coordinate apps should test `loc.get("lat") is not None`, not `ok`.
 ```
+
+**Never geocode yourself.** `lat`/`lon`/`city` are the platform's one cached
+Nominatim resolution of the configured Location — the same one the weather helper
+uses. An app that runs its own geocode ladder duplicates that query on every
+refresh and answers a question the platform has already answered.
 
 It reverse-geocodes the global Location once (cached) and is keyless. Prefer an
 explicit setting first, then `get_location()`, then fall back to `i18n` — e.g. a
@@ -671,6 +680,12 @@ def trigger(settings, conditions) -> bool:
 
 - `settings` — same dict as `fetch()`.
 - `conditions` — the values the user configured from `trigger_conditions` (below).
+- **Helpers**: a trigger opts into the same injected helpers as `fetch()`, by
+  parameter name — `trigger(settings, conditions, caps=None, i18n=None,
+  get_weather=None, get_location=None)`. Default them to `None`: a stock
+  splitflap-os host injects nothing, and the two-argument form stays the hard
+  contract. Use them instead of hand-rolling geocoding or timezone parsing inside
+  a trigger.
 - Return **`True`** to interrupt and show this app's **first page** — held static —
   for `trigger_display_seconds`, then respect `trigger_cooldown` before it can fire
   again. (A trigger is a glance, not a running app: only page 1 is shown.)
@@ -779,7 +794,64 @@ Two ways:
 
 ---
 
-## 10. Checklist & tips
+## 10. House rules
+
+The 2026 catalog audit distilled these from the ways apps actually went wrong.
+Each is a convention, and several are enforced by tests — a new built-in that
+breaks one fails `pytest`.
+
+**One truthy parser.** A toggle setting arrives as a string. Parse it with the
+whitelist, nothing else:
+
+```python
+on = str(settings.get('some_toggle', '')).strip().lower() in {'1', 'true', 'yes', 'on'}
+```
+
+**One timezone snippet.** A bad zone string coming out of settings must never
+take a fetch down, and the fallback is **UTC** — the only zone that means the
+same thing on every wall (the host injects the real timezone into `settings`
+anyway, so the fallback almost never shows):
+
+```python
+try:
+    tz = pytz.timezone(settings.get('timezone') or 'UTC')
+except Exception:
+    tz = pytz.utc
+```
+
+Apps with `i18n` can use `i18n.tz(settings.get('timezone'))`, which is the same
+thing as a one-liner.
+
+**Errors: raise, or fall back to real content.** Prefer letting a network error
+*raise* — the engine shows the cached pages if it has them, OFFLINE if not.
+If you build an error page by hand, its words go through `t()` like any other
+chrome. And for apps with bundled data, canned content beats an error page:
+a wall that says "Offline" all night is a broken clock; one that shows a bundled
+fact is still a display.
+
+**`min_rows`/`min_cols` are a contract.** Declare the smallest wall your layout
+*actually fits* — the widest line you produce, the rows your layout needs. An
+under-declared minimum doesn't make the app more available; it guarantees
+truncation on the walls in between (twelve channels once declared `min_cols: 10`
+over 15-wide data — every page was cut on a 10-column wall).
+`backend/tests/test_app_conformance.py` enforces this for channel data.
+
+**The i18n badge is a promise.** Set `"i18n": true` only when the app accepts
+the `i18n` helper (or ships `data_<lang>.json`) and localizes its visible
+chrome. The badge surfaces a per-app Language override — if changing the
+language changes nothing, don't fly it. Also enforced by
+`test_app_conformance.py`.
+
+**Don't filter characters "for safety."** The renderer degrades wall-aware at
+the last moment: accents survive on reels that carry them, `é` folds to `E`
+only where they don't, arrows `↑↓` degrade to `^v`, and colour squares
+🟥🟧🟨🟩🟦🟪⬜ become colour flaps on a physical wall. An ASCII allow-set in the
+app deletes characters the wall could have shown. If you must know what the
+wall carries, ask `caps.can_show(ch)` — never reach into the host's internals.
+
+---
+
+## 11. Checklist & tips
 
 - [ ] Folder `apps/<id>/` with a valid `manifest.json` (`name` + `type`).
 - [ ] Functional: `app.py` defines `fetch(settings, format_lines, get_rows, get_cols)` returning a **list of pages**; each page from `format_lines(...)`.
@@ -788,7 +860,8 @@ Two ways:
 - [ ] Pick sensible `refresh_interval` (cache) and `loop_delay` (page dwell).
 - [ ] Only `import` packages the companion ships (or add to `requirements.txt` for a built-in).
 - [ ] Let network errors raise (you get OFFLINE/cached fallback) or catch and return a friendly page.
-- [ ] The conformance test `backend/tests/test_plugins.py::test_every_app_loads` loads every app and checks the contract — run `pytest` after adding a built-in.
+- [ ] Follow the [house rules](#10-house-rules) — the truthy/timezone snippets, honest minimums, no character filtering.
+- [ ] The conformance tests (`backend/tests/test_plugins.py::test_every_app_loads`, `backend/tests/test_app_conformance.py`) load every app and check the contract — run `pytest` after adding a built-in.
 
 For the formal compatibility contract (and the two places the companion
 intentionally differs from splitflap-os — character normalization and vertical

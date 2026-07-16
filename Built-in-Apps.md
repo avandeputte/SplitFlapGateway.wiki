@@ -26,11 +26,11 @@ rows × columns.
 | **Date** 🌐 | The full date, laid out for your wall. | 2×10 |
 | **World Clock** 🌐⚡ | Three time zones side by side. | 1×10 |
 | **Word Clock** 🌐 | The time as a written phrase — "QUARTER PAST NINE". | 3×12 |
-| **Art Clock** 🎞 | The time drawn in colour art. | 3×12 |
+| **Art Clock** 🎞 | The time drawn in colour art. | 3×15 |
 | **Dashboard** 🌐 | Time + weather on one screen. | 3×12 |
 | **Calendar** 🌐 | Your next events from iCal feeds (Google, Apple, …), recurring events included. | 2×12 |
 | **Countdown** 🌐⚡ | A timer to a moment you pick (up to five at once). On walls five rows or taller, each unit gets its own row with a colour bar of how much of its cycle remains. Optional seconds on a Matrix Gateway. | 1×6 |
-| **Time Since** 🌐⚡ | Elapsed time since a moment — days without incident, days since launch. | 3×10 |
+| **Time Since** 🌐⚡ | Elapsed time since a moment — days without incident, days since launch. Live seconds on a Matrix Gateway. | 3×10 |
 | **Public Holidays** 🌐 | Upcoming public holidays for your country. | 2×12 |
 
 ## Weather & nature
@@ -39,30 +39,30 @@ rows × columns.
 |---|---|---|
 | **Weather** 🌐⚡ | Current conditions, a multi-day forecast with per-day sky words and colour flaps, and AQI / UV / pollen. Keyless out of the box (Open-Meteo); WeatherAPI, QWeather or OpenWeather with a key. | 1×8 |
 | **Forecast Ribbon** 🎞 | The day's temperature curve as a colour bar chart. | 3×8 |
-| **Sun Times** 🌐 | Sunrise, sunset & day length. | 2×12 |
-| **Moon Phase** 🌐⚡ | The current moon phase. | 3×10 |
-| **Aurora Watch** 🌐 | Geomagnetic activity (Kp index) — will you see the aurora tonight? | 1×12 |
+| **Sun Times** 🌐 | Sunrise, sunset & day length. | 1×12 |
+| **Moon Phase** 🌐⚡ | The current moon phase, with an illumination bar in colour flaps. | 3×10 |
+| **Aurora Watch** 🌐 | Geomagnetic activity (Kp index) with a severity colour — will you see the aurora tonight? | 1×12 |
 | **Tides** 🌐 | Today's high & low tides (NOAA). | 1×12 |
-| **Earthquakes** | Recent significant earthquakes (USGS). | 2×12 |
+| **Earthquakes** 🌐 | Recent significant earthquakes (USGS), colour-coded by magnitude. | 1×12 |
 | **BirdNET** ⚡ | Live bird detections from a BirdNET-Pi on your network. | 1×10 |
 
 ## Sky & space
 
 | App | What it shows | Min grid |
 |---|---|---|
-| **ISS Tracker** 🌐⚡ | Where the Space Station is — and an interruption when it passes overhead. | 1×8 |
-| **Rocket Launch** 🌐 | The next orbital rocket launch. | 2×12 |
+| **ISS Tracker** 🌐⚡ | Where the Space Station is — and an interruption when it passes overhead. | 1×14 |
+| **Rocket Launch** 🌐 | The next orbital rocket launch. | 1×12 |
 | **Planes Overhead** ⚡ | Nearby aircraft. Keyless via OpenSky; FlightAware / Flightradar24 / AirLabs / aviationstack with a key. | 3×12 |
 
 ## Markets & money
 
 | App | What it shows | Min grid |
 |---|---|---|
-| **Stocks** 🌐⚡ | Live prices for the tickers you follow. | 1×8 |
-| **Crypto** 🌐⚡ | Coin prices. | 1×8 |
+| **Stocks** 🌐⚡ | Live prices for the tickers you follow. | 1×13 |
+| **Crypto** 🌐⚡ | Coin prices, shown by ticker (BTC, ETH, …). | 1×13 |
 | **Exchange Rates** 🌐 | Live currency rates (ECB). | 1×12 |
-| **Precious Metals** 🌐 | Gold & silver spot prices. | 1×12 |
-| **BTC Fear & Greed** 🌐⚡ | The Bitcoin Fear & Greed index. | — |
+| **Precious Metals** 🌐 | Gold & silver spot prices. | 1×13 |
+| **BTC Fear & Greed** 🌐⚡ | The Bitcoin Fear & Greed index, with a sentiment colour. | 1×14 |
 
 ## Sports & transit
 
@@ -70,7 +70,7 @@ rows × columns.
 |---|---|---|
 | **Sports** 🌐⚡ | Scores & schedules for the teams you follow. | 1×8 |
 | **Formula 1** 🌐 | The next Grand Prix & championship leader. | 2×12 |
-| **Metro** ⚡ | MBTA arrivals for your stop. | 1×10 |
+| **Metro** 🌐⚡ | MBTA arrivals for your stop. | 1×10 |
 
 ## News & learning
 
@@ -78,7 +78,7 @@ rows × columns.
 |---|---|---|
 | **News Headlines** ⚡ | Latest news from RSS feeds you choose. | 3×10 |
 | **Wikipedia Today** 🌐 | Wikipedia's featured article & most-read pages. | 2×15 |
-| **On This Day** | Historical events that happened today. | 3×10 |
+| **On This Day** | Historical events that happened today — up to three per day. | 3×10 |
 | **National Today** | Today's holiday — the official and the absurd. | 3×10 |
 | **Word of the Day** 🌐 | A new word every day. | 2×15 |
 | **Trivia** | Random trivia questions. | 3×10 |
@@ -88,24 +88,24 @@ rows × columns.
 | App | What it shows | Min grid |
 |---|---|---|
 | **Quote** | An inspirational quote. | 3×15 |
-| **Motivational Quotes** | Daily motivation. | 3×10 |
-| **Stoic Quotes** | Ancient wisdom. | 3×10 |
+| **Motivational Quotes** 🌐 | Daily motivation. | 3×15 |
+| **Stoic Quotes** 🌐 | Ancient wisdom. | 3×15 |
 | **Advice** | A random piece of advice. | 2×15 |
-| **Star Wars** | May the force be with you. | 3×10 |
-| **Harry Potter** | Wizarding wisdom. | 3×10 |
-| **The Office** | That's what she said. | 3×10 |
-| **Chuck Norris** | Chuck Norris facts. | 3×10 |
-| **Dad Jokes** | Some levity. | 3×10 |
-| **One Liners** | Quick witty laughs. | 3×10 |
-| **Shower Thoughts** | Mind-bending thoughts. | 3×10 |
-| **Magic 8 Ball** | Ask, and the wall answers. | 3×10 |
-| **Fortune Cookie** | A fortune without the cookie. | 3×10 |
+| **Star Wars** | May the force be with you. | 3×15 |
+| **Harry Potter** | Wizarding wisdom. | 3×15 |
+| **The Office** | That's what she said. | 3×15 |
+| **Chuck Norris** | Chuck Norris facts. | 3×15 |
+| **Dad Jokes** 🌐 | Some levity. | 3×15 |
+| **One Liners** | Quick witty laughs. | 3×15 |
+| **Shower Thoughts** 🌐 | Mind-bending thoughts. | 3×15 |
+| **Magic 8 Ball** 🌐 | Ask, and the wall answers. | 3×15 |
+| **Fortune Cookie** 🌐 | A fortune without the cookie. | 3×15 |
 | **Sarcastic Fortune Cookies** 🌐 | Cynical fortune-cookie wisdom. | 45 modules |
 | **Cat Facts** | A concise cat fact. | 3×15 |
 | **Dog Facts** | A concise dog fact. | 3×15 |
-| **Random Fact** | A concise random fact. | 3×15 |
-| **Good Morning** | A morning pick-me-up. | 3×10 |
-| **Good Night** | An evening wind-down. | 3×10 |
+| **Random Fact** 🌐 | A concise random fact — in English or German, following your Language. | 3×15 |
+| **Good Morning** 🌐 | A morning pick-me-up. | 3×15 |
+| **Good Night** 🌐 | An evening wind-down. | 3×15 |
 
 ## YouTube & streaming
 
@@ -113,8 +113,8 @@ All three read the shared **YouTube API key** global setting. 🔑
 
 | App | What it shows | Min grid |
 |---|---|---|
-| **YouTube** ⚡🔑 | A live subscriber counter for a channel. | 3×10 |
-| **Comments** ⚡🔑 | Latest comments on your videos. | — |
+| **YouTube** 🌐⚡🔑 | Channel stats — real subscribers with an API key, latest uploads without. | 3×10 |
+| **Comments** ⚡🔑 | Latest comments on your videos. | 2×10 |
 | **Livestream** 🔑 | Launch-day rotation for a stream. | 3×12 |
 
 ## Animations
