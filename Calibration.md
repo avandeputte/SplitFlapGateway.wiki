@@ -67,6 +67,8 @@ Total Steps, all the default positions shift and you may have to redo your work.
 
 ## Step 0 — Select the module
 
+![Selecting a module opens its calibration panel — EEPROM values, nudges, and the character map](calibration-select.png)
+
 ![The Calibration tab: maintenance banner, whole-board pass, and the per-module picker](gateway-calibration.png)
 
 1. Open the **Calibration** tab.
@@ -92,6 +94,8 @@ Steps** (yellow), read live from its EEPROM, plus the **Character Map**.
 
 ## Step 1 — Measure Total Steps (Count Steps)
 
+![The Total Steps editor and its Count Steps button](calibration-count.png)
+
 Do this first on any new module, and any time the reel has been mechanically changed.
 
 1. Click **Count Steps** (next to the Total Steps field) — or the **Calibrate** button
@@ -109,6 +113,8 @@ manually, and **Revert** resets it to the firmware default (`4096`).
 ---
 
 ## Step 2 — Fix the home position
+
+![The nudge row — each press moves the reel and saves the offset](calibration-nudge.png)
 
 After homing, flap 0 (the blank/black flap) should sit centered in the window. If it's
 high or low, the **Home Offset** is off. There are two ways to adjust it.
@@ -146,6 +152,8 @@ then re-home and re-nudge.
 ---
 
 ## Step 3 — Fix individual characters
+
+![The per-flap tuner: test a position, lock it to EEPROM](calibration-tune.png)
 
 Once Total Steps and Home Offset are right, most flaps land correctly on their own,
 because the module computes each position from Total Steps. Only tune the specific
@@ -186,6 +194,10 @@ position from Total Steps. The cell returns to grey.
 ---
 
 ## The Calibration Wizard (guided, recommended)
+
+![The wizard, one flap at a time](calibration-wizard.png)
+
+![Calibrate Whole Board: every module shows the same flap; click the wrong ones](calibration-board.png)
 
 Steps 1–3 can all be done by hand, but the **Calibration Wizard** walks you through the
 entire process: it steps through every flap one at a time, moves the reel to each one so
