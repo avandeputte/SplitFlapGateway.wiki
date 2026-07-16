@@ -31,8 +31,10 @@ configured from the Configuration tab (no environment variables, no command line
    ```
    → **Add** → **Close**. The store reloads with a **SplitFlap** section.
 3. It offers two entries — **SplitFlap Gateway Companion** (stable) and **SplitFlap Gateway
-   Companion (Beta)**. Pick **stable** unless you want prereleases. They're separate Apps, so
-   you *can* run both, but point them at the same gateway only one at a time.
+   Companion (Beta)**. Pick **stable** unless you want prereleases. Both can be *installed*,
+   but **both publish host port 8000, so only one can run at a time** — the second to start
+   fails to bind. (To truly run both, remap the port on one: the App's Configuration tab →
+   Network.)
 4. **Install.** It downloads a prebuilt multi-arch image (`amd64`, `aarch64`, `armv7`) —
    there's no local build, so it's quick.
 5. Open the **Configuration** tab and set **`gateway_url`** — the gateway's address, e.g.
