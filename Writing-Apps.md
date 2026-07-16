@@ -464,6 +464,41 @@ Each entry in `pages` is either:
 The manifest `type` must be `"channel"`, and channel apps ignore
 `refresh_interval` (the pages are static). Pages rotate at `loop_delay`.
 
+### Page order — sequential or random
+
+By default a channel plays its pages **in file order** (`"order": "sequential"`).
+A channel whose pages are independent — one quote, one fortune, one 8-ball
+answer per page — reads better **shuffled** so it doesn't march the same way
+every day. Set it in the manifest:
+
+```json
+{ "type": "channel", "order": "random" }
+```
+
+The shuffle is by **item**, and an item can be more than one page — a joke's
+setup and punchline, a quote that needs two pages. Those must never come apart,
+so a random channel keeps each item together and in order. Tell it what an item
+is, one of two ways:
+
+- **Uniform** — every item is the same number of pages (e.g. every joke is
+  setup + punchline): `"group_size": 2` in the manifest.
+- **Mixed** — some items are one page, some more: give each multi-page item's
+  pages a shared `"group"` in `data.json`. Consecutive pages with the same
+  `group` are one item; a page with no `group` stands alone.
+
+```json
+{ "pages": [
+    {"lines": ["A single thought"]},
+    {"lines": ["The setup..."],      "group": "j1"},
+    {"lines": ["...the punchline!"], "group": "j1"}
+] }
+```
+
+A **jokes** channel (setup → punchline) should stay `sequential`, or be
+`random` **with** grouping — never `random` ungrouped, which would tear the
+punchline off its setup. Both `group_size` and `group` are ignored under
+`sequential`, so they cost nothing to leave in.
+
 ### Localizing a channel app
 
 Channel apps have no code, so they can't call the [`i18n`](#optional-localization-i18n)
