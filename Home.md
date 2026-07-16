@@ -30,8 +30,8 @@ Two branches keep the whole thing flexible:
   gateway; the companion can't tell the difference. Great for trying the full stack, or as an
   LED-matrix display in its own right.
 - **Don't want the companion?** You can drive the gateway with
-  **[csader's splitflap-os](Using-splitflap-os)** instead — a compatible app library, a
-  different content engine. Every viable mix is compared in
+  **[csader's splitflap-os](Using-splitflap-os)** instead — a separate content engine
+  whose apps also run on the companion. Every viable mix is compared in
   **[Choosing a Configuration](Choosing-a-Configuration)**.
 
 ## Start here
@@ -74,5 +74,6 @@ and the [module firmware](https://github.com/avandeputte/SplitFlapUniversalFirmw
 **Credits.** The split-flap module hardware and the original bus protocol are by
 **[Adam G Makes](https://www.youtube.com/@AdamGMakes)**
 ([hardware repo](https://github.com/adamgmakes/SplitFlapDisplay)). The companion's app
-library is **[csader/splitflap-os](https://github.com/csader/splitflap-os)**. Everything
+library grew from **[csader/splitflap-os](https://github.com/csader/splitflap-os)**'s
+plugin format, and apps written for that project still drop in. Everything
 here is **CC BY-NC-SA 4.0** (non-commercial, share-alike, attribution).

@@ -6,9 +6,12 @@ weather, quotes, animations, …). It covers every file an app needs, the exact
 contents of each, the functions your code must expose, and enough background on
 the runtime to write non-trivial apps.
 
-Apps here use the **same plugin ABI as [csader/splitflap-os](https://github.com/csader/splitflap-os)**,
-so an app you write drops into a stock splitflap-os install unchanged, and vice
-versa. That compatibility is a hard contract — see [Compatibility](Compatibility).
+Apps here use the **splitflap-os plugin format**
+([csader/splitflap-os](https://github.com/csader/splitflap-os)), and one direction of that
+is a hard contract: an app written for splitflap-os drops in here and runs
+(see [Compatibility](Compatibility)). The reverse is best-effort only — an app you write
+here loads on stock splitflap-os (the injected helpers are opt-in by signature), but it
+runs without them, unoptimized, and **we make no guarantees of it**.
 
 ---
 
@@ -190,11 +193,23 @@ def fetch(settings, format_lines, get_rows, get_cols, get_weather=None):
     return [format_lines(w["city"], f'{w["temp_f"]}F {w["desc"]}')]
 ```
 
-`get_weather()` returns a dict with at least: `ok`, `city`, `temp_f`, `feels_like_f`, `hi_f`,
-`lo_f`, `desc`, `humidity`, `wind_mph`, `cloud_cover`, `provider`, `lat`, `lon` (and a `code`
-— the WMO weather code, or `None` for a keyed provider). Temperatures are in °F; `ok` is
-`False` with an `error` key on failure. Because the
-default provider is keyless Open-Meteo, weather works with **no API key**. The
+`get_weather()` returns a dict with at least: `ok`, `city`, `temp_f`, `temp_c`,
+`feels_like_f`, `hi_f`, `lo_f`, `desc`, `humidity`, `wind_mph`, `cloud_cover`, `provider`,
+`lat`, `lon`, the raw provider `code` — and `sky`, the **canonical condition token**
+(`clear`, `pcloudy`, `cloudy`, `fog`, `rainl/rain/rainh`, `shwr`, `snowl/snow/snowh`,
+`sleet`, `hail`, `storm`), the same whatever the provider, so you never read provider
+codes. Temperatures are in °F; `ok` is `False` with an `error` key on failure.
+
+It also takes optional arguments:
+
+- `get_weather(days=3)` adds `forecast` — `[{date, hi_f, lo_f, sky}]`, today excluded —
+  and `hourly` (`{time, temp_f, temp_c, utc_offset_s}`, always keyless Open-Meteo, so a
+  temperature graph works with any provider or none);
+- `get_weather(air=True)` adds `air` — AQI, UV and pollen with display `*_label`s **and**
+  canonical `*_band`s (`good/moderate/poor/bad`, plus `none`/`unknown`), so one colour map
+  covers every provider's scale.
+
+Because the default provider is keyless Open-Meteo, weather works with **no API key**. The
 four-argument signature keeps working unchanged, so `get_weather` is purely opt-in.
 
 ### Optional: location → country / currency (`get_location`)

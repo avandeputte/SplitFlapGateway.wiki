@@ -60,8 +60,8 @@ API, OTA and quiet hours — at the cost of running both a Pi and an ESP32.
 
 ### G — Universal Firmware + Gateway + Companion ★ recommended
 
-Everything in D, plus the whole content layer: a vendored snapshot of the splitflap-os
-app library (plus **your own uploaded apps**), playlists, schedules, triggers,
+Everything in D, plus the whole content layer: the companion's own app
+library (plus **your own uploaded apps**), playlists, schedules, triggers,
 localization and resume-after-restart. On top of that come the interfaces only the
 companion has: the [Home Assistant](Home-Assistant) sidebar app and HACS integration, the
 [Vestaboard-compatible API](Vestaboard-API), and an [MCP server](MCP-Server) so an LLM can
@@ -128,9 +128,10 @@ care — with the same hardware-tooling caveats as C.)*
    (`git pull` / reinstall).
 6. Gateway settings (WiFi, MQTT, grid, calibration backup) live on the ESP32 itself;
    splitflap-os's own content settings live on its Pi.
-7. The companion ships a **vendored snapshot** of the splitflap-os app library and runs
-   apps in the splitflap-os plugin format unchanged (plus your own uploads). The two
-   projects' libraries are maintained separately and may diverge over time.
+7. The companion has **its own app library** (plus your own uploads) and runs apps in
+   the splitflap-os plugin format unchanged — so splitflap-os apps drop in. The two
+   libraries are separate and diverge; a companion app *may* run on splitflap-os,
+   unoptimized and without its injected helpers, with no guarantees.
 8. As of csader/splitflap-os `main` at the time of writing there are no language/locale
    settings — apps render in English. (Forks carrying i18n exist.) Note that localization
    is only half the problem: showing `É` also needs a reel with `É` printed on it, which is

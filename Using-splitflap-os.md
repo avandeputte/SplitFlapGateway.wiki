@@ -41,8 +41,10 @@ settings change, nothing more; it works with the original firmware and the Unive
 Firmware alike. This wiki
 documents the gateway + companion path in depth; splitflap-os has its own docs.
 
-**Write your own apps.** Because the runtimes share a plugin format, an app you write works in
-both. A plugin is a `manifest.json` plus:
+**Write your own apps.** The runtimes share a plugin format — asymmetrically: an app
+written for splitflap-os runs on the companion (that direction is the contract), while an
+app written for the companion *may* run on splitflap-os, without the companion's injected
+helpers and unoptimized — no guarantees. A plugin is a `manifest.json` plus:
 
 - an **`app.py`** with a `fetch()` function (a *functional* app — live data), or
 - a **`data.json`** (a *channel* app — static pages).

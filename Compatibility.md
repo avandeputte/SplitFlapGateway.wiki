@@ -2,10 +2,14 @@
 
 **Goal:** any app folder from
 [splitflap-os](https://github.com/csader/splitflap-os) drops into this project's
-`apps/` and works **unmodified**, and any app authored here runs on a stock
-splitflap-os. The companion's engine and UI are original, but the **plugin ABI is
-a faithful, behavior-identical port** — that compatibility is a feature, not a
-coincidence, and this document is the contract we hold it to.
+`apps/` and works **unmodified**. That inbound direction is the contract this
+document holds the companion to: its engine and UI are original, but the **plugin
+ABI is a faithful, behavior-identical port**.
+
+The reverse direction is **not promised**. An app authored here loads on a stock
+splitflap-os — every companion helper is opt-in by signature, so nothing breaks —
+but it runs without them (no `get_weather`, no `i18n`, no `caps`), unoptimized,
+and we make no guarantees of it.
 
 **Pinned upstream:** splitflap-os commit
 `12df2773cbbe9890a7d6f92fdc60d2be920129bd` (`VERSION` 0.3.0).
@@ -85,8 +89,8 @@ port of splitflap-os. Because the gateway and modules support the full
 through verbatim (upper-cased in a cp1252-aware way, so `ß` and accents survive)
 instead of policing them against a fixed `FLAP_CHARS` set or substituting the
 currency `$`/`"`→`q`. This changes only the *final glyphs on the wire*, never what
-an app sees — the plugin ABI above is still identical in both directions, so apps
-stay interchangeable with stock splitflap-os.
+an app sees — the inbound ABI above is untouched, so splitflap-os apps stay
+drop-in compatible here.
 
 ## How it's enforced
 

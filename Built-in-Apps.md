@@ -1,8 +1,8 @@
 # Built-in Apps
 
-The companion ships with a library of ready-to-run apps — the vendored
-[splitflap-os](Using-splitflap-os) plugin library plus originals written for this
-project. One tap on a tile runs an app; the [App Library](Companion) adds or
+The companion ships **its own library** of ready-to-run apps. They speak the
+[splitflap-os](Using-splitflap-os) plugin format, so apps written for that project drop in
+and run too. One tap on a tile runs an app; the [App Library](Companion) adds or
 removes them; and you can [write your own](Writing-Apps).
 
 > ⚠️ **This page is a tour, not an inventory.** The app ecosystem is always
@@ -29,7 +29,7 @@ rows × columns.
 | **Art Clock** 🎞 | The time drawn in colour art. | 3×12 |
 | **Dashboard** 🌐 | Time + weather on one screen. | 3×12 |
 | **Calendar** 🌐 | Your next events from iCal feeds (Google, Apple, …), recurring events included. | 2×12 |
-| **Countdown** 🌐⚡ | A timer to a moment you pick. Optional seconds on a Matrix Portal. | 1×6 |
+| **Countdown** 🌐⚡ | A timer to a moment you pick (up to five at once). On walls five rows or taller, each unit gets its own row with a colour bar of how much of its cycle remains. Optional seconds on a Matrix Portal. | 1×6 |
 | **Time Since** 🌐⚡ | Elapsed time since a moment — days without incident, days since launch. | 3×10 |
 | **Public Holidays** 🌐 | Upcoming public holidays for your country. | 2×12 |
 
@@ -37,7 +37,7 @@ rows × columns.
 
 | App | What it shows | Min grid |
 |---|---|---|
-| **Weather** 🌐⚡ | Current conditions. Keyless out of the box (Open-Meteo); WeatherAPI, QWeather or OpenWeather with a key. | 1×8 |
+| **Weather** 🌐⚡ | Current conditions, a multi-day forecast with per-day sky words and colour flaps, and AQI / UV / pollen. Keyless out of the box (Open-Meteo); WeatherAPI, QWeather or OpenWeather with a key. | 1×8 |
 | **Forecast Ribbon** 🎞 | The day's temperature curve as a colour bar chart. | 3×8 |
 | **Sun Times** 🌐 | Sunrise, sunset & day length. | 2×12 |
 | **Moon Phase** 🌐⚡ | The current moon phase. | 3×10 |

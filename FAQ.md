@@ -95,7 +95,7 @@ fresh container inherits them.
 | [SplitFlapGateway](https://github.com/avandeputte/SplitFlapGateway) | The ESP32 gateway |
 | [MatrixPortalGateway](https://github.com/avandeputte/MatrixPortalGateway) | The LED-matrix gateway |
 | [SplitFlapGatewayCompanion](https://github.com/avandeputte/SplitFlapGatewayCompanion) | The content app (+ HA add-on & HACS integration) |
-| [csader/splitflap-os](https://github.com/csader/splitflap-os) | The app library |
+| [csader/splitflap-os](https://github.com/csader/splitflap-os) | An alternative content engine; apps written for it run on the companion |
 
 ---
 [← Home](Home)

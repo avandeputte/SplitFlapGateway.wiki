@@ -44,8 +44,9 @@ compose file, and the full configuration reference are on
 
 ## What's in it
 
-- **Apps** — a tile grid of a vendored [splitflap-os](Using-splitflap-os) app library
-  snapshot (the catalog: [Built-in Apps](Built-in-Apps)). One tap
+- **Apps** — a tile grid of the companion's own app library (the catalog:
+  [Built-in Apps](Built-in-Apps)); apps in the [splitflap-os](Using-splitflap-os) plugin
+  format drop in too. One tap
   runs an app; a live "▶ running" marker shows what's on. An **App Library** lets you add or
   remove apps, or **upload your own** as a `.zip` — the authoring guide is
   [Writing Apps](Writing-Apps).
