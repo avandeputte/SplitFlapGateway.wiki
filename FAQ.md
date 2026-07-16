@@ -13,16 +13,16 @@
 | **Companion** | The content app — apps, playlists, schedules, triggers, compose. |
 | **App / plugin** | One content source (weather, clock, …), in the splitflap-os plugin format. |
 | **Channel vs functional app** | Channel = static pages (`data.json`); functional = live data (`app.py` with `fetch()`). |
-| **Matrix Portal Gateway** | The gateway on an LED matrix with virtual flaps — no mechanical build. |
+| **Matrix Gateway** | The gateway on an LED matrix with virtual flaps — no mechanical build. |
 
 ## Frequently asked
 
 **Do I have to build the mechanical display?**
-No. The **[Matrix Portal Gateway](Matrix-Portal-Gateway)** renders virtual flaps on an LED
+No. The **[Matrix Gateway](Matrix-Gateway)** renders virtual flaps on an LED
 matrix and behaves exactly like a real gateway. It's the fastest way to try everything.
 
 **Do I need the Companion?**
-No — the [Gateway](Gateway) can show text on its own from its web UI. The companion is what
+No — the [SplitFlap Gateway](SplitFlap-Gateway) can show text on its own from its web UI. The companion is what
 adds apps, playlists, schedules and the Home Assistant surfaces.
 
 **Do I need Home Assistant?**
@@ -33,7 +33,7 @@ No. It's one of several optional ways to drive the companion. See
 It raises its own access point when it has no network: join **`Split-Flap-GW`** (password
 **`12345678`**), open **http://192.168.4.1**, and save your SSID/password in Settings → WiFi.
 It then joins your LAN and the AP disappears. →
-[Gateway → Join it to WiFi](Gateway#2-join-it-to-wifi)
+[Gateway → Join it to WiFi](SplitFlap-Gateway#2-join-it-to-wifi)
 
 **`http://splitflap-gw.local` doesn't load.**
 mDNS is best-effort — it commonly fails across VLANs or guest/IoT SSIDs, on routers that block
@@ -41,7 +41,7 @@ multicast, on Windows, and from VMs and containers. **Use the IP instead:** find
 router's DHCP/attached-devices list (the host is named `splitflap-gw`), or read it off the
 gateway's Status tab / USB serial console. Give it a DHCP reservation and use
 `http://<that-ip>` everywhere — including `GATEWAY_URL`. →
-[Finding it on your network](Gateway#finding-it-on-your-network)
+[Finding it on your network](SplitFlap-Gateway#finding-it-on-your-network)
 
 **How do I install the companion in Home Assistant?**
 Two separate things, either or both: the **App** (the full UI in your sidebar) — add

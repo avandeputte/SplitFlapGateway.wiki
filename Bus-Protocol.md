@@ -2,12 +2,12 @@
 
 Every module on the wall is an independent ATtiny1616 on a shared **half-duplex RS-485
 bus**, running the [Universal Firmware](Module-Firmware). One controller — normally the
-[Gateway](Gateway), or splitflap-os, or a Raspberry Pi with a USB-RS-485 adapter — is the
+[SplitFlap Gateway](SplitFlap-Gateway), or splitflap-os, or a Raspberry Pi with a USB-RS-485 adapter — is the
 bus master; modules speak only when addressed (the single exception is the unprovisioned
 advertisement, below).
 
 This page is the **wire-level reference**: everything a controller can say to a module and
-exactly what comes back. You don't need it to *use* a wall — the [Gateway](Gateway) gives
+exactly what comes back. You don't need it to *use* a wall — the [SplitFlap Gateway](SplitFlap-Gateway) gives
 you point-and-click over all of these commands (its **Bus Monitor** tab even has a Send
 Frame box for typing them by hand). Read on if you're writing your own controller software
 or debugging with a serial console. For the flash/provision/calibrate *procedure*, see
@@ -351,5 +351,5 @@ This page summarises the firmware repo's own documentation — when in doubt, th
 
 ---
 **See also:** [Module-Firmware](Module-Firmware) — flash, provision & calibrate ·
-[Gateway](Gateway) — the point-and-click UI over these commands ·
+[SplitFlap Gateway](SplitFlap-Gateway) — the point-and-click UI over these commands ·
 [Flaps-and-Character-Sets](Flaps-and-Character-Sets) — the character set and custom reels

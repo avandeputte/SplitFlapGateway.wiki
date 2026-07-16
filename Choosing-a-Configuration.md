@@ -6,7 +6,7 @@ The stack is deliberately modular, and the pieces are swappable at two joints:
   compiled in) or the **[Universal Firmware](Module-Firmware)** (one binary for every
   module, IDs assigned at runtime).
 - **What drives the bus and provides content** — **[csader's splitflap-os](Using-splitflap-os)**
-  on a Raspberry Pi (direct USB-RS485), the **[Gateway](Gateway)** alone, **splitflap-os
+  on a Raspberry Pi (direct USB-RS485), the **[SplitFlap Gateway](SplitFlap-Gateway)** alone, **splitflap-os
   through the Gateway** (over MQTT), or the Gateway **plus the [Companion](Companion)**.
 
 Every combination below is a working display. They differ in what you get around it —
@@ -71,7 +71,7 @@ read and drive the board.
 care — with the same hardware-tooling caveats as C.)*
 
 > **No mechanical build?** In any gateway-based configuration (C–G), the
-> **[Matrix Portal Gateway](Matrix-Portal-Gateway)** substitutes for the modules *and*
+> **[Matrix Gateway](Matrix-Gateway)** substitutes for the modules *and*
 > the gateway with an LED matrix.
 
 ## Feature grid
@@ -150,7 +150,7 @@ The joints are designed so you can move along the grid without redoing everythin
 - **D → G:** run the Companion (Docker or the HA app) and point it at the gateway. The
   gateway keeps working standalone if the companion is down.
 - **G without hardware:** swap modules + gateway for the
-  [Matrix Portal Gateway](Matrix-Portal-Gateway); the companion can't tell.
+  [Matrix Gateway](Matrix-Gateway); the companion can't tell.
 
 ---
 **Next:** [Quick Start](Quick-Start) · [FAQ & Glossary](FAQ)

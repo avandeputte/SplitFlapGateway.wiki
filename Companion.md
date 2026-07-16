@@ -22,7 +22,7 @@ reads the grid size and everything else from the gateway. It **refuses to start*
 
 > Use the gateway's **IP address**, not `splitflap-gw.local`. The companion runs in a
 > container, and containers frequently can't resolve mDNS names.
-> → [Finding the gateway's IP](Gateway#finding-it-on-your-network)
+> → [Finding the gateway's IP](SplitFlap-Gateway#finding-it-on-your-network)
 
 **Home Assistant** users: install it as an app — see
 **[Home Assistant → The app](Home-Assistant#1-the-app-add-on)** for the step-by-step; it's
@@ -76,7 +76,7 @@ running shows nothing.
 
 ## Several displays
 
-One companion can drive **several walls** — a split-flap in the living room and a Matrix Portal
+One companion can drive **several walls** — a split-flap in the living room and a Matrix Gateway
 in the office, say. A switcher appears in the header as soon as there is more than one, and
 each wall keeps its own apps, playlists, triggers and settings.
 
@@ -103,12 +103,12 @@ flaps. So one app feeds both kinds of display, and it is the display that decide
 
 Here is the same app, at the same minute, on two walls:
 
-| a split-flap | a [Matrix Portal](Matrix-Portal-Gateway) |
+| a split-flap | a [Matrix Gateway](Matrix-Gateway) |
 |---|---|
-| ![Word Clock on a split-flap](companion-apps.png) | ![Word Clock on a Matrix Portal](companion-matrix-portal.png) |
+| ![Word Clock on a split-flap](companion-apps.png) | ![Word Clock on a Matrix Gateway](companion-matrix-portal.png) |
 
 If you own a physical wall, none of this is visible to you — the output is exactly what it
-always was. On a Matrix Portal you get the lowercase letters, the accents and the
+always was. On a Matrix Gateway you get the lowercase letters, the accents and the
 [pictographs](Flaps-and-Character-Sets#the-extra-flaps-on-a-matrix-portal) the emulated reel
 has been carrying all along.
 
@@ -119,7 +119,7 @@ Prefer it to shout anyway? **Always uppercase** in the global settings, per disp
 Point the companion at your gateway and it **registers**: the gateway's own tabs (Modules,
 Calibration, Settings…) appear right in the companion's nav, and as a Home Assistant app they
 open inside the sidebar — so you configure the hardware without leaving the companion. See
-[Gateway → the Companion tab](Gateway#the-companion-tab).
+[Gateway → the Companion tab](SplitFlap-Gateway#the-companion-tab).
 
 ## Bring your own apps
 

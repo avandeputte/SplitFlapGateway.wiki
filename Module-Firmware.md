@@ -43,9 +43,12 @@ clock, `eesave` on, SerialUPDI at 57600 baud).
 
 ## 2. Provisioning
 
+*(The short version — the full process, gateway and bare-metal alike, is
+[Module provisioning](Provisioning).)*
+
 A freshly flashed module has **no ID** (it reports `255`) and doesn't answer numeric
 commands. Instead it **advertises its serial number** on the bus every 10–15 seconds. You
-assign it a bus ID from the **[Gateway's](Gateway#the-web-ui-tab-by-tab) Provision tab**,
+assign it a bus ID from the **[Gateway's](SplitFlap-Gateway#the-web-ui-tab-by-tab) Provision tab**,
 from **splitflap-os's own UI** (provisioning is built into the product) if that is what
 drives your wall, or with the included `provision.py` terminal tool on any serial host —
 all three do the same thing.
@@ -68,9 +71,11 @@ addressed. To start over, **de-provision** a module (or all) and it returns to a
 
 ## 3. Calibration
 
+*(The short version — the full walkthrough is [Module calibration](Calibration).)*
+
 Calibration teaches each module where "home" is and how far a full reel turn is, so the
 right flap lands dead center. Again this is easiest from the **[Gateway's Calibration
-tab](Gateway#the-web-ui-tab-by-tab)** (it has a guided wizard), but the underlying steps are:
+tab](SplitFlap-Gateway#the-web-ui-tab-by-tab)** (it has a guided wizard), but the underlying steps are:
 
 - **Count steps per revolution** — the module measures a full turn automatically.
 - **Set the home offset** — nudge so the blank flap sits centered at home.
@@ -115,4 +120,4 @@ translated apps show up as words rather than blanks.
 budget, and starter sets per locale.
 
 ---
-**Next:** [Gateway →](Gateway)
+**Next:** [Gateway →](SplitFlap-Gateway)

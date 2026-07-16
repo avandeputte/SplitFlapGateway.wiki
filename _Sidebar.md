@@ -7,9 +7,11 @@
 **Build it**
 - [Hardware](Hardware)
 - [Module Firmware](Module-Firmware)
+- [Provisioning](Provisioning)
+- [Calibration](Calibration)
 - [Flaps & Character Sets](Flaps-and-Character-Sets)
-- [Gateway](Gateway)
-- [Matrix Portal Gateway](Matrix-Portal-Gateway)
+- [SplitFlap Gateway](SplitFlap-Gateway)
+- [Matrix Gateway](Matrix-Gateway)
 
 **Drive it**
 - [Companion](Companion)

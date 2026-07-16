@@ -12,7 +12,7 @@ options.
 - **The [Companion](Companion)** ships a **vendored snapshot of that app library**, run
   through a **behavior-identical
   plugin runtime**, so any splitflap-os app runs unchanged against *this* project's
-  [Gateway](Gateway). A conformance test asserts the runtime honours the plugin contract.
+  [SplitFlap Gateway](SplitFlap-Gateway). A conformance test asserts the runtime honours the plugin contract.
 
 In other words: the companion is a bridge that lets csader's apps drive Adam G Makes'
 hardware through the ESP32 gateway. You get the splitflap-os app ecosystem without splitflap-os

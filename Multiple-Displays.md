@@ -1,7 +1,7 @@
 # Multiple displays
 
 One companion can drive **several walls**. A split-flap in the living room and a
-[Matrix Portal](Matrix-Portal-Gateway) in the office; two split-flaps in different rooms; a
+[Matrix Gateway](Matrix-Gateway) in the office; two split-flaps in different rooms; a
 real wall and an emulator you test against. Each has its own geometry, its own apps, its own
 playlists, triggers and settings.
 

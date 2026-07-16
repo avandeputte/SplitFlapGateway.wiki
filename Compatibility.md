@@ -37,7 +37,7 @@ and we make no guarantees of it.
   > **Case is the display's business, not the app's.** The vendored apps no longer call
   > `.upper()` on the text they show. `normalize()` folds a non-raw page for a wall that
   > cannot show lowercase — which every split-flap is — so the flaps are unchanged; a
-  > Matrix Portal (whose index-addressed API *can* show lowercase) gets the text as
+  > Matrix Gateway (whose index-addressed API *can* show lowercase) gets the text as
   > written. A splitflap-os app that still uppercases its own strings is unaffected: it is
   > simply folding text that was already folded.
   >

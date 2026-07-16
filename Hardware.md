@@ -38,7 +38,7 @@ lines: **power (12 V), ground, and the two RS-485 bus signals (A/B)**. Mounting 
 *is* connecting it — snap it onto the rail and it's on the bus.
 
 A single controller is the bus master. In this project that controller is the
-**[Gateway](Gateway)** (an ESP32); the bus runs at **9600 baud, 8N1**.
+**[SplitFlap Gateway](SplitFlap-Gateway)** (an ESP32); the bus runs at **9600 baud, 8N1**.
 
 ```
     [M0]    [M1]    [M2]    [M3]    [M4]   … up to 255 modules,
@@ -60,12 +60,12 @@ Adam's original firmware, where each module's ID was compiled in; see the
 | Split-flap modules | However many cells you want — a 3 × 15 wall is 45. Built/sourced per [Adam's repo](https://github.com/adamgmakes/SplitFlapDisplay). |
 | **DIN rail + conductor rail** | One per row. The modules clip on; the conductor rail distributes 12 V, GND and the two bus signals to their pogo pins. Per Adam's design. |
 | A **12 V supply** | Sized for your module count (the steppers are the load). See Adam's BOM. |
-| The **[Gateway](Gateway)** board | A Waveshare **ESP32-S3-RS485-CAN** — it has the RS-485 transceiver on board. |
+| The **[SplitFlap Gateway](SplitFlap-Gateway)** board | A Waveshare **ESP32-S3-RS485-CAN** — it has the RS-485 transceiver on board. |
 | A **SerialUPDI programmer** | A cheap USB-serial adapter, to flash each module once. See [Module Firmware](Module-Firmware). |
 
 ## The no-hardware option
 
-Don't want to build anything mechanical? The **[Matrix Portal Gateway](Matrix-Portal-Gateway)**
+Don't want to build anything mechanical? The **[Matrix Gateway](Matrix-Gateway)**
 renders *virtual* split-flap modules on an LED matrix — no modules, no RS-485, no steppers —
 and behaves exactly like a real gateway to everything downstream. It's the fastest way to try
 the whole stack.

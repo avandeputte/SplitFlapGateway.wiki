@@ -38,7 +38,7 @@ configured from the Configuration tab (no environment variables, no command line
 5. Open the **Configuration** tab and set **`gateway_url`** — the gateway's address, e.g.
    `http://192.168.1.42`. **Use the IP**, not `splitflap-gw.local`: the App runs in a
    container that often can't resolve mDNS. (→ [Finding the gateway's
-   IP](Gateway#finding-it-on-your-network)). **Save.**
+   IP](SplitFlap-Gateway#finding-it-on-your-network)). **Save.**
 6. Back on the **Info** tab, switch on **Start on boot**, **Watchdog** and **Show in
    sidebar**, then press **Start**.
 7. **Open Web UI** — or just click **SplitFlap** in the sidebar.
@@ -145,7 +145,7 @@ action:
 With Home Assistant enabled and a shared MQTT broker, the companion publishes a **SplitFlap
 Companion** MQTT device with **App** and **Playlist** selects and a **Stop** button. Use this
 if you already run MQTT and don't want the HACS integration. (The gateway also publishes its
-own MQTT device — see [Gateway](Gateway#what-else-the-gateway-offers).)
+own MQTT device — see [SplitFlap Gateway](SplitFlap-Gateway#what-else-the-gateway-offers).)
 
 ### More than one wall
 

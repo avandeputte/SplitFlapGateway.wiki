@@ -41,13 +41,13 @@ Easiest from the gateway's web UI once step 4 is done: **assign each module a bu
 ## Step 4 — Set up the Gateway  *(everyone)*
 
 **Path A:** flash the ESP32 gateway over USB. **Path B:** flash the
-**[Matrix Portal Gateway](Matrix-Portal-Gateway)** instead — same steps from here on, no
+**[Matrix Gateway](Matrix-Gateway)** instead — same steps from here on, no
 modules to provision.
 
 A fresh gateway knows no WiFi, so it **raises its own access point** to get you started:
 
 1. Join the WiFi network **`Split-Flap-GW`**, password **`12345678`**.
-   *(Matrix Portal: the AP is named after its hostname, e.g. `splitflap-gw-a3f19c`.)*
+   *(Matrix Gateway: the AP is named after its hostname, e.g. `splitflap-gw-a3f19c`.)*
 2. Open **http://192.168.4.1** → **Settings → WiFi** → enter your SSID and password →
    **Save WiFi**. It reboots onto your LAN and the setup AP disappears.
 3. Reconnect your phone/laptop to your own WiFi and open **http://splitflap-gw.local**.
@@ -56,10 +56,10 @@ A fresh gateway knows no WiFi, so it **raises its own access point** to get you 
 > SSID, blocked multicast, Windows, VMs, containers). Find the gateway's **IP address** in
 > your router's DHCP/attached-devices list — look for the host **`splitflap-gw`** — and use
 > `http://<that-ip>` instead. Give it a **DHCP reservation** while you're there.
-> → **[Finding it on your network](Gateway#finding-it-on-your-network)**
+> → **[Finding it on your network](SplitFlap-Gateway#finding-it-on-your-network)**
 
 Then set **rows × columns** in **Settings → Display Layout**, and use the **Display** tab to
-send text — the wall should move. → **[Gateway](Gateway)**
+send text — the wall should move. → **[SplitFlap Gateway](SplitFlap-Gateway)**
 
 > ✅ **Checkpoint:** you can show text from the gateway's web UI. The hardware works. If you
 > only wanted a manually-driven display, you're done.
@@ -131,7 +131,7 @@ There's also an MQTT device, a Vestaboard-compatible API, and an MCP server for 
 
 ## The shortest paths
 
-- **"I just want to see it work"** → Path B (Matrix Portal) → step 4 → step 5. No soldering.
+- **"I just want to see it work"** → Path B (Matrix Gateway) → step 4 → step 5. No soldering.
 - **"Real flaps, driven by hand"** → steps 1–4. Skip the companion.
 - **"Real flaps, full experience"** → steps 1–6.
 - **"I use Home Assistant"** → get the gateway working (step 4), then install the companion

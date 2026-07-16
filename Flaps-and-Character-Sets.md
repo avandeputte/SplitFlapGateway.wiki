@@ -25,7 +25,7 @@ Send a character (`m<ID>-É`) and the module looks it up in *its* set and turns 
 flap. If the character isn't on the reel, the module **homes** — a visible, predictable
 "I can't show that" rather than silence.
 
-**Setting it** — easiest from the **[Gateway's](Gateway) Modules tab** (**ℹ Info** → *Flap
+**Setting it** — easiest from the **[Gateway's](SplitFlap-Gateway) Modules tab** (**ℹ Info** → *Flap
 Set*, on v31+ modules). Over the bus it's the `N` command, which works direct, **by
 broadcast** (configure a whole wall in one shot) or by serial number:
 
@@ -144,18 +144,18 @@ An app writes its words the way a person writes them — `Partly cloudy`, not `P
 The **companion folds them to capitals on the way out**, and only for a wall that has no
 lowercase flaps. So the same app feeds both kinds of display:
 
-| the app produces | a split-flap shows | a Matrix Portal shows |
+| the app produces | a split-flap shows | a Matrix Gateway shows |
 |---|---|---|
 | `It's five past three` | `IT'S FIVE PAST THREE` | `It's five past three` |
 
 If you own a physical wall, nothing about this is visible to you — the output is byte-for-byte
-what it always was. If you'd rather a Matrix Portal shouted anyway (it is, after all, what a
+what it always was. If you'd rather a Matrix Gateway shouted anyway (it is, after all, what a
 split-flap *looks* like), turn on **Always uppercase** in the companion's global settings, per
 display.
 
-## The extra flaps on a Matrix Portal
+## The extra flaps on a Matrix Gateway
 
-A **[Matrix Portal Gateway](Matrix-Portal-Gateway)** has no printed flaps at all — its virtual
+A **[Matrix Gateway](Matrix-Gateway)** has no printed flaps at all — its virtual
 reels carry **237** of them, so on top of the full Windows-1252 set it has the 60 lowercase
 letters and **14 pictographs**:
 
@@ -173,7 +173,7 @@ honest substitute, so an app that wants one has to check first.
 
 The seven **colours** work on both, but differently. On a physical wall a colour is spelled
 with a letter — `r` is the red flap, which is exactly why lowercase `r` cannot also be the
-letter. A Matrix Portal names its colours instead, so it keeps both.
+letter. A Matrix Gateway names its colours instead, so it keeps both.
 
 ---
 **Next:** [Module Firmware](Module-Firmware) · [Companion](Companion)

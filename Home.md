@@ -15,17 +15,17 @@ build the layers you need.
 
 | Layer | What it is | Required? |
 |---|---|---|
-| **[Hardware](Hardware)** | The physical split-flap modules — Adam G Makes' design (ATtiny1616, stepper, Hall sensor, RS-485). | Required (unless you use the Matrix Portal below) |
+| **[Hardware](Hardware)** | The physical split-flap modules — Adam G Makes' design (ATtiny1616, stepper, Hall sensor, RS-485). | Required (unless you use the Matrix Gateway below) |
 | **[Module firmware](Module-Firmware)** | The Universal Firmware each module runs. Flash once; identity is assigned later. | Required for real modules |
 | **[Flaps & character sets](Flaps-and-Character-Sets)** | What's printed on your reels — the flap count and character set are configurable per module. | Optional (defaults work) |
-| **[Gateway](Gateway)** | An ESP32 that bridges your network to the module bus, with a web UI to provision, calibrate and drive the wall. | Required |
+| **[SplitFlap Gateway](SplitFlap-Gateway)** | An ESP32 that bridges your network to the module bus, with a web UI to provision, calibrate and drive the wall. | Required |
 | **[Companion](Companion)** | The content app: apps, playlists, schedules, triggers, compose, a live view. | Optional but recommended |
 | **[Home Assistant](Home-Assistant)** | The sidebar app, the HACS integration, the MQTT device. | Optional |
 | **[Vestaboard API](Vestaboard-API)** · **[MCP Server](MCP-Server)** | Companion features, no HA required: answer the Vestaboard Local API, and expose the board as MCP tools an LLM can drive. | Optional |
 
 Two branches keep the whole thing flexible:
 
-- **No mechanical build?** The **[Matrix Portal Gateway](Matrix-Portal-Gateway)** is the same
+- **No mechanical build?** The **[Matrix Gateway](Matrix-Gateway)** is the same
   gateway running on an LED matrix with *virtual* flaps. It replaces the modules **and** the
   gateway; the companion can't tell the difference. Great for trying the full stack, or as an
   LED-matrix display in its own right.
@@ -45,28 +45,30 @@ end-to-end path, with every optional step clearly marked.
 2. **[Choosing a Configuration](Choosing-a-Configuration)** — every viable mix of firmware × driver, with a feature grid
 3. **[Hardware](Hardware)** — Adam G Makes' split-flap modules; what to build or buy
 4. **[Module Firmware](Module-Firmware)** — flash, provision, calibrate a module
-5. **[Flaps & Character Sets](Flaps-and-Character-Sets)** — flap count, custom reels, localization
-6. **[Gateway](Gateway)** — flash the ESP32, join WiFi, tour the web UI
-7. **[Matrix Portal Gateway](Matrix-Portal-Gateway)** — the no-hardware alternative
-8. **[Companion](Companion)** — the content app: install and use it
-9. **[Built-in Apps](Built-in-Apps)** — every shipped app at a glance
-10. **[Companion without Home Assistant](Companion-Standalone)** — Docker, the install script, the configuration reference
-11. **[Multiple Displays](Multiple-Displays)** — drive several walls from one companion
-12. **[Home Assistant](Home-Assistant)** — the app, the HACS integration, the MQTT device
-13. **[Vestaboard-compatible API](Vestaboard-API)** — reuse anything written for a Vestaboard
-14. **[MCP Server](MCP-Server)** — let Claude read and drive the board
-15. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
-16. **[Writing Apps](Writing-Apps)** — build an app of your own
-17. **[Compatibility](Compatibility)** — the plugin ABI contract with splitflap-os
-18. **[Bus Protocol](Bus-Protocol)** — the RS-485 wire-level reference
-19. **[Gateway API](Gateway-API)** — the REST & MQTT reference, both gateways
-20. **[Languages & Localization](Localization)** — every language surface, and how to add one
-21. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
+5. **[Provisioning](Provisioning)** — assigning module identities, in the gateway or bare-metal
+6. **[Calibration](Calibration)** — total steps, home offset and the per-flap map, step by step
+7. **[Flaps & Character Sets](Flaps-and-Character-Sets)** — flap count, custom reels, localization
+8. **[SplitFlap Gateway](SplitFlap-Gateway)** — flash the ESP32, join WiFi, tour the web UI
+9. **[Matrix Gateway](Matrix-Gateway)** — the no-hardware alternative
+10. **[Companion](Companion)** — the content app: install and use it
+11. **[Built-in Apps](Built-in-Apps)** — every shipped app at a glance
+12. **[Companion without Home Assistant](Companion-Standalone)** — Docker, the install script, the configuration reference
+13. **[Multiple Displays](Multiple-Displays)** — drive several walls from one companion
+14. **[Home Assistant](Home-Assistant)** — the app, the HACS integration, the MQTT device
+15. **[Vestaboard-compatible API](Vestaboard-API)** — reuse anything written for a Vestaboard
+16. **[MCP Server](MCP-Server)** — let Claude read and drive the board
+17. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
+18. **[Writing Apps](Writing-Apps)** — build an app of your own
+19. **[Compatibility](Compatibility)** — the plugin ABI contract with splitflap-os
+20. **[Bus Protocol](Bus-Protocol)** — the RS-485 wire-level reference
+21. **[Gateway API](Gateway-API)** — the REST & MQTT reference, both gateways
+22. **[Languages & Localization](Localization)** — every language surface, and how to add one
+23. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
 
 **Release notes** live with the code: the
 [companion changelog](https://github.com/avandeputte/SplitFlapGatewayCompanion/blob/main/addon/CHANGELOG.md),
 the [gateway](https://github.com/avandeputte/SplitFlapGateway/blob/main/RELEASE_NOTES.md),
-the [Matrix Portal gateway](https://github.com/avandeputte/MatrixPortalGateway/blob/main/RELEASE_NOTES.md),
+the [Matrix Gateway](https://github.com/avandeputte/MatrixPortalGateway/blob/main/RELEASE_NOTES.md),
 and the [module firmware](https://github.com/avandeputte/SplitFlapUniversalFirmware/blob/main/RELEASE_NOTES.md).
 
 ---

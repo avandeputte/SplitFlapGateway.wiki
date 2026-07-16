@@ -1,12 +1,12 @@
 # The Gateway API (REST & MQTT)
 
 This is the integrator's reference for driving a gateway programmatically — both the
-[Gateway](Gateway) (driving a real RS-485 wall) and the
-[Matrix Portal Gateway](Matrix-Portal-Gateway) (the same firmware family drawing virtual
+[SplitFlap Gateway](SplitFlap-Gateway) (driving a real RS-485 wall) and the
+[Matrix Gateway](Matrix-Gateway) (the same firmware family drawing virtual
 modules on an LED panel). They speak **the same API by design**; where they differ, this page
-says so. (Both products run on ESP32-class boards — the Matrix Portal is an ESP32-S3 —
+says so. (Both products run on ESP32-class boards — the Matrix Gateway is an ESP32-S3 —
 so this page never says "ESP32" to tell them apart: the distinction is the wall each
-drives, and the labels are **RS-485 gateway** and **Matrix Portal**.) Every display
+drives, and the labels are **SplitFlap Gateway** and **Matrix Gateway**.) Every display
 endpoint here ultimately wraps the raw bus frames documented in
 [Bus Protocol](Bus-Protocol) — `POST /api/flap/char` with `{"id":5,"char":"A"}` becomes
 `m5-A\n` on the wire.
@@ -17,9 +17,9 @@ that's [Vestaboard API](Vestaboard-API), not this page.)*
 ## Orientation
 
 - **Base URL:** `http://<gateway-ip>` — or `http://192.168.4.1` while on the setup AP. The
-  RS-485 gateway advertises itself over mDNS as **`http://splitflap-gw.local`**; the Matrix
+  SplitFlap Gateway advertises itself over mDNS as **`http://splitflap-gw.local`**; the Matrix
   Portal's hostname is configurable and defaults to `splitflap-gw-<6 hex digits>`. mDNS is
-  best-effort — see [finding it on your network](Gateway#finding-it-on-your-network).
+  best-effort — see [finding it on your network](SplitFlap-Gateway#finding-it-on-your-network).
 - **JSON in, JSON out.** All `POST` endpoints accept and return `application/json` (the two
   binary exceptions — OTA upload and the companion settings blob — are called out below).
 - **CORS is open.** Every endpoint sends `Access-Control-Allow-Origin: *`, so a page served
@@ -28,7 +28,7 @@ that's [Vestaboard API](Vestaboard-API), not this page.)*
   API treats your LAN as the trust boundary. The only credential anywhere is the optional
   OTA password.
 - **Which wall am I talking to?** `GET /api/config` reports `version` — the **API level**,
-  not the build: the Matrix Portal deliberately answers `3.1.0` there (clients gate features
+  not the build: the Matrix Gateway deliberately answers `3.1.0` there (clients gate features
   on it) and puts its real build in `fwVersion`, next to `product`. `GET /api/capabilities`
   also reports `product`, `fw` and `api`. Version pairings live on
   [Compatibility](Compatibility).
@@ -39,8 +39,8 @@ that's [Vestaboard API](Vestaboard-API), not this page.)*
 
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
-| `GET` | `/api/rs485/messages` | — | Frames buffered since the last call (up to 64); each call drains the buffer | RS-485 gateway only |
-| `GET` | `/api/log` | — | Commands acted on (REST + MQTT) since the last call, up to 64 — same drain-cursor idea, but there is no wire to trace on a drawn wall | Matrix Portal only |
+| `GET` | `/api/rs485/messages` | — | Frames buffered since the last call (up to 64); each call drains the buffer | SplitFlap Gateway only |
+| `GET` | `/api/log` | — | Commands acted on (REST + MQTT) since the last call, up to 64 — same drain-cursor idea, but there is no wire to trace on a drawn wall | Matrix Gateway only |
 | `POST` | `/api/rs485/send` | `{"data":"m5-A\n"}` — optional `"raw":true` | `{ok,bytes}` | both |
 | `POST` | `/api/rs485/batch` | `{"frames":["m00-A\n","m01-B\n",…],"step_ms":15}` | `{ok,sent}` | both |
 
@@ -63,7 +63,7 @@ its stagger past that point; the frames still all arrive).
 |---|---|---|---|---|
 | `GET` | `/api/flap/modules` | — | Array of module objects (id, serial, firmware, current character, last-seen) | both |
 | `POST` | `/api/flap/char` | `{"id":5,"char":"A"}` — `id:-1` broadcasts | `{ok}` | both |
-| `POST` | `/api/flap/index` | `{"id":5,"index":1}` | `{ok}` | both — 0–63 on a real 64-flap reel, 0–236 on the Matrix Portal's 237-flap reel |
+| `POST` | `/api/flap/index` | `{"id":5,"index":1}` | `{ok}` | both — 0–63 on a real 64-flap reel, 0–236 on the Matrix Gateway's 237-flap reel |
 | `POST` | `/api/flap/text` | `{"text":"HELLO","start":0}` | `{ok,chars}` | both |
 | `POST` | `/api/flap/home` | `{"id":5}` — `id:-1` homes all | `{ok}` | both |
 
@@ -72,9 +72,9 @@ its stagger past that point; the frames still all arrive).
 colour codes `r o y g b p w`, which address the colour flaps and go through as-is. Characters
 with no Windows-1252 representation are rejected.
 
-The RS-485 gateway also carries a whole **hardware-maintenance tier** under `/api/flap/*` —
+The SplitFlap Gateway also carries a whole **hardware-maintenance tier** under `/api/flap/*` —
 version/EEPROM queries, calibration, provisioning, self-diagnostics, per-module flap-set
-config, restore-by-serial. The Matrix Portal omits all of it by design: its modules are
+config, restore-by-serial. The Matrix Gateway omits all of it by design: its modules are
 drawn, so there is nothing to calibrate or provision. That tier is documented in the
 SplitFlapGateway README and `openapi.yaml` (see [the footer](#canonical-sources)).
 
@@ -83,10 +83,10 @@ SplitFlapGateway README and `openapi.yaml` (see [the footer](#canonical-sources)
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
 | `GET` | `/api/display/state` | — | `{rows,cols,cells:[…]}` — cell index = row·cols + col = module id; `null` = no module there | both |
-| `POST` | `/api/display/cells` | `{"start":0,"step_ms":15,"cells":[{"ch":"H"},{"color":"red"},{"blank":true},{"skip":true}]}` | RS-485: `{ok,cells,sent,skipped}` · Matrix Portal: `{ok,cells,sent}` | both — gateway 3.8, Matrix 1.6 |
+| `POST` | `/api/display/cells` | `{"start":0,"step_ms":15,"cells":[{"ch":"H"},{"color":"red"},{"blank":true},{"skip":true}]}` | RS-485: `{ok,cells,sent,skipped}` · Matrix Gateway: `{ok,cells,sent}` | both — gateway 3.8, Matrix 1.6 |
 
-`/api/display/state` drives the Live Display. On the RS-485 gateway a cell is the *tracked*
-character (`"?"` when unknown, e.g. after a home or an index set); on the Matrix Portal it is
+`/api/display/state` drives the Live Display. On the SplitFlap Gateway a cell is the *tracked*
+character (`"?"` when unknown, e.g. after a home or an index set); on the Matrix Gateway it is
 read straight from the module and reported as a **code point**, so lowercase, accents and a
 `♥` read back as themselves (a colour flap reports as its protocol letter).
 
@@ -97,11 +97,11 @@ white`), `blank` (home the module) or `skip` (leave it alone); `step_ms` (0–30
 cascade without ever blocking the web server. It exists because the one-byte character
 protocol cannot say everything: the byte for lowercase `r` already means *red*, and a heart
 has no byte at all — see [Reaching the extra
-flaps](Matrix-Portal-Gateway#reaching-the-extra-flaps).
+flaps](Matrix-Gateway#reaching-the-extra-flaps).
 
 One deliberate difference:
 
-| | RS-485 gateway | Matrix Portal |
+| | SplitFlap Gateway | Matrix Gateway |
 |---|---|---|
 | A cell the wall can't show | **Lenient** — skipped, reported in `skipped` (real reels differ per module; only structural errors 400) | **Strict** — the whole request is a `400` ("no flap for U+1F600"), resolved before anything is sent |
 | Sent on the (emulated) bus as | `m<id>-<char>` — each module maps the byte against its own reel | `m<id>+<n>` — one shared reel, so an index always names the same flap |
@@ -116,8 +116,8 @@ A client that needs certainty consults `/api/capabilities` first.
 | `GET` | `/api/config` | — | Current configuration, passwords excluded; includes `version` (the API level) | both |
 | `POST` | `/api/config/wifi` | `{"ssid":"…","pass":"…"}` | `{ok}` — reconnects | both |
 | `POST` | `/api/config/mqtt` | `{"host":"…","port":1883,"user":"…","pass":"…","prefix":"splitflap"}` | `{ok}` — reconnects | both |
-| `POST` | `/api/config/settings` | Send only what you're changing: `posixTZ`, `ntpServer`, `serialDebug`, `haEnabled`, `otaPassword` — the Matrix Portal adds grid, panel and flip-effect fields | `{ok}` | both |
-| `POST` | `/api/config/rs485` | Bus parameters (baud, data bits, parity, stop bits) | `{ok}` | RS-485 gateway only — the Matrix Portal removed it (there is no RS-485 bus) |
+| `POST` | `/api/config/settings` | Send only what you're changing: `posixTZ`, `ntpServer`, `serialDebug`, `haEnabled`, `otaPassword` — the Matrix Gateway adds grid, panel and flip-effect fields | `{ok}` | both |
+| `POST` | `/api/config/rs485` | Bus parameters (baud, data bits, parity, stop bits) | `{ok}` | SplitFlap Gateway only — the Matrix Gateway removed it (there is no RS-485 bus) |
 | `GET` | `/api/capabilities` | — | What the wall can show — [see below](#apicapabilities-one-contract-across-walls) | both, identical shape |
 | `GET` / `POST` | `/api/maintenance` | `{"on":true}` | `{ok,on}` | both |
 | `GET` / `POST` | `/api/quiet` | `{"on":true}` | `{ok,on}` | both |
@@ -156,14 +156,14 @@ reports set arithmetic, not a single alphabet:
 |---|---|
 | `charset.union` | Can this wall show a `Z` **anywhere**? — every character *some* module can show |
 | `charset.common` | Can I lay this text across **arbitrary** cells? — every character *every* module can show |
-| `charset.uniform` | Does every module carry the same reel? (always `true` on the Matrix Portal — one drawn reel) |
+| `charset.uniform` | Does every module carry the same reel? (always `true` on the Matrix Gateway — one drawn reel) |
 | `charset.assumed` | Module ids too old (pre-v31) to report a reel — theirs is *assumed* to be the firmware default, and the guess is visible rather than folded in silently |
 | `charset.unknown` | Module ids whose reel is genuinely not known yet — excluded from both sets |
 | `sets` | Each **distinct** reel once: `flaps`, `source` (`reported`/`assumed`/`builtin`), the reel `chars` **verbatim in flap-index order**, and the ids that carry it as a compressed list (`"0-44,50"`) |
 | `colors` | The colour flaps the wall actually has, **by name** (`["red","orange",…]`) |
 | `maxFlaps` | Flaps a module can carry — 64 real, 237 drawn |
 | `features` | e.g. `["colors","index","batch","quiet","maintenance","ha","ota","flapconfig"]` |
-| `motion` | **How the wall moves** (Gateway 3.10+, Matrix Portal 1.12+): `{"kind": "drawn" \| "mechanical", "settleMs": …}`. `drawn` — a cell is a repaint, interruptible, nothing queues, so sub-second updates are honest; `mechanical` — motion must physically complete, and `settleMs` (~4000: a full revolution) is a real constraint. On the drawn wall `settleMs` is the worst-case flip *animation* (`flapMs × flapMax`, live-configurable) — cosmetic pacing, advisory. Stated directly so a client never infers the wall's nature from which endpoints exist. |
+| `motion` | **How the wall moves** (Gateway 3.10+, Matrix Gateway 1.12+): `{"kind": "drawn" \| "mechanical", "settleMs": …}`. `drawn` — a cell is a repaint, interruptible, nothing queues, so sub-second updates are honest; `mechanical` — motion must physically complete, and `settleMs` (~4000: a full revolution) is a real constraint. On the drawn wall `settleMs` is the worst-case flip *animation* (`flapMs × flapMax`, live-configurable) — cosmetic pacing, advisory. Stated directly so a client never infers the wall's nature from which endpoints exist. |
 
 Plus `product`, `fw`, `api`, `grid` (rows × cols) and `modules`.
 
@@ -263,12 +263,12 @@ only when **Home Assistant integration** is enabled on the Settings tab.
 | `splitflap/flap/set` | `{"id":5,"char":"A"}` | Show character |
 | `splitflap/flap/home` | `{"id":5}` | Home module |
 | `splitflap/flap/provision` | `{"sn":"AABBCC…","id":5}` | Provision module |
-| `splitflap/flap/flapconfig` | `{"id":5,"flapCount":40,"charSet":" ABC…€é"}` | Configure a module's flap set (fw v31+) — RS-485 gateway only; the Matrix Portal dropped this topic (its reel isn't configurable) |
+| `splitflap/flap/flapconfig` | `{"id":5,"flapCount":40,"charSet":" ABC…€é"}` | Configure a module's flap set (fw v31+) — SplitFlap Gateway only; the Matrix Gateway dropped this topic (its reel isn't configurable) |
 | `splitflap/display/set` | `HELLO` | Show a string from module 0 (the Home Assistant text entity) |
 | `splitflap/maintenance/set` | `ON`/`OFF`/`true`/`1` | Set maintenance mode (reachable even while it's on) |
 | `splitflap/quiet/set` | `ON`/`OFF`/`true`/`1` | Set quiet time |
 
-The Matrix Portal carries this MQTT surface over from the gateway untouched (minus
+The Matrix Gateway carries this MQTT surface over from the gateway untouched (minus
 `flap/flapconfig`); topics tied to physical-bus events — provisioning adverts, calibration
 results — simply never have anything to report there, since its modules are born provisioned.
 
@@ -287,13 +287,13 @@ for interactive try-it-out docs), or **Insomnia**:
 | Gateway | README (API sections) | OpenAPI spec |
 |---|---|---|
 | Split-Flap Gateway (RS-485) | [README.md](https://github.com/avandeputte/SplitFlapGateway/blob/main/README.md) | [openapi.yaml](https://github.com/avandeputte/SplitFlapGateway/blob/main/openapi.yaml) |
-| Matrix Portal Gateway | [README.md](https://github.com/avandeputte/MatrixPortalGateway/blob/main/README.md) | [openapi.yaml](https://github.com/avandeputte/MatrixPortalGateway/blob/main/openapi.yaml) |
+| Matrix Gateway | [README.md](https://github.com/avandeputte/MatrixPortalGateway/blob/main/README.md) | [openapi.yaml](https://github.com/avandeputte/MatrixPortalGateway/blob/main/openapi.yaml) |
 
-The specs can lag the READMEs in places — the Matrix Portal spec, for instance, still caps
+The specs can lag the READMEs in places — the Matrix Gateway spec, for instance, still caps
 `/api/flap/index` at 63 from before the 237-flap reel. Where the two disagree, **the README
 is current**.
 
 ---
-**See also:** [Gateway](Gateway) · [Matrix-Portal-Gateway](Matrix-Portal-Gateway) ·
+**See also:** [SplitFlap Gateway](SplitFlap-Gateway) · [Matrix-Portal-Gateway](Matrix-Gateway) ·
 [Bus-Protocol](Bus-Protocol) · [Vestaboard-API](Vestaboard-API) ·
 [Home-Assistant](Home-Assistant) · [Compatibility](Compatibility)

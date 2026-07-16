@@ -13,7 +13,7 @@ way; the add-on just replaces environment variables with a Configuration tab.
 
 The only thing you **must** configure is `GATEWAY_URL` — the companion refuses to start
 without it. Use the gateway's **IP address**, not `splitflap-gw.local`: containers
-frequently can't resolve mDNS names (→ [Finding the gateway's IP](Gateway#finding-it-on-your-network)).
+frequently can't resolve mDNS names (→ [Finding the gateway's IP](SplitFlap-Gateway#finding-it-on-your-network)).
 
 ```bash
 docker run -d --name splitflap-companion -p 8000:8000 \

@@ -107,7 +107,7 @@ and pads/truncates to the grid.
 **Characters. Do not uppercase your own text.** Write it the way the words are
 actually written. The companion folds the case *for the wall that needs it*, and it
 is the only thing that knows which wall that is: a real split-flap has no lowercase
-flaps, while a Matrix Portal (whose modules are drawn, not mechanical) has them and
+flaps, while a Matrix Gateway (whose modules are drawn, not mechanical) has them and
 shows your text as you wrote it. The fold is Windows-1252-aware, so `É`, `Ü`, `ç`
 and `ß` survive it: `ß` is *not* uppercased to `SS`, because a reel that carries `ß` carries
 only the lowercase flap (there is no `ẞ`), so `STRAßE` is the correct all-caps German page.
@@ -295,7 +295,7 @@ global **Language**.
 
 ### Optional: what the wall can show (`caps`)
 
-Some walls are drawn rather than mechanical (a **Matrix Portal**), and those carry
+Some walls are drawn rather than mechanical (a **Matrix Gateway**), and those carry
 fourteen pictographs a real reel has no flap for. Declare `caps` and the runtime tells
 you what you are driving:
 
