@@ -16,6 +16,8 @@ characters land off-center**. [Workflows for each](#typical-workflows) are at th
 
 ---
 
+![Calibration, in the golden order](calibration-flow.png)
+
 ## The three quantities
 
 Each module stores three things in its EEPROM, and every calibration control on the tab
@@ -64,6 +66,8 @@ Total Steps, all the default positions shift and you may have to redo your work.
 ---
 
 ## Step 0 — Select the module
+
+![The Calibration tab: maintenance banner, whole-board pass, and the per-module picker](gateway-calibration.png)
 
 1. Open the **Calibration** tab.
 2. The grid mirrors your display layout (one cell per module position, IDs `0` to

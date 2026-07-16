@@ -12,6 +12,8 @@ every tool that can do it.
 
 ---
 
+![Provisioning, start to finish](provisioning-flow.png)
+
 ## What provisioning is
 
 Every ATtiny1616 leaves the factory with a unique serial number burned into its signature
@@ -49,6 +51,8 @@ terminal tool. Pick whichever is in front of you.
 ---
 
 ## In the SplitFlap Gateway
+
+![The Provision tab: two modules advertising their serials, ready to be identified and assigned](gateway-provision.png)
 
 The point-and-click way. Open the [SplitFlap Gateway](SplitFlap-Gateway)'s web UI
 (its `splitflap-gw-xxxxxx.local` address, or the IP) and go to the
