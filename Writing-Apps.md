@@ -89,11 +89,12 @@ functional example:
 | `min_rows` / `min_cols` | number | no | Hide/disable the app unless the grid is at least this size. |
 | `min_modules` | number | no | Require this many modules **total**, any shape (e.g. `45` works on 1×45 or 3×15). |
 | `animation` | bool | no | Marks the app as an animation (see §6). Also inferred when the id starts with `anim_`. |
+| `surface` | `"flap"` \| `"canvas"` | no | `"canvas"` marks a **canvas app** — it DRAWS on a Matrix panel instead of returning flap pages (see §7). Default `"flap"`. |
 | `skip_rotation_wait` | bool | no | Advance pages without waiting for the flaps' mechanical settle (snappier multi-page apps). |
 | `i18n` | bool | no | Marks the app as localized (a 🌐 badge on its tile). See §4 — set it once your app adapts to the global **Language**. |
 | `vertical_align` | string | no | `center` (default) / `top` / `bottom` — where your block sits on a tall wall. See §4. |
-| `settings` | array | no | The app's settings form — see §7. |
-| `trigger_interval`, `trigger_display_seconds`, `trigger_cooldown`, `trigger_conditions` | — | no | Only for trigger apps — see §8. |
+| `settings` | array | no | The app's settings form — see §8. |
+| `trigger_interval`, `trigger_display_seconds`, `trigger_cooldown`, `trigger_conditions` | — | no | Only for trigger apps — see §9. |
 
 ---
 
@@ -170,7 +171,7 @@ def fetch(settings, format_lines, get_rows, get_cols):
 ### The four arguments
 
 - **`settings`** — a flat `dict` of the app's resolved settings plus shared
-  global settings (see §7). Read values with `settings.get("key", default)`.
+  global settings (see §8). Read values with `settings.get("key", default)`.
 - **`format_lines(*lines, cols=None)`** — build a page from up to `rows` text
   lines. Each line is centred in `cols` (default = grid width) and truncated;
   missing lines are blank. Returns one `rows × cols` page string. This is the
@@ -590,7 +591,116 @@ form a scrolling rainbow. `refresh_interval: 0` keeps frames regenerating.
 
 ---
 
-## 7. Settings (the app's config form)
+## 7. Canvas apps — drawing on a Matrix panel
+
+Everything so far returns **pages** — strings laid across a grid of flaps. A **Matrix
+Gateway** (whose modules are drawn, not mechanical — see [Matrix Gateway](Matrix-Gateway)) can
+do something a flap wall physically cannot: hand you its LED panel as a plain framebuffer and
+let you draw **anything** on it, pixel by pixel, free of the module grid. An app that does this
+is a **canvas app** — a different kind of app, because it *draws* instead of returning pages.
+
+Mark one with `"surface": "canvas"` in the manifest:
+
+```json
+{ "name": "Analog Clock", "icon": "🕐", "type": "functional",
+  "surface": "canvas", "refresh_interval": 1, "loop_delay": 1,
+  "category": "time" }
+```
+
+`surface: canvas` changes how the engine runs the app. Instead of fetching pages and rotating
+them, it **takes the panel over** from the reel wall, runs your `fetch()` on a timer to draw a
+frame, and **hands the panel back** the moment you switch to another app — so the wall returns
+to its flaps with nothing left stranded on the LEDs.
+
+### The `canvas` helper
+
+A canvas app declares a `canvas` parameter, exactly the way it would `i18n` or `caps` — an
+opt-in helper, matched by name:
+
+```python
+def fetch(settings, format_lines, get_rows, get_cols, canvas=None):
+    if canvas is None:
+        return None                         # not a canvas wall — see below
+    canvas.clear()                          # start from black
+    canvas.rect(0, 0, canvas.width, canvas.height, color=(0, 40, 80), fill=True)
+    canvas.text(4, 2, "HELLO", color="yellow", size=13)
+    canvas.show()                           # nothing is sent until this line
+    return 5                                # hold this frame 5s, then redraw
+```
+
+You draw in **pixels**, on the real panel — `canvas.width` × `canvas.height` LEDs, not the
+`rows × cols` flap grid. The drawing calls are:
+
+| call | draws |
+|---|---|
+| `canvas.clear(color=(0,0,0))` | fill the whole panel (black by default) |
+| `canvas.pixel(x, y, color)` | one pixel |
+| `canvas.hline(x, y, w, color)` / `canvas.vline(x, y, h, color)` | a horizontal / vertical run |
+| `canvas.rect(x, y, w, h, color, fill=False)` | an outlined or filled rectangle |
+| `canvas.text(x, y, s, color, size=10)` | a string in the panel's built-in font (sizes `8, 9, 10, 13, 18, 20`) |
+| `canvas.show()` | **send the batch and present it** |
+
+**Colours** are written three ways, whichever reads best: a **name** (`"red"`, `"cyan"`,
+`"orange"` — the same palette as the wall's colour flaps), an **`(r, g, b)`** triple (0–255),
+or a **`"#RRGGBB"`** string. Anything unrecognised falls back to white.
+
+**Draws are batched until `show()`.** `clear`, `pixel`, `rect`, `text` and the rest don't
+touch the panel one at a time — they accumulate, and nothing appears until `show()`, which
+posts the whole frame in a single request and presents it. So build the entire frame, *then*
+call `show()` once. (Under the hood that one call is `POST /api/canvas/ops`; you never write
+the HTTP yourself.)
+
+### Two whole-panel shortcuts
+
+Some content isn't worth plotting pixel by pixel. Two helpers stand apart — each is its own
+operation and sends **immediately**, without waiting for `show()`:
+
+- **`canvas.effect(name, speed=5)`** — start an **on-device effect**. The panel renders it
+  *itself*, at its native ~70 fps, with nothing more on the network — the companion names it
+  once and stops. The names live in `canvas.effects` (typically `plasma`, `fire`, `matrix`);
+  `canvas.effect("none")` hands the panel back to the wall. This is the smooth way to animate:
+  pushing frames over HTTP tops out near 8 fps, while an on-device effect is limited only by
+  the panel.
+- **`canvas.frame(image)`** — push a **full raw frame**. Pass a PIL image (it's resized and
+  converted to the panel) or raw bytes already sized for it. This is how the **Image** app
+  mirrors a picture. A frame is the heaviest thing you can send a wall, so send it once and
+  hold it.
+
+`canvas.width` / `canvas.height` are the panel size in pixels; `canvas.effects` is the effect
+names this panel offers, and `canvas.formats` its raw-frame pixel formats (e.g. `rgb888`,
+`rgb565`).
+
+### When to redraw — the return value
+
+A canvas app's `fetch()` has nothing to return as content: the drawing *is* the output. Its
+return value is instead a hint about **when to run it again** — a **number** is the seconds to
+hold the current frame before the engine redraws; `None` (or anything non-numeric) falls back
+to the manifest's `loop_delay`. An analog clock holds a second and redraws so the hand ticks;
+an on-device effect draws once and holds for a long time, because the panel is animating itself
+and there is nothing more to send.
+
+### It is `None` on a physical wall
+
+A physical split-flap wall has no framebuffer, so there is nothing to draw on — and there the
+helper is `None`. That cuts two ways:
+
+- A **pure** canvas app (`surface: canvas`) is **gated**: the engine refuses to start it on a
+  wall with no panel, so it never runs there. The opening `if canvas is None: return None`
+  guard is belt-and-braces — in practice the app simply isn't offered on a flap wall.
+- An ordinary **flap app** may *also* declare `canvas` to **enrich itself** where a panel
+  allows — draw something extra when `canvas` is truthy, and return its usual flap pages
+  otherwise. Because `canvas` defaults to `None`, that app stays drop-in on any wall (and on
+  stock splitflap-os, which injects nothing).
+
+The three built-in canvas apps — **Effects**, **Analog Clock** and **Image** — are worth
+reading as templates (`apps/effects`, `apps/canvas-clock`, `apps/canvas-image`). The raw panel
+API they sit on is the firmware's **Canvas** endpoints; see
+[Matrix Gateway](Matrix-Gateway#the-panel-as-a-raw-canvas) for the concept and the firmware's
+`openapi.yaml` (the **Canvas** tag) for the wire detail.
+
+---
+
+## 8. Settings (the app's config form)
 
 `settings` in the manifest is an array of field descriptors. The companion
 renders them into the app's settings dialog and passes the saved values into
@@ -698,7 +808,7 @@ the app's own dialog — the snippet shows the shape, not where it appears.)
 
 ---
 
-## 8. Triggers (optional, functional apps)
+## 9. Triggers (optional, functional apps)
 
 A trigger lets an app **interrupt** the display when something happens (the ISS
 passes overhead, a game starts). Add a `trigger` function to `app.py`:
@@ -742,7 +852,7 @@ Declare the schedule and the config UI in the manifest:
 | `trigger_interval` | How often (seconds) the runtime calls `trigger()`. |
 | `trigger_display_seconds` | How long to show the app when it fires. |
 | `trigger_cooldown` | Minimum seconds between firings. |
-| `trigger_conditions` | Setting fields (same schema as §7) whose values arrive in `conditions`. |
+| `trigger_conditions` | Setting fields (same schema as §8) whose values arrive in `conditions`. |
 
 ### Keeping state across calls
 
@@ -764,7 +874,7 @@ change.
 
 ---
 
-## 9. Installing your app
+## 10. Installing your app
 
 Two ways:
 
@@ -825,7 +935,7 @@ Two ways:
 
 ---
 
-## 10. House rules
+## 11. House rules
 
 The 2026 catalog audit distilled these from the ways apps actually went wrong.
 Each is a convention, and several are enforced by tests — a new built-in that
@@ -882,7 +992,7 @@ wall carries, ask `caps.can_show(ch)` — never reach into the host's internals.
 
 ---
 
-## 11. Checklist & tips
+## 12. Checklist & tips
 
 - [ ] Folder `apps/<id>/` with a valid `manifest.json` (`name` + `type`).
 - [ ] Functional: `app.py` defines `fetch(settings, format_lines, get_rows, get_cols)` returning a **list of pages**; each page from `format_lines(...)`.
@@ -891,7 +1001,7 @@ wall carries, ask `caps.can_show(ch)` — never reach into the host's internals.
 - [ ] Pick sensible `refresh_interval` (cache) and `loop_delay` (page dwell).
 - [ ] Only `import` packages the companion ships (or add to `requirements.txt` for a built-in).
 - [ ] Let network errors raise (you get OFFLINE/cached fallback) or catch and return a friendly page.
-- [ ] Follow the [house rules](#10-house-rules) — the truthy/timezone snippets, honest minimums, no character filtering.
+- [ ] Follow the [house rules](#11-house-rules) — the truthy/timezone snippets, honest minimums, no character filtering.
 - [ ] The conformance tests (`backend/tests/test_plugins.py::test_every_app_loads`, `backend/tests/test_app_conformance.py`) load every app and check the contract — run `pytest` after adding a built-in.
 
 For the formal compatibility contract (and the two places the companion

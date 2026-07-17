@@ -14,6 +14,8 @@ removes them; and you can [write your own](Writing-Apps).
 **Badges:** 🌐 adapts to the global **Language** (translated text, local date &
 number formats) · ⚡ has a **trigger** mode — it can watch for a condition and
 briefly interrupt the display when it fires · 🎞 **animation** (colour frames)
+· 🎨 **canvas app** — draws graphics straight onto a [Matrix Gateway](Matrix-Gateway)'s
+LED panel; needs a Matrix wall and won't appear on a physical flap display
 · 🔑 needs an **API key**. *Min grid* is the smallest wall the app accepts,
 rows × columns.
 
@@ -132,6 +134,20 @@ speed and reveal order.
 | **Twinkle** 🎞 | A sparkle effect. |
 
 *(Art Clock and Forecast Ribbon above are animations too — themed ones.)*
+
+## Matrix-panel canvas apps 🎨
+
+A [Matrix Gateway](Matrix-Gateway) can be driven as a raw LED **canvas** — arbitrary
+graphics, free of the flap grid — so these apps *draw* on the panel instead of returning
+flap pages. They need a Matrix wall and won't appear on a physical flap display. See
+[Writing Apps → Canvas apps](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel) to build
+your own.
+
+| App | What it shows |
+|---|---|
+| **Effects** 🎨🎞 | On-device panel effects — **plasma**, **fire** and **matrix rain** — rendered by the panel itself at ~70 fps, with nothing on the network. |
+| **Analog Clock** 🎨 | A real analog clock — a dial and three sweeping hands — impossible on a flap grid. Optional timezone override; the second hand is always red. |
+| **Image** 🎨 | Mirrors a picture onto the panel as a full-colour frame — fit or fill. Leave the URL blank for a colour demo. |
 
 ---
 

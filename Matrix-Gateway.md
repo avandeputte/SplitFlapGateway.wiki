@@ -116,6 +116,37 @@ uses the index API automatically — so apps render in mixed case, colours stay 
 pictographs appear. Point it at a physical wall and it falls back to the character protocol
 and folds everything to capitals. Same app, same companion, whichever wall you own.
 
+## The panel as a raw canvas
+
+Everything above treats the panel as a **wall of flaps**. But it is also, physically, a grid
+of RGB LEDs — and the Matrix Gateway can hand that grid over as a plain **framebuffer**,
+bypassing the split-flap emulation entirely, so you can draw *anything* on it. A real
+split-flap gateway has no framebuffer at all, so this is the one place a Matrix wall does
+something the hardware it emulates simply cannot.
+
+There are three ways in, and a client discovers all of them from `GET /api/capabilities` — the
+Matrix gateway advertises a `canvas` object (its pixel `formats` and panel `width`/`height`)
+and an `effects` list; a physical gateway carries neither:
+
+- **Draw ops** (`POST /api/canvas/ops`) — a JSON batch of `clear` / `pixel` / `hline` /
+  `vline` / `rect` / `text` commands, applied in order and presented. Shapes and labels
+  without composing a whole frame.
+- **A raw frame** (`PUT /api/canvas/frame`) — a full `width × height` buffer of pixels,
+  `rgb888` or `rgb565` (the format is inferred from the body length). The way to mirror a
+  picture; the panel's colour depth loses nothing to it.
+- **On-device effects** (`POST /api/canvas/effect`) — `plasma`, `fire` or `matrix` rain,
+  animated by the panel **itself** at its native ~70 fps with nothing on the network. Pushing
+  frames over HTTP tops out near 8 fps; an on-device effect is limited only by the panel.
+
+While a canvas is active the reel renderer **stands down** — the same way it does during an
+OTA — and the canvas owns every pixel; releasing it repaints the wall from the modules' current
+state. Nothing canvas is persisted, so a reboot always returns to the flaps.
+
+You don't drive any of this by hand. The [Companion](Companion) exposes it through **canvas
+apps** — apps that draw on the panel instead of returning flap pages: the built-in **Effects**,
+**Analog Clock** and **Image** apps, plus any you [write yourself](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel).
+The endpoints are specified in full under the **Canvas** tag of the firmware's `openapi.yaml`.
+
 ## How it fits the rest of the wiki
 
 The Matrix Gateway is a **drop-in replacement** for the modules **and** the gateway.
