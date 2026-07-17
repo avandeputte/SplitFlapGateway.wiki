@@ -146,7 +146,7 @@ your own.
 | App | What it shows |
 |---|---|
 | **Effects** 🎨🎞 | On-device panel effects — **plasma**, **fire** and **matrix rain** — rendered by the panel itself at ~70 fps, with nothing on the network. |
-| **Analog Clock** 🎨 | A real analog clock — a dial and three sweeping hands — impossible on a flap grid. Optional timezone override; the second hand is always red. |
+| **Aurora Clock** 🎨 | Time as flowing colour — a living aurora of rippling, drifting bands behind big two-tone digits (hours one colour, minutes another) with a blinking colon and a smooth seconds bar. On the **Daylight** theme the palette rotates through the spectrum over a day, so the colour alone hints at the hour; **Spectrum**, **Ocean** and **Ember** are the other themes. The canvas evolution of the flap **Art Clock**. |
 | **Image** 🎨 | Mirrors a picture onto the panel as a full-colour frame — fit or fill. Leave the URL blank for a colour demo. |
 | **Weather Sky** 🎨 | The weather drawn instead of spelled — an animated sky (a turning sun, drifting clouds, falling rain and snow, a storm's lightning, a moon and stars at night) with the temperature in a colour that runs from icy blue to hot orange. Shares the same live source and location as the ordinary **Weather** app. |
 

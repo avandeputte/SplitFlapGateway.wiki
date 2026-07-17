@@ -602,7 +602,7 @@ is a **canvas app** — a different kind of app, because it *draws* instead of r
 Mark one with `"surface": "canvas"` in the manifest:
 
 ```json
-{ "name": "Analog Clock", "icon": "🕐", "type": "functional",
+{ "name": "Aurora Clock", "icon": "🌈", "type": "functional",
   "surface": "canvas", "refresh_interval": 1, "loop_delay": 1,
   "category": "time" }
 ```
@@ -675,9 +675,9 @@ names this panel offers, and `canvas.formats` its raw-frame pixel formats (e.g. 
 A canvas app's `fetch()` has nothing to return as content: the drawing *is* the output. Its
 return value is instead a hint about **when to run it again** — a **number** is the seconds to
 hold the current frame before the engine redraws; `None` (or anything non-numeric) falls back
-to the manifest's `loop_delay`. An analog clock holds a second and redraws so the hand ticks;
-an on-device effect draws once and holds for a long time, because the panel is animating itself
-and there is nothing more to send.
+to the manifest's `loop_delay`. A clock returns a fraction of a second and redraws so the time
+sweeps; an on-device effect draws once and holds for a long time, because the panel is animating
+itself and there is nothing more to send.
 
 ### It is `None` on a physical wall
 
@@ -692,8 +692,9 @@ helper is `None`. That cuts two ways:
   otherwise. Because `canvas` defaults to `None`, that app stays drop-in on any wall (and on
   stock splitflap-os, which injects nothing).
 
-The three built-in canvas apps — **Effects**, **Analog Clock** and **Image** — are worth
-reading as templates (`apps/effects`, `apps/canvas-clock`, `apps/canvas-image`). The raw panel
+The built-in canvas apps — **Effects**, **Aurora Clock**, **Weather Sky** and **Image** — are
+worth reading as templates (`apps/effects`, `apps/canvas-art-clock`, `apps/canvas-weather`,
+`apps/canvas-image`). The raw panel
 API they sit on is the firmware's **Canvas** endpoints; see
 [Matrix Gateway](Matrix-Gateway#the-panel-as-a-raw-canvas) for the concept and the firmware's
 `openapi.yaml` (the **Canvas** tag) for the wire detail.
