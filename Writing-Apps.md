@@ -693,8 +693,8 @@ def fetch(settings, format_lines, get_rows, get_cols, canvas=None):
     return 0.2
 ```
 
-The built-in **Lumina Clock**, **Weather Sky**, **Date Card**, **World Time**, **Countdown Bars**
-and **News Ticker** are all built this way — worth reading for layout, animation-by-frame, and
+The built-in **Lumina Clock**, **Weather Sky**, **Date Card**, **World Time** and
+**Countdown Bars** are all built this way — worth reading for layout, animation-by-frame, and
 fitting type to the panel size. `import PIL` **inside** `fetch`, never at module top: the module
 still has to load where Pillow isn't installed.
 
@@ -720,10 +720,10 @@ helper is `None`. That cuts two ways:
   otherwise. Because `canvas` defaults to `None`, that app stays drop-in on any wall (and on
   stock splitflap-os, which injects nothing).
 
-The built-in canvas apps — **Effects**, **Lumina Clock**, **Weather Sky**, **News Ticker**,
-**Date Card**, **World Time**, **Countdown Bars** and **Image** — are worth reading as templates
-(`apps/effects`, `apps/canvas-art-clock`, `apps/canvas-weather`, `apps/canvas-ticker`,
-`apps/canvas-date`, `apps/canvas-world`, `apps/canvas-countdown`, `apps/canvas-image`). The raw panel
+The built-in canvas apps — **Effects**, **Lumina Clock**, **Weather Sky**, **Date Card**,
+**World Time**, **Countdown Bars** and **Image** — are worth reading as templates
+(`apps/effects`, `apps/canvas-art-clock`, `apps/canvas-weather`, `apps/canvas-date`,
+`apps/canvas-world`, `apps/canvas-countdown`, `apps/canvas-image`). The raw panel
 API they sit on is the firmware's **Canvas** endpoints; see
 [Matrix Gateway](Matrix-Gateway#the-panel-as-a-raw-canvas) for the concept and the firmware's
 `openapi.yaml` (the **Canvas** tag) for the wire detail.
