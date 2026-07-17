@@ -146,9 +146,13 @@ your own.
 | App | What it shows |
 |---|---|
 | **Effects** 🎨🎞 | On-device panel effects — **plasma**, **fire** and **matrix rain** — rendered by the panel itself at ~70 fps, with nothing on the network. |
-| **Aurora Clock** 🎨 | Time as flowing colour — a living aurora of rippling, drifting bands behind big two-tone digits (hours one colour, minutes another) with a blinking colon and a smooth seconds bar. On the **Daylight** theme the palette rotates through the spectrum over a day, so the colour alone hints at the hour; **Spectrum**, **Ocean** and **Ember** are the other themes. The canvas evolution of the flap **Art Clock**. |
+| **Lumina Clock** 🎨 | The time as luminous colour — big **anti-aliased** digits filling the panel, in four treatments: **Glow** (a light-to-colour gradient with a soft halo), **Aurora** (colour flowing through the numerals), **Neon** (a bright tube-glow) and **Minimal**. Curated palettes (Amber / Ice / Mint / Duotone / Daylight, never pink), 12h/24h, a smooth seconds bar. The canvas evolution of the flap **Art Clock**. |
 | **Image** 🎨 | Mirrors a picture onto the panel as a full-colour frame — fit or fill. Leave the URL blank for a colour demo. |
-| **Weather Sky** 🎨 | The weather drawn instead of spelled — an animated sky (a turning sun, drifting clouds, falling rain and snow, a storm's lightning, a moon and stars at night) with the temperature in a colour that runs from icy blue to hot orange. Shares the same live source and location as the ordinary **Weather** app. |
+| **Weather Sky** 🎨 | The weather as a colourful scene — a sky whose colour is the hour *and* the conditions (deep-blue nights with a glowing moon and coloured stars, warm dawn and dusk, greying over for cloud and rain), a glowing sun or moon, drifting cloud, falling rain or snow — with the temperature, the condition, and today's high/low. Shares the same live source and location as the ordinary **Weather** app. |
+| **News Ticker** 🎨 | A smooth horizontal news crawl from any RSS feed. |
+| **Date Card** 🎨 | A big typographic date — the day numeral, weekday, month and year, with a year-progress bar and a whisper of the weekday's colour. |
+| **World Time** 🎨 | Several cities' local times at once, each row tinted and badged with a glowing sun or crescent moon for day or night. Shares its city list with the flap **World Clock**. |
+| **Countdown Bars** 🎨 | A countdown as full-width colour bars — days, hours, minutes, seconds — each filled by how much of its own cycle is left, with the numbers **inside** the bar. Shares its target with the flap **Countdown**. |
 
 ---
 

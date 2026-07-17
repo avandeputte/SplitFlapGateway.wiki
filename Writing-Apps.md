@@ -602,7 +602,7 @@ is a **canvas app** — a different kind of app, because it *draws* instead of r
 Mark one with `"surface": "canvas"` in the manifest:
 
 ```json
-{ "name": "Aurora Clock", "icon": "🌈", "type": "functional",
+{ "name": "Lumina Clock", "icon": "🕰️", "type": "functional",
   "surface": "canvas", "refresh_interval": 1, "loop_delay": 1,
   "category": "time" }
 ```
@@ -670,6 +670,34 @@ operation and sends **immediately**, without waiting for `show()`:
 names this panel offers, and `canvas.formats` its raw-frame pixel formats (e.g. `rgb888`,
 `rgb565`).
 
+### Rich rendering — smooth type and gradients
+
+The op set draws with the panel's blocky built-in font. For **anti-aliased type, gradients and
+glow** — using the panel's full pixel definition — render a whole frame with **Pillow** and push
+it with `frame()`. Three helpers on `canvas` cover the common needs so each app doesn't reinvent
+them:
+
+- **`canvas.font(size)`** — a cached PIL `ImageFont` at `size` px, from a real bundled face.
+- **`canvas.blank(color=(0,0,0))`** — a fresh RGB `Image` the exact size of the panel.
+- **`canvas.vgrad(top, bottom)`** — a panel-sized vertical-gradient image (a sky, a backdrop).
+
+```python
+def fetch(settings, format_lines, get_rows, get_cols, canvas=None):
+    if canvas is None:
+        return None
+    from PIL import ImageDraw
+    img = canvas.vgrad((10, 16, 44), (3, 5, 16))     # a night-sky backdrop
+    d = ImageDraw.Draw(img)
+    d.text((4, 2), "22:47", font=canvas.font(24), fill=(255, 255, 255))
+    canvas.frame(img)                                # push the whole frame
+    return 0.2
+```
+
+The built-in **Lumina Clock**, **Weather Sky**, **Date Card**, **World Time**, **Countdown Bars**
+and **News Ticker** are all built this way — worth reading for layout, animation-by-frame, and
+fitting type to the panel size. `import PIL` **inside** `fetch`, never at module top: the module
+still has to load where Pillow isn't installed.
+
 ### When to redraw — the return value
 
 A canvas app's `fetch()` has nothing to return as content: the drawing *is* the output. Its
@@ -692,9 +720,10 @@ helper is `None`. That cuts two ways:
   otherwise. Because `canvas` defaults to `None`, that app stays drop-in on any wall (and on
   stock splitflap-os, which injects nothing).
 
-The built-in canvas apps — **Effects**, **Aurora Clock**, **Weather Sky** and **Image** — are
-worth reading as templates (`apps/effects`, `apps/canvas-art-clock`, `apps/canvas-weather`,
-`apps/canvas-image`). The raw panel
+The built-in canvas apps — **Effects**, **Lumina Clock**, **Weather Sky**, **News Ticker**,
+**Date Card**, **World Time**, **Countdown Bars** and **Image** — are worth reading as templates
+(`apps/effects`, `apps/canvas-art-clock`, `apps/canvas-weather`, `apps/canvas-ticker`,
+`apps/canvas-date`, `apps/canvas-world`, `apps/canvas-countdown`, `apps/canvas-image`). The raw panel
 API they sit on is the firmware's **Canvas** endpoints; see
 [Matrix Gateway](Matrix-Gateway#the-panel-as-a-raw-canvas) for the concept and the firmware's
 `openapi.yaml` (the **Canvas** tag) for the wire detail.
