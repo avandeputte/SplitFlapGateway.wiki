@@ -144,7 +144,7 @@ state. Nothing canvas is persisted, so a reboot always returns to the flaps.
 
 You don't drive any of this by hand. The [Companion](Companion) exposes it through **canvas
 apps** — apps that draw on the panel instead of returning flap pages: the built-in **Effects**,
-**Lumina Clock**, **Weather Sky**, **Date Card**, **World Time**, **Countdown Bars** and **Image** apps, plus any you [write yourself](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel).
+**Lumina Clock**, **Weather Sky**, **Overview**, **Date Card**, **World Time**, **Countdown Bars** and **Image** apps, plus any you [write yourself](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel).
 The endpoints are specified in full under the **Canvas** tag of the firmware's `openapi.yaml`.
 
 ## How it fits the rest of the wiki

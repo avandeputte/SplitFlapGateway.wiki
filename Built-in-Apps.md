@@ -29,7 +29,7 @@ rows × columns.
 | **World Clock** 🌐⚡ | Three time zones side by side. | 1×10 |
 | **Word Clock** 🌐 | The time as a written phrase — "QUARTER PAST NINE". | 3×12 |
 | **Art Clock** 🎞 | The time drawn in colour art. | 3×15 |
-| **Dashboard** 🌐 | Time + weather on one screen. | 3×12 |
+| **Dashboard** 🌐 | Time + weather on one screen. On a tall wall (5+ rows) it drops both onto one dense page that spreads to the edges, instead of two sparse pages. | 3×12 |
 | **Calendar** 🌐 | Your next events from iCal feeds (Google, Apple, …), recurring events included. | 2×12 |
 | **Countdown** 🌐⚡ | A timer to a moment you pick (up to five at once). On walls five rows or taller, each unit gets its own row with a colour bar of how much of its cycle remains. Optional seconds on a Matrix Gateway. | 1×6 |
 | **Time Since** 🌐⚡ | Elapsed time since a moment — days without incident, days since launch. Live seconds on a Matrix Gateway. | 3×10 |
@@ -148,8 +148,9 @@ your own.
 | **Effects** 🎨🎞 | On-device panel effects — **plasma**, **fire** and **matrix rain** — rendered by the panel itself at ~70 fps, with nothing on the network. |
 | **Lumina Clock** 🎨 | The time as luminous colour — big **anti-aliased** digits filling the panel, in four treatments: **Glow** (a light-to-colour gradient with a soft halo), **Aurora** (colour flowing through the numerals), **Neon** (a bright tube-glow) and **Minimal**. Curated palettes (Amber / Ice / Mint / Duotone / Daylight, never pink), 12h/24h, a smooth seconds bar. The canvas evolution of the flap **Art Clock**. |
 | **Image** 🎨 | Mirrors a picture onto the panel as a full-colour frame — fit or fill. Leave the URL blank for a colour demo. |
-| **Weather Sky** 🎨 | The weather as a colourful scene — a sky whose colour is the hour *and* the conditions (deep-blue nights with a glowing moon and coloured stars, warm dawn and dusk, greying over for cloud and rain), a glowing sun or moon, drifting cloud, falling rain or snow — with the temperature, the condition, and today's high/low. Shares the same live source and location as the ordinary **Weather** app. |
-| **Date Card** 🎨 | A big typographic date — the day numeral, weekday, month and year, with a year-progress bar and a whisper of the weekday's colour. |
+| **Overview** 🎨 | A drawn dashboard that fills a big Matrix panel — a large clock and the date on the left, a weather column on the right (temperature, condition, high/low, feels-like, humidity, wind) with a day/night sun or moon, and a seconds sweep. Degrades gracefully to a clock + a line of weather on a small panel. |
+| **Weather Sky** 🎨 | The weather as a colourful scene — a sky whose colour is the hour *and* the conditions (deep-blue nights with a glowing moon and coloured stars, warm dawn and dusk, greying over for cloud and rain), a glowing sun or moon, drifting cloud, falling rain or snow — with the temperature, the condition, and today's high/low. On a **big panel** it opens up into a full info panel — feels-like, humidity, wind and a three-day forecast strip. Shares the same live source and location as the ordinary **Weather** app. |
+| **Date Card** 🎨 | A big typographic date — the day numeral, weekday, month and year, with a year-progress bar and a whisper of the weekday's colour. On a **big panel** it adds a facts column: the ISO week, the day of the year, and how many days of the year remain. |
 | **World Time** 🎨 | Several cities' local times at once — each on its own dark, high-contrast row with the city read in full, tinted and stripe-cued warm for day or cool for night. Shares its city list with the flap **World Clock**. |
 | **Countdown Bars** 🎨 | A countdown as full-width colour bars — days, hours, minutes, seconds — each filled by how much of its own cycle is left, with the numbers **inside** the bar. Shares its target with the flap **Countdown**. |
 

@@ -720,10 +720,10 @@ helper is `None`. That cuts two ways:
   otherwise. Because `canvas` defaults to `None`, that app stays drop-in on any wall (and on
   stock splitflap-os, which injects nothing).
 
-The built-in canvas apps — **Effects**, **Lumina Clock**, **Weather Sky**, **Date Card**,
-**World Time**, **Countdown Bars** and **Image** — are worth reading as templates
-(`apps/effects`, `apps/canvas-art-clock`, `apps/canvas-weather`, `apps/canvas-date`,
-`apps/canvas-world`, `apps/canvas-countdown`, `apps/canvas-image`). The raw panel
+The built-in canvas apps — **Effects**, **Lumina Clock**, **Weather Sky**, **Overview**,
+**Date Card**, **World Time**, **Countdown Bars** and **Image** — are worth reading as templates
+(`apps/effects`, `apps/canvas-art-clock`, `apps/canvas-weather`, `apps/canvas-overview`,
+`apps/canvas-date`, `apps/canvas-world`, `apps/canvas-countdown`, `apps/canvas-image`). The raw panel
 API they sit on is the firmware's **Canvas** endpoints; see
 [Matrix Gateway](Matrix-Gateway#the-panel-as-a-raw-canvas) for the concept and the firmware's
 `openapi.yaml` (the **Canvas** tag) for the wire detail.
