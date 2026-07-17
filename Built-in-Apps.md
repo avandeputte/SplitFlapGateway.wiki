@@ -151,7 +151,7 @@ your own.
 | **Weather Sky** 🎨 | The weather as a colourful scene — a sky whose colour is the hour *and* the conditions (deep-blue nights with a glowing moon and coloured stars, warm dawn and dusk, greying over for cloud and rain), a glowing sun or moon, drifting cloud, falling rain or snow — with the temperature, the condition, and today's high/low. Shares the same live source and location as the ordinary **Weather** app. |
 | **News Ticker** 🎨 | A smooth horizontal news crawl from any RSS feed. |
 | **Date Card** 🎨 | A big typographic date — the day numeral, weekday, month and year, with a year-progress bar and a whisper of the weekday's colour. |
-| **World Time** 🎨 | Several cities' local times at once, each row tinted and badged with a glowing sun or crescent moon for day or night. Shares its city list with the flap **World Clock**. |
+| **World Time** 🎨 | Several cities' local times at once — each on its own dark, high-contrast row with the city read in full, tinted and stripe-cued warm for day or cool for night. Shares its city list with the flap **World Clock**. |
 | **Countdown Bars** 🎨 | A countdown as full-width colour bars — days, hours, minutes, seconds — each filled by how much of its own cycle is left, with the numbers **inside** the bar. Shares its target with the flap **Countdown**. |
 
 ---
