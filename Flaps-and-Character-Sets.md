@@ -135,7 +135,7 @@ misspelling.)
 And what your reel *does* have, it keeps: on the French reel above, `Prévu` goes out as
 **`PRÉVU`**, accent and all. That is what those thirteen accent flaps are for.
 
-A gateway too old to answer is left exactly as it was — the companion sends the character and
+If a gateway is too old to answer, the companion sends the character and
 the module does what it does.
 
 ## Case: the wall decides, not the app

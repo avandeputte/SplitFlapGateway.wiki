@@ -126,8 +126,7 @@ doesn't make the frontend re-download every poll. With
 [multiple displays](Multiple-Displays), each wall's entry renders its own board.
 
 > **The integration's icon** ships inside the integration itself (Home Assistant
-> 2026.3+ serves it from the integration's `brand/` folder — the central brands
-> repository no longer takes custom integrations). On older HA versions the
+> 2026.3+ serves it from the integration's `brand/` folder). On older HA versions the
 > integration works fine but shows the generic placeholder icon.
 
 Unlike a Vestaboard integration, this surfaces the **apps and playlists** as entities. The
