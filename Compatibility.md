@@ -30,7 +30,7 @@ and we make no guarantees of it.
   > **Vertical centering.** When an app returns fewer lines than the wall is tall,
   > splitflap-os pads only at the bottom; we pad above and below. On a 3-row wall —
   > what splitflap-os targets — the two are identical, because apps fill it. On a
-  > taller wall (a 5×15 MatrixPortal, say) bottom-padding strands a 3-line app at the
+  > taller wall (a 5×15 Matrix Gateway wall, say) bottom-padding strands a 3-line app at the
   > top with two dead rows beneath it. An app is unaffected either way: it still
   > returns the same lines, and `get_rows()` still tells it how much room it has.
   >

@@ -114,8 +114,8 @@ body is a **14-byte header** followed by the frames back-to-back:
 | 10–11 | height | u16 (must match panel) |
 | 12–13 | frames | u16 |
 
-Then `frames × W × H × (2 or 3)` bytes of frame data. The store is capped at ~1.5 MB of PSRAM
-(≈ 48 frames at 256×64 rgb565). Reply `{ok, frames}`; errors `400` (bad header / short upload),
+Then `frames × W × H × (2 or 3)` bytes of frame data. The store is capped at 8 MB of PSRAM
+(≈ 256 frames at 256×64 rgb565). Reply `{ok, frames}`; errors `400` (bad header / short upload),
 `413` (over budget), `503`/`507` (memory).
 
 ### `POST /api/canvas/ticker` — scrolling text
@@ -170,8 +170,9 @@ which effects and which parameters it honours in `effects` / `effectParams`.
 
 ## Panel bit depth and the `panel` object
 
-The framebuffer must live in the ESP32-S3's internal SRAM (PSRAM is too slow to feed the panel), so
-a large panel at a high bit depth can run the board out of RAM. Rather than refuse and go dark, the
+The framebuffer must live in the ESP32-S3's internal SRAM (the panel's DMA stream and WiFi would
+contend for the PSRAM bus, so even a big PSRAM doesn't hold it), and a large panel at a high bit
+depth can run that internal RAM out. Rather than refuse and go dark, the
 driver **auto-clamps the bit depth down** to the deepest that fits — a **256×64** panel lands on
 **depth 3** — and `GET /api/status` reports the **actual running depth** in its `panel` object:
 

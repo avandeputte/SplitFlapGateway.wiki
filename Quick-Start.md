@@ -9,7 +9,7 @@ marked, so you can see the shortest path to *your* setup.
 
 |  | **A — Real split-flap wall** | **B — LED matrix (no mechanical build)** |
 |---|---|---|
-| You build/source | Adam G Makes' modules | one Adafruit MatrixPortal + a HUB75 panel |
+| You build/source | Adam G Makes' modules | one Waveshare ESP32-S3-RGB-Matrix board + a HUB75 panel |
 | Steps 1–4 below | all of them | **skip to step 4** |
 | The result | clacking mechanical flaps | virtual flaps on an LED matrix |
 

@@ -2,13 +2,17 @@
 
 *A split-flap display with no split flaps.*
 
-This is the **[SplitFlap Gateway](SplitFlap-Gateway) firmware ported to an Adafruit MatrixPortal ESP32-S3**
-driving a **HUB75 RGB LED matrix**. The RS-485 transceiver is gone; in its place is a
-software bus and a wall of **virtual** split-flap modules, each one emulating a real
-module's wire protocol byte-for-byte and rendering itself as a flapping character cell on
-the panel.
+This is the **[SplitFlap Gateway](SplitFlap-Gateway) firmware ported to the Waveshare
+ESP32-S3-RGB-Matrix driver board** driving a **HUB75 RGB LED matrix**. The RS-485 transceiver
+is gone; in its place is a software bus and a wall of **virtual** split-flap modules, each one
+emulating a real module's wire protocol byte-for-byte and rendering itself as a flapping
+character cell on the panel.
 
 > **Repo:** [github.com/avandeputte/MatrixPortalGateway](https://github.com/avandeputte/MatrixPortalGateway)
+> — versions up to **v1.25.0** ran on the Adafruit MatrixPortal S3; that final MatrixPortal
+> build lives on the [`matrixportal` branch](https://github.com/avandeputte/MatrixPortalGateway/tree/matrixportal).
+> The move to the Waveshare board (v2.0.0) is a hardware port only: the API, MQTT topics,
+> capabilities and companion behaviour are unchanged.
 
 Everything above the bus is the unmodified gateway: the same web UI, REST API, MQTT, Home
 Assistant discovery and OTA. The [Companion](Companion) drives the split-flap wall **without
@@ -18,7 +22,7 @@ wall adds: mixed-case text, pictographs, named colours, and the [canvas](Canvas)
 ## Why use it
 
 - **Try the whole stack with no mechanical build** — web UI, companion, Home Assistant, the
-  lot, on one ~$25 board plus a panel. No modules, no RS-485, no steppers, no calibration.
+  lot, on one driver board plus a panel. No modules, no RS-485, no steppers, no calibration.
 - **An LED-matrix display in its own right** — full colour, real accented characters,
   lowercase, the colour flaps, and an animated flip effect with a physical-looking seam.
 - **A faithful test target** — because it emulates at the protocol level, it exercises the
@@ -28,14 +32,13 @@ wall adds: mixed-case text, pictographs, named colours, and the [canvas](Canvas)
 
 | Part | Notes |
 |---|---|
-| **Adafruit MatrixPortal ESP32-S3** | The controller (Adafruit #5778). |
+| **Waveshare ESP32-S3-RGB-Matrix driver board** | The controller — an ESP32-S3 with **32 MB octal flash** and **16 MB octal PSRAM**, USB-C, and a battery-backed **PCF85063 RTC** (SH1.0 cell socket). It plugs straight onto the panel's HUB75 header. |
 | A **HUB75 LED panel** | Default layout is a **15 × 3** wall on a **128 × 32** chain (two 64×32 panels in series, or one native 128×32). Bigger panels give roomier cells. |
-| A **5 V power supply** | Sized for your panel — check the panel/Adafruit specs. |
+| A **5 V power supply** | Sized for your panel — check the panel specs. |
 
-64-row panels (128×64) use the HUB75 **E** address line — which the MatrixPortal wires
-**out of the box** to connector pin 8, the common panel layout, so a 64-row panel normally
-just works with no board changes. Only a panel that expects E on **pin 16** needs the
-board's solder jumper moved. See the repo's README for the panel/size table.
+64-row panels (128×64) use the HUB75 **E** address line, which this board wires directly on
+its HUB75 header — so a 64-row panel just works, with no jumpers or board changes. See the
+repo's README for the panel/size table.
 
 Panel wiring varies one other way: some panels are **BGR** rather than RGB. Nothing can
 detect that — it shows up as every colour being wrong in a telltale pattern (red draws
@@ -50,9 +53,14 @@ in `GET /api/status`. See [Canvas API → Panel bit depth](Canvas#panel-bit-dept
 ## Flash & set up
 
 ```bash
-pio run -t upload        # build + flash over USB (double-tap RESET if the port is busy)
+pio run -t upload        # build + flash over USB-C
 pio device monitor       # 115200 baud, native USB CDC
 ```
+
+Later updates can also go over the air, from the web updater at **`/ota`**. There is no UF2
+bootloader on this board — no drag-and-drop flashing, no double-tap reset. If the board ever
+won't program, hold **BOOT** while plugging in (or while tapping RESET) and flash with
+esptool / `pio run -t upload`.
 
 WiFi works like the real [SplitFlap Gateway](SplitFlap-Gateway#2-join-it-to-wifi) — with one difference: its
 **hostname is configurable**, and the fallback AP is *named after it*.
@@ -67,6 +75,11 @@ The same **mDNS caveats apply**: if `.local` doesn't resolve on your network, fi
 IP in your router's DHCP client list (look for the hostname above) and use that instead —
 see [Finding it on your network](SplitFlap-Gateway#finding-it-on-your-network). From there it's the
 same web UI as the gateway — same tabs, same settings.
+
+One nicety a physical gateway doesn't have: the board's **battery-backed RTC** (fit a cell in
+its SH1.0 socket) means the clock is valid seconds after power-on, before any network is up —
+NTP then disciplines it on every sync. Without a cell, the gateway simply waits for NTP as
+before.
 
 ## What's emulated (and what isn't)
 
