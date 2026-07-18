@@ -30,6 +30,7 @@
 **Reference**
 - [Bus Protocol](Bus-Protocol)
 - [Gateway API](Gateway-API)
+- [Canvas API](Canvas)
 - [Languages](Localization)
 - [FAQ & Glossary](FAQ)
 

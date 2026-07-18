@@ -11,8 +11,9 @@ the panel.
 > **Repo:** [github.com/avandeputte/MatrixPortalGateway](https://github.com/avandeputte/MatrixPortalGateway)
 
 Everything above the bus is the unmodified gateway: the same web UI, REST API, MQTT, Home
-Assistant discovery, OTA, and module registry. **The [Companion](Companion) drives it
-without any changes and cannot tell the difference from real hardware.**
+Assistant discovery and OTA. The [Companion](Companion) drives the split-flap wall **without
+any changes** — and, because it asks the gateway what it is, also unlocks the extras a drawn
+wall adds: mixed-case text, pictographs, named colours, and the [canvas](Canvas) it can draw on.
 
 ## Why use it
 
@@ -41,6 +42,11 @@ detect that — it shows up as every colour being wrong in a telltale pattern (r
 blue, yellow draws cyan, while green and white look fine). That's a **setting, not a
 hardware fix**: Settings → LED Panel → **BGR**.
 
+On a **large** panel (say 256×64) the framebuffer can outgrow the ESP32-S3's internal SRAM at a
+high bit depth. Rather than refuse and run headless, the driver **auto-reduces the bit depth** to
+the deepest that fits — 256×64 lands on 3 bitplanes — and reports the real value as `panel.depth`
+in `GET /api/status`. See [Canvas API → Panel bit depth](Canvas#panel-bit-depth-and-the-panel-object).
+
 ## Flash & set up
 
 ```bash
@@ -64,10 +70,13 @@ same web UI as the gateway — same tabs, same settings.
 
 ## What's emulated (and what isn't)
 
-- **Emulated:** everything the gateway actually sends — display and homing commands, flap-set
-  config, version/identity queries, broadcasts, and batch queries. Each virtual module even
-  reports a (fabricated but stable) serial number, so the gateway discovers them exactly as
-  it would real modules.
+- **Emulated:** the display commands the gateway sends — show a **character** (`-`), show a
+  **flap by index** (`+`) and **home** (`h`), addressed by module id or broadcast. That is the
+  whole contract now: frames flow **one way**, the modules act on them, and **nothing replies.**
+  (Earlier firmware also modelled the bus's `v`/`A` identity and batch *queries* and fabricated a
+  stable serial number per module. With no physical bus to interrogate — every answer was a
+  compile-time constant — that machinery was removed: a drawn module is just an id and its current
+  flap, and `GET /api/flap/modules` rows are simply `{id, flapIndex, flapChar}`.)
 - **The reel is bigger:** nothing is drawn from a physical reel, so nothing is rationed. A
   virtual module carries **237 flaps** where a real one carries 64:
 
@@ -124,28 +133,22 @@ bypassing the split-flap emulation entirely, so you can draw *anything* on it. A
 split-flap gateway has no framebuffer at all, so this is the one place a Matrix wall does
 something the hardware it emulates simply cannot.
 
-There are three ways in, and a client discovers all of them from `GET /api/capabilities` — the
-Matrix gateway advertises a `canvas` object (its pixel `formats` and panel `width`/`height`)
-and an `effects` list; a physical gateway carries neither:
+There is a lot here — full frames (`rgb888`, `rgb565` or compressed **QOI**), **partial-rectangle**
+updates, an on-device **animation** loop that plays from PSRAM after the client disconnects, a
+scrolling **ticker**, JSON **draw ops**, six on-device **effects** (`plasma`, `fire`, `matrix`,
+`fliporama`, `clock`, `life`) with `hue`/`density` parameters, and a framebuffer **readback** you
+can poll for a live preview. A client discovers the whole surface from `GET /api/capabilities` — the
+`canvas`, `effects` and `effectParams` keys, which a physical gateway never carries.
 
-- **Draw ops** (`POST /api/canvas/ops`) — a JSON batch of `clear` / `pixel` / `hline` /
-  `vline` / `rect` / `text` commands, applied in order and presented. Shapes and labels
-  without composing a whole frame.
-- **A raw frame** (`PUT /api/canvas/frame`) — a full `width × height` buffer of pixels,
-  `rgb888` or `rgb565` (the format is inferred from the body length). The way to mirror a
-  picture; the panel's colour depth loses nothing to it.
-- **On-device effects** (`POST /api/canvas/effect`) — `plasma`, `fire` or `matrix` rain,
-  animated by the panel **itself** at its native ~70 fps with nothing on the network. Pushing
-  frames over HTTP tops out near 8 fps; an on-device effect is limited only by the panel.
+On-device effects and animations run on the panel **itself** with nothing on the network — pushing
+frames over HTTP tops out near 8 fps, while a panel effect is limited only by the display. While a
+canvas is active the reel renderer **stands down**; a split-flap command or Quiet Time reclaims the
+panel, and nothing canvas is persisted, so a reboot returns to the flaps.
 
-While a canvas is active the reel renderer **stands down** — the same way it does during an
-OTA — and the canvas owns every pixel; releasing it repaints the wall from the modules' current
-state. Nothing canvas is persisted, so a reboot always returns to the flaps.
-
-You don't drive any of this by hand. The [Companion](Companion) exposes it through **canvas
-apps** — apps that draw on the panel instead of returning flap pages: the built-in **Effects**,
-**Lumina Clock**, **Weather Sky**, **Overview**, **Date Card**, **World Time**, **Countdown Bars** and **Image** apps, plus any you [write yourself](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel).
-The endpoints are specified in full under the **Canvas** tag of the firmware's `openapi.yaml`.
+**→ Full reference: the [Canvas API](Canvas) page.** You rarely drive any of this by hand — the
+[Companion](Companion) exposes it through **canvas apps**: Effects, Image, Animation, Ticker, Lumina
+Clock, Weather Sky, Overview, Date Card, World Time and Countdown Bars, plus any you
+[write yourself](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel).
 
 ## How it fits the rest of the wiki
 

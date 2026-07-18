@@ -655,20 +655,29 @@ the HTTP yourself.)
 Some content isn't worth plotting pixel by pixel. Two helpers stand apart — each is its own
 operation and sends **immediately**, without waiting for `show()`:
 
-- **`canvas.effect(name, speed=5)`** — start an **on-device effect**. The panel renders it
-  *itself*, at its native ~70 fps, with nothing more on the network — the companion names it
-  once and stops. The names live in `canvas.effects` (typically `plasma`, `fire`, `matrix`);
-  `canvas.effect("none")` hands the panel back to the wall. This is the smooth way to animate:
-  pushing frames over HTTP tops out near 8 fps, while an on-device effect is limited only by
-  the panel.
+- **`canvas.effect(name, speed=5, hue=None, density=None)`** — start an **on-device effect**. The
+  panel renders it *itself*, at its native frame rate, with nothing more on the network — the
+  companion names it once and stops. The names live in `canvas.effects` — `plasma`, `fire`,
+  `matrix`, `flip-o-rama`, `clock` and `life`, whichever the wall advertises; optional `hue`
+  (0–255) and `density` (1–100) tune the effects that support them (`canvas.effect_params` lists
+  which). `canvas.effect("none")` hands the panel back to the wall. This is the smooth way to
+  animate: pushing frames over HTTP tops out near 8 fps, while an on-device effect is limited only
+  by the panel.
 - **`canvas.frame(image)`** — push a **full raw frame**. Pass a PIL image (it's resized and
   converted to the panel) or raw bytes already sized for it. This is how the **Image** app
   mirrors a picture. A frame is the heaviest thing you can send a wall, so send it once and
-  hold it.
+  hold it. The helper picks **QOI** compression automatically when the wall advertises it.
 
-`canvas.width` / `canvas.height` are the panel size in pixels; `canvas.effects` is the effect
-names this panel offers, and `canvas.formats` its raw-frame pixel formats (e.g. `rgb888`,
-`rgb565`).
+The helper also wraps the newer canvas features for apps that want them:
+**`canvas.ticker(...)`** — a line of text **scrolling on-device** (the **Ticker** app);
+**`canvas.anim(...)`** — upload a short **animation loop once** and it plays from the panel's PSRAM
+even after the companion disconnects (the **Animation** app); and **`canvas.paste(...)`** — update
+**one rectangle** without resending the whole panel. See the `apps/canvas-*` sources for exact usage.
+
+`canvas.width` / `canvas.height` are the panel size in pixels; `canvas.effects` is the effect names
+this panel offers, `canvas.effect_params` the tunable knobs (`hue`, `density`), and `canvas.formats`
+its raw-frame pixel formats (`rgb888`, `rgb565`, and **`qoi`** — lossless compression the helper
+uses transparently).
 
 ### Rich rendering — smooth type and gradients
 
@@ -720,13 +729,13 @@ helper is `None`. That cuts two ways:
   otherwise. Because `canvas` defaults to `None`, that app stays drop-in on any wall (and on
   stock splitflap-os, which injects nothing).
 
-The built-in canvas apps — **Effects**, **Lumina Clock**, **Weather Sky**, **Overview**,
-**Date Card**, **World Time**, **Countdown Bars** and **Image** — are worth reading as templates
-(`apps/effects`, `apps/canvas-art-clock`, `apps/canvas-weather`, `apps/canvas-overview`,
-`apps/canvas-date`, `apps/canvas-world`, `apps/canvas-countdown`, `apps/canvas-image`). The raw panel
-API they sit on is the firmware's **Canvas** endpoints; see
-[Matrix Gateway](Matrix-Gateway#the-panel-as-a-raw-canvas) for the concept and the firmware's
-`openapi.yaml` (the **Canvas** tag) for the wire detail.
+The built-in canvas apps — **Effects**, **Image**, **Animation**, **Ticker**, **Lumina Clock**,
+**Weather Sky**, **Overview**, **Date Card**, **World Time** and **Countdown Bars** — are worth
+reading as templates (e.g. `apps/effects`, `apps/canvas-image`, `apps/canvas-art-clock`,
+`apps/canvas-weather`, `apps/canvas-overview`, `apps/canvas-date`, `apps/canvas-world`,
+`apps/canvas-countdown`). The raw panel API they sit on is the firmware's **Canvas** endpoints — see
+the **[Canvas API](Canvas)** page for the full reference (and the firmware's `openapi.yaml`, the
+**Canvas** tag, for the machine-readable spec).
 
 ---
 

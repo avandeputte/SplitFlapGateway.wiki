@@ -42,27 +42,36 @@ that's [Vestaboard API](Vestaboard-API), not this page.)*
 |---|---|---|---|---|
 | `GET` | `/api/rs485/messages` | — | Frames buffered since the last call (up to 64); each call drains the buffer | SplitFlap Gateway only |
 | `GET` | `/api/log` | — | Commands acted on (REST + MQTT) since the last call, up to 64 — same drain-cursor idea, but there is no wire to trace on a drawn wall | Matrix Gateway only |
-| `POST` | `/api/rs485/send` | `{"data":"m5-A\n"}` — optional `"raw":true` | `{ok,bytes}` | both |
-| `POST` | `/api/rs485/batch` | `{"frames":["m00-A\n","m01-B\n",…],"step_ms":15}` | `{ok,sent}` | both |
+| `POST` | `/api/rs485/send` | `{"data":"m5-A\n"}` — optional `"raw":true` | `{ok,bytes}` | SplitFlap Gateway |
+| `POST` | `/api/frames/send` | `{"data":"m5-A\n"}` — optional `"raw":true` | `{ok,bytes}` | **Matrix Gateway** |
+| `POST` | `/api/rs485/batch` | `{"frames":["m00-A\n","m01-B\n",…],"step_ms":15}` | `{ok,sent}` | SplitFlap Gateway |
+| `POST` | `/api/frames/batch` | `{"frames":[…],"step_ms":15}` | `{ok,sent}` | **Matrix Gateway** |
+
+> **Matrix Gateway naming.** Its raw-frame endpoints are `/api/frames/send` and `/api/frames/batch`
+> — bodies and behaviour identical to the SplitFlap Gateway's `rs485` paths. The old `/api/rs485/*`
+> (and an interim `/api/bus/*`) were removed and now `404`. Frames on a drawn wall are **one-way**:
+> the modules act on them and nothing replies.
 
 **Framing is normalized for you.** Unless `"raw":true`, the gateway strips/re-adds the
 trailing newline and trims junk past a complete known command — `m5-A` and `m5-A\n` behave
 identically. `raw` is the debugging escape hatch that sends bytes verbatim. Frame syntax
 lives on [Bus Protocol](Bus-Protocol).
 
-**Batch is how pages get drawn.** One `POST /api/rs485/batch` carries a whole wall — up to
-512 frames — in a single HTTP call; it's what the [Companion](Companion) uses for every page,
-with no broker in the display path. `step_ms` (0–30) paces the cascade device-side so the
-wall animates instead of snapping over at once. Since gateway 3.4 paced frames are *queued*
-on the bus task and the call returns immediately: **`200` means accepted, not yet on the
-wire**, and the pacing queue holds 127 frames in flight (a cascade longer than that loses
-its stagger past that point; the frames still all arrive).
+**Batch is how pages get drawn.** One batch call — `POST /api/rs485/batch`, or `/api/frames/batch`
+on the Matrix Gateway — carries a whole wall of up to 512 frames in a single HTTP call, with no
+broker in the display path. On a physical wall it is what the [Companion](Companion) uses for every
+page; on a Matrix wall the Companion prefers the higher-level [`/api/display/cells`](#display),
+which skips unchanged cells and reaches lowercase, accents and pictographs. `step_ms` (0–30) paces
+the cascade device-side so the wall animates instead of snapping over at once. Since gateway 3.4
+paced frames are *queued* and the call returns immediately: **`200` means accepted, not yet on the
+wire**, and the pacing queue holds 127 frames in flight (a longer cascade loses its stagger past
+that point; the frames still all arrive).
 
 ### Modules
 
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
-| `GET` | `/api/flap/modules` | — | Array of module objects (id, serial, firmware, current character, last-seen) | both |
+| `GET` | `/api/flap/modules` | — | Array of module objects. **SplitFlap Gateway:** `id, serial, firmware, current character, last-seen`. **Matrix Gateway:** just `{id, flapIndex, flapChar}` — a drawn module has no serial or firmware | both |
 | `POST` | `/api/flap/char` | `{"id":5,"char":"A"}` — `id:-1` broadcasts | `{ok}` | both |
 | `POST` | `/api/flap/index` | `{"id":5,"index":1}` | `{ok}` | both — 0–63 on a real 64-flap reel, 0–236 on the Matrix Gateway's 237-flap reel |
 | `POST` | `/api/flap/text` | `{"text":"HELLO","start":0}` | `{ok,chars}` | both |
@@ -113,22 +122,22 @@ A client that needs certainty consults `/api/capabilities` first.
 
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
-| `GET` | `/api/status` | — | Uptime, IP, MQTT state, RTC time, NTP, heap, maintenance and quiet flags | both |
+| `GET` | `/api/status` | — | Uptime, IP, MQTT state, NTP, heap, and the quiet flag (SplitFlap Gateway also `maintenance`). The Matrix Gateway adds a `panel` object — size, grid, font, and the **running bit `depth`** | both |
 | `GET` | `/api/config` | — | Current configuration, passwords excluded; includes `version` (the API level) | both |
 | `POST` | `/api/config/wifi` | `{"ssid":"…","pass":"…"}` | `{ok}` — reconnects | both |
 | `POST` | `/api/config/mqtt` | `{"host":"…","port":1883,"user":"…","pass":"…","prefix":"splitflap"}` | `{ok}` — reconnects | both |
-| `POST` | `/api/config/settings` | Send only what you're changing: `posixTZ`, `ntpServer`, `serialDebug`, `haEnabled`, `otaPassword` — the Matrix Gateway adds grid, panel and flip-effect fields | `{ok}` | both |
+| `POST` | `/api/config/settings` | Send only what you're changing: `posixTZ`, `ntpServer`, `serialDebug`, `haEnabled`, `otaPassword` — the Matrix Gateway adds panel fields (`panelW`/`panelH`/`panelBitDepth`/`panelBGR`/`panelBright`), the module-grid layout (`gridRows`/`gridCols`) and flip timing (`flapMs`/`flapMax`) | `{ok}` | both |
 | `POST` | `/api/config/rs485` | Bus parameters (baud, data bits, parity, stop bits) | `{ok}` | SplitFlap Gateway only — the Matrix Gateway removed it (there is no RS-485 bus) |
 | `GET` | `/api/capabilities` | — | What the wall can show — [see below](#apicapabilities-one-contract-across-walls) | both, identical shape |
-| `GET` / `POST` | `/api/maintenance` | `{"on":true}` | `{ok,on}` | both |
+| `GET` / `POST` | `/api/maintenance` | `{"on":true}` | `{ok,on}` | **SplitFlap Gateway only** — the Matrix Gateway removed maintenance mode (a drawn wall needs no calibration to protect) |
 | `GET` / `POST` | `/api/quiet` | `{"on":true}` | `{ok,on}` | both |
 | `GET` / `POST` | `/api/quiet/schedule` | `{"enabled":true,"start":"22:00","end":"07:00","days":127}` | `{enabled,start,end,days}` | both |
 | `POST` | `/api/mqtt/test` | `{"host","port","user","pass"}` — all optional, defaults to saved config | Broker reachability + credentials, without touching the live connection | both |
 
-**Maintenance mode** makes the gateway ignore externally-originated MQTT commands (the web UI
-keeps working) so calibration work isn't disturbed. **Quiet time** blanks the wall — every
-reel homes to its blank flap — and restores it when turned off; the schedule's `days` is a
-bitmask, bit 0 = Sunday. Both always reset to off on reboot.
+**Maintenance mode** (SplitFlap Gateway only — the Matrix Gateway dropped it) makes the gateway
+ignore externally-originated MQTT commands (the web UI keeps working) so calibration work isn't
+disturbed. **Quiet time** blanks the wall — every reel homes to its blank flap — and restores it
+when turned off; the schedule's `days` is a bitmask, bit 0 = Sunday. Both reset to off on reboot.
 
 ### OTA & UI
 
@@ -141,6 +150,17 @@ bitmask, bit 0 = Sunday. Both always reset to off on reboot.
 `/lang/{code}` is served with `Content-Encoding: gzip` — a *transfer* encoding the client
 inflates transparently. Note the contrast with the companion settings blob below, where the
 gzip bytes **are** the payload.
+
+### Canvas (Matrix Gateway only)
+
+The Matrix Gateway can hand its HUB75 panel over as a plain **framebuffer**, so a client can draw
+anything on it — raw frames (`rgb888`/`rgb565`/**QOI**), partial rectangles, an on-device animation
+loop, a scrolling ticker, JSON draw ops, six on-device effects with `hue`/`density`, and a
+framebuffer readback. A physical wall has no framebuffer, so none of these endpoints exist there.
+
+The full surface — `GET`/`POST /api/canvas`, `PUT`/`GET /api/canvas/frame`, `PUT /api/canvas/rect`,
+`PUT /api/canvas/qoi`, `PUT /api/canvas/anim`, `POST /api/canvas/ticker`, `POST /api/canvas/ops`,
+`POST /api/canvas/effect` — is documented on its own page: **→ [Canvas API](Canvas).**
 
 ## /api/capabilities — one contract across walls
 
@@ -163,10 +183,13 @@ reports set arithmetic, not a single alphabet:
 | `sets` | Each **distinct** reel once: `flaps`, `source` (`reported`/`assumed`/`builtin`), the reel `chars` **verbatim in flap-index order**, and the ids that carry it as a compressed list (`"0-44,50"`) |
 | `colors` | The colour flaps the wall actually has, **by name** (`["red","orange",…]`) |
 | `maxFlaps` | Flaps a module can carry — 64 real, 237 drawn |
-| `features` | e.g. `["colors","index","batch","quiet","maintenance","ha","ota","flapconfig"]` |
+| `features` | Named capability flags to check instead of sniffing endpoints. The walls differ: a SplitFlap Gateway advertises e.g. `["colors","index","batch","quiet","maintenance","ha","ota","flapconfig"]`; a **Matrix Gateway** advertises `["cells","colors","index","lowercase","pictographs","quiet","ha","ota","canvas","effects","ticker"]` — note `canvas`/`effects`/`ticker`, and no `maintenance`/`flapconfig` |
 | `motion` | **How the wall moves** (Gateway 3.10+, Matrix Gateway 1.12+): `{"kind": "drawn" \| "mechanical", "settleMs": …}`. `drawn` — a cell is a repaint, interruptible, nothing queues, so sub-second updates are honest; `mechanical` — motion must physically complete, and `settleMs` (~4000: a full revolution) is a real constraint. On the drawn wall `settleMs` is the worst-case flip *animation* (`flapMs × flapMax`, live-configurable) — cosmetic pacing, advisory. Stated directly so a client never infers the wall's nature from which endpoints exist. |
 
-Plus `product`, `fw`, `api`, `grid` (rows × cols) and `modules`.
+Plus `product`, `fw`, `api`, `grid` (rows × cols) and `modules`. A **Matrix Gateway** additionally
+advertises a `canvas` object (pixel `formats` including `qoi`, panel `width`/`height`, and the
+`rect`/`anim`/`ticker`/`readback` flags), an `effects` list, and `effectParams` (`["hue","density"]`)
+— the entry points to the [Canvas API](Canvas).
 
 `union` and `common` genuinely differ: if module 1 carries `A-Z` and module 2 carries `0-9`,
 the union is `A-Z0-9` but the common set is **empty** — the wall cannot show `HI42` wherever
@@ -241,7 +264,7 @@ REST — but it is the transport for Home Assistant and for external automations
 |---|---|---|
 | `splitflap/rx` | `{"ts":…,"wt":"…","command":"m5-A"}` | Frame received from the bus |
 | `splitflap/tx` | `{"ts":…,"wt":"…","command":"m5-A"}` | Frame transmitted to the bus |
-| `splitflap/status` | Heartbeat with the full diagnostic set — uptime, frame counters, heap, RSSI, module count, IP, version, maintenance/quiet flags | Once per minute |
+| `splitflap/status` | Heartbeat with the full diagnostic set — uptime, frame count(s), heap, RSSI, module count, IP, version, quiet flag (SplitFlap Gateway also `maintenance`) | Once per minute |
 | `splitflap/flap/adv` | `"AABBCCDD…"` | Unprovisioned module advertisement |
 | `splitflap/flap/ack` | `{"id":5,"sn":"…"}` | Provisioning acknowledgement |
 | `splitflap/flap/version` | `{"id":5,"ver":"12","reportedId":5,"sn":"…"}` | Version response |
@@ -254,7 +277,9 @@ REST — but it is the transport for Home Assistant and for external automations
 
 The `rx`/`tx`/`status`/`flap/*` topics publish whenever MQTT is connected; `availability`,
 `display/state`, `maintenance/state` and `quiet/state` (plus the discovery configs) publish
-only when **Home Assistant integration** is enabled on the Settings tab.
+only when **Home Assistant integration** is enabled on the Settings tab. *(Topic names here are the
+SplitFlap Gateway's; the Matrix Gateway renames and trims them — see the note after the Subscribed
+table.)*
 
 ### Subscribed
 
@@ -269,9 +294,14 @@ only when **Home Assistant integration** is enabled on the Settings tab.
 | `splitflap/maintenance/set` | `ON`/`OFF`/`true`/`1` | Set maintenance mode (reachable even while it's on) |
 | `splitflap/quiet/set` | `ON`/`OFF`/`true`/`1` | Set quiet time |
 
-The Matrix Gateway carries this MQTT surface over from the gateway untouched (minus
-`flap/flapconfig`); topics tied to physical-bus events — provisioning adverts, calibration
-results — simply never have anything to report there, since its modules are born provisioned.
+**On the Matrix Gateway the MQTT surface is trimmed and renamed.** The wire-mirror and raw-send
+topics move under `frames/`: it publishes `splitflap/frames/tx` and subscribes
+`splitflap/frames/send` (were `/tx` and `/send`), and because frames are **one-way** there is no
+`splitflap/frames/rx` at all. The hardware-event topics (`flap/adv`, `flap/ack`, `flap/version`,
+`flap/calibrated`, `flap/dump`, `flap/provision`) and the `maintenance/*` topics **do not exist**
+on a drawn wall — no bus to advertise on, nothing to calibrate, no maintenance mode. What remains:
+published `frames/tx`, `status`, `display/state`, `quiet/state`, `availability`; subscribed
+`frames/send`, `flap/set`, `flap/home`, `display/set`, `quiet/set`.
 
 With MQTT configured, both gateways can also announce themselves to **Home Assistant** via
 retained MQTT discovery (opt-in on the Settings tab) — a device with a Display text entity,
@@ -290,9 +320,9 @@ for interactive try-it-out docs), or **Insomnia**:
 | Split-Flap Gateway (RS-485) | [README.md](https://github.com/avandeputte/SplitFlapGateway/blob/main/README.md) | [openapi.yaml](https://github.com/avandeputte/SplitFlapGateway/blob/main/openapi.yaml) |
 | Matrix Gateway | [README.md](https://github.com/avandeputte/MatrixPortalGateway/blob/main/README.md) | [openapi.yaml](https://github.com/avandeputte/MatrixPortalGateway/blob/main/openapi.yaml) |
 
-The specs can lag the READMEs in places — the Matrix Gateway spec, for instance, still caps
-`/api/flap/index` at 63 from before the 237-flap reel. Where the two disagree, **the README
-is current**.
+Both specs are generated alongside the firmware and track it closely — the Matrix Gateway's
+documents the full `/api/canvas/*` surface under its **Canvas** tag, for instance. Where a spec and
+its README ever disagree, **the README is current**.
 
 ---
 **See also:** [SplitFlap Gateway](SplitFlap-Gateway) · [Matrix-Portal-Gateway](Matrix-Gateway) ·
