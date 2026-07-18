@@ -143,6 +143,15 @@ flap pages. They need a Matrix wall and won't appear on a physical flap display.
 [Writing Apps → Canvas apps](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel) to build
 your own.
 
+Some of them on a 128×64 panel, with **New York**'s weather and time:
+
+| | |
+|---|---|
+| ![Lumina Clock](canvas-lumina-clock.png)<br>**Lumina Clock** | ![Weather Sky](canvas-weather-sky.png)<br>**Weather Sky** |
+| ![Overview](canvas-overview.png)<br>**Overview** | ![World Time](canvas-world-time.png)<br>**World Time** |
+| ![Date Card](canvas-date-card.png)<br>**Date Card** | ![Countdown Bars](canvas-countdown-bars.png)<br>**Countdown Bars** |
+| ![Image](canvas-image.png)<br>**Image** | |
+
 | App | What it shows |
 |---|---|
 | **Effects** 🎨🎞 | On-device panel effects — **plasma**, **fire**, **matrix** rain, **flip-o-rama**, **clock** and Conway's **Life** — rendered by the panel itself at its native frame rate, with nothing on the network. Optional **hue** and **density** knobs where the effect supports them; the picker shows exactly what the wall advertises. |
