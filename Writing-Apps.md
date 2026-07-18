@@ -120,9 +120,9 @@ anything the wall cannot show is degraded on the way out: an accent to its base 
 (`Åre` → `ARE`), a curly quote to `'`, an em dash to `-`, `ß` to `SS` on a reel with no `ß`.
 What the reel *does* carry, it keeps — on a French wall, `Prévu` shows as `PRÉVU`.
 
-It did not always work that way: a module asked for a flap it does not have simply **homes**,
-leaving a blank hole in the middle of a word and telling nobody. That is why older app text was
-written in stripped-down ASCII. It no longer needs to be.
+Without that substitution, a module asked for a flap it does not have simply **homes** — a
+blank hole in the middle of a word, telling nobody. It is what lets you write in full text
+instead of stripped-down ASCII.
 
 The one exception is an **animation** (`"animation": true`): in an animation page the
 lowercase letters `r o y g b p w` are read as COLOUR FLAPS, not letters (below), so the case
@@ -380,7 +380,7 @@ so in the manifest:
 ```
 
 `"top"` is byte-for-byte the original splitflap-os padding. The key is additive: absent
-means `"center"`, so every existing app behaves as it always did. Without it, an app that
+means `"center"`, so an app that omits it is centred. Without it, an app that
 centres its own block gets centred a **second** time and drifts below the middle.
 
 ### The return value
@@ -777,7 +777,7 @@ renders them into the app's settings dialog and passes the saved values into
   shared global value.
 - **Everything else is per-app** — each app keeps its own value even if two apps
   use the same key name. On the companion a manifest's `"global_key": true` is
-  *ignored* (only the catalog is global); it still works on stock splitflap-os,
+  *ignored* (only the catalog is global); it works on stock splitflap-os,
   so it's harmless to leave in, but it won't make a non-catalog key shared here.
 
 The `settings` dict your code receives always includes the catalog globals plus

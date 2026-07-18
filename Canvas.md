@@ -165,7 +165,7 @@ with `409` during Quiet Time. Reply `{ok, effect, speed, hue, density}`.
 | `life` | Conway's Game of Life, cells coloured by age | tints the cells | seed % |
 
 `hue` is `0–255` around the colour wheel; `density` is `1–100`. **Omit a parameter and the effect
-keeps its own default** — an unparameterised start looks exactly as it always did. A wall advertises
+keeps its own default.** A wall advertises
 which effects and which parameters it honours in `effects` / `effectParams`.
 
 ## Panel bit depth and the `panel` object

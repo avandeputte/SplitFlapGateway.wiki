@@ -114,7 +114,7 @@ and on every resync — it knows, because it is the thing that configures the mo
 **mixed wall** it reports the *intersection*: a character only half your modules carry is a
 character that will punch holes in the other half.
 
-So the companion no longer sends a character and hopes. What your reel cannot show becomes the
+So the companion doesn't send a character and hope. What your reel cannot show becomes the
 nearest thing it can:
 
 | the app sends | your reel has no… | you get |
@@ -148,8 +148,7 @@ lowercase flaps. So the same app feeds both kinds of display:
 |---|---|---|
 | `It's five past three` | `IT'S FIVE PAST THREE` | `It's five past three` |
 
-If you own a physical wall, nothing about this is visible to you — the output is byte-for-byte
-what it always was. If you'd rather a Matrix Gateway shouted anyway (it is, after all, what a
+If you own a physical wall, nothing about this is visible to you — a split-flap shows plain uppercase, byte for byte. If you'd rather a Matrix Gateway shouted anyway (it is, after all, what a
 split-flap *looks* like), turn on **Always uppercase** in the companion's global settings, per
 display.
 

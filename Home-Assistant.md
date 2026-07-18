@@ -11,7 +11,7 @@ own pages: the **[Vestaboard-compatible API](Vestaboard-API)** and the
 
 ## 1. The app (add-on)
 
-> Home Assistant now calls these **Apps** (formerly "Add-ons").
+> In Home Assistant these are called **Apps** (also known as add-ons).
 
 Runs the full [Companion](Companion) inside Home Assistant — in the sidebar, themed to match,
 configured from the Configuration tab (no environment variables, no command line).

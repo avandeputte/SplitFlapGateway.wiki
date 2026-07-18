@@ -48,8 +48,7 @@ that's [Vestaboard API](Vestaboard-API), not this page.)*
 | `POST` | `/api/frames/batch` | `{"frames":[…],"step_ms":15}` | `{ok,sent}` | **Matrix Gateway** |
 
 > **Matrix Gateway naming.** Its raw-frame endpoints are `/api/frames/send` and `/api/frames/batch`
-> — bodies and behaviour identical to the SplitFlap Gateway's `rs485` paths. The old `/api/rs485/*`
-> (and an interim `/api/bus/*`) were removed and now `404`. Frames on a drawn wall are **one-way**:
+> — bodies and behaviour identical to the SplitFlap Gateway's `rs485` paths. Frames on a drawn wall are **one-way**:
 > the modules act on them and nothing replies.
 
 **Framing is normalized for you.** Unless `"raw":true`, the gateway strips/re-adds the

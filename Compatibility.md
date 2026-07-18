@@ -34,7 +34,7 @@ and we make no guarantees of it.
   > top with two dead rows beneath it. An app is unaffected either way: it still
   > returns the same lines, and `get_rows()` still tells it how much room it has.
   >
-  > **Case is the display's business, not the app's.** The built-in apps no longer call
+  > **Case is the display's business, not the app's.** The built-in apps don't call
   > `.upper()` on the text they show. `normalize()` folds a non-raw page for a wall that
   > cannot show lowercase — which every split-flap is — so the flaps are unchanged; a
   > Matrix Gateway (whose index-addressed API *can* show lowercase) gets the text as

@@ -107,10 +107,10 @@ Here is the same app, at the same minute, on two walls:
 |---|---|
 | ![Word Clock on a split-flap](companion-apps.png) | ![Word Clock on a Matrix Gateway](companion-matrix-portal.png) |
 
-If you own a physical wall, none of this is visible to you — the output is exactly what it
-always was. On a Matrix Gateway you get the lowercase letters, the accents and the
+If you own a physical split-flap wall, none of this is visible to you — the output is plain
+uppercase, just as a split-flap looks. On a Matrix Gateway you get the lowercase letters, the accents and the
 [pictographs](Flaps-and-Character-Sets#the-extra-flaps-on-a-matrix-portal) the emulated reel
-has been carrying all along.
+carries.
 
 Prefer it to shout anyway? **Always uppercase** in the global settings, per display.
 

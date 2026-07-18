@@ -26,7 +26,7 @@ the web UI, apps, compose and playlists. Entirely Gateway-free.
   is compiled in).
 - **B — with the Universal Firmware**: flash **one binary to every module** and assign
   IDs at runtime, straight from splitflap-os's own UI — provisioning is built into the
-  product (the firmware's `provision.py` terminal tool still works if you prefer a
+  product (the firmware's `provision.py` terminal tool is there if you prefer a
   shell). splitflap-os is compatible with both firmwares, so nothing else changes.
 
 Either way you get its apps, compose grid, playlists, **schedules, event triggers and

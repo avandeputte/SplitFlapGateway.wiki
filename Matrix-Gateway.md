@@ -116,8 +116,7 @@ A cell names a **character**, a **colour by name**, a **blank**, or `skip` (leav
 alone). Because a colour is now a *name* rather than a borrowed letter, `i` can simply be the
 letter `i` — and flap 223 can be a heart.
 
-The old character protocol still works exactly as it did, byte for byte. Nothing about a
-physical wall changes.
+The plain character protocol works byte for byte, and a physical wall is unaffected.
 
 **You do not have to do any of this yourself.** The [Companion](Companion) asks the gateway
 what it is (`GET /api/config`), and if it finds a Matrix Gateway on firmware 1.6 or newer it

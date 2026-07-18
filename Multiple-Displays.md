@@ -5,7 +5,7 @@ One companion can drive **several walls**. A split-flap in the living room and a
 real wall and an emulator you test against. Each has its own geometry, its own apps, its own
 playlists, triggers and settings.
 
-If you only own one display, nothing here applies and nothing has changed — the switcher only
+If you only own one display, none of this applies — the switcher only
 appears once there is a second wall.
 
 ![The Displays dialog — the network scan has found two gateways, one tap adds them](companion-displays.png)
@@ -50,7 +50,7 @@ Anything that doesn't *name* a display drives the **default** one — Home Assis
 entities, a [Vestaboard](Vestaboard-API) client, an [MCP](MCP-Server) call with no `display`
 argument. Set it with **Make default** in the Displays dialog.
 
-This is what keeps a single-display setup working exactly as it always did, and what stops your
+This is what lets a single-display setup work without ever naming a display, and what stops your
 existing automations breaking the day you hang a second wall.
 
 ## How each interface addresses a wall
