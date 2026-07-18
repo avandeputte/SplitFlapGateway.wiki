@@ -126,10 +126,27 @@ the wall. Refused with `409` during Quiet Time.
 
 ### `POST /api/canvas/ops` — draw commands
 
-A JSON **array** of ops, applied in order and presented: `clear`, `pixel`, `hline`, `vline`,
-`rect` (outline or `fill`), `text` (the bundled CP1252 faces, sizes 8–20) and `show`. Colours are
-`[r,g,b]`; off-panel pixels are dropped; unknown ops are skipped. Draws shapes and labels without
-composing a whole frame client-side.
+A JSON **array** of ops, applied in order and presented — shapes and labels without composing a
+whole frame client-side. Colours are `[r,g,b]` (0–255); off-panel pixels are dropped; unknown ops
+are skipped. The set a wall offers is advertised as `capabilities.canvas.ops`.
+
+| Op | Shape |
+|---|---|
+| `clear` | fill the panel (`color`, black by default) |
+| `pixel` | `x, y` |
+| `hline` / `vline` | `x, y, w` / `x, y, h` |
+| `line` | `x, y` → `x1, y1` (Bresenham) |
+| `rect` | `x, y, w, h`, outline or `fill: true` |
+| `circle` | `x, y` centre, `r` radius, outline or `fill: true` |
+| `ellipse` | `x, y` centre, semi-axes `rx, ry`, outline or `fill: true` |
+| `triangle` | vertices `x,y` · `x1,y1` · `x2,y2`, outline or `fill: true` |
+| `roundrect` | `x, y, w, h`, corner `r`, outline or `fill: true` |
+| `gradient` | fill `x, y, w, h` with a linear gradient `from` → `to`, `dir` `"v"` (default) or `"h"` |
+| `polyline` | connect `points: [[x,y],…]` with lines |
+| `text` | `x, y, s`, `size` (bundled CP1252 faces, 8–20), `align` `"left"` (default) / `"center"` / `"right"` |
+| `image` | blit a base64 sprite: `x, y, w, h`, `fmt` (`rgb888`/`rgb565`), `data` — ≤ 8 KB decoded (use `PUT /api/canvas/frame` for a full panel) |
+| `scroll` | shift the current frame by `dx, dy`, filling vacated pixels with `color`. Make it the **first** op, then draw the newly-revealed edge — a **marquee** without resending the panel |
+| `show` | present mid-batch (otherwise presented once at the end) |
 
 ### `POST /api/canvas/effect` — on-device effects
 
