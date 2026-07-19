@@ -11,18 +11,27 @@ character cell on the panel.
 > **Repo:** [github.com/avandeputte/MatrixPortalGateway](https://github.com/avandeputte/MatrixPortalGateway)
 > — versions up to **v1.25.0** ran on the Adafruit MatrixPortal S3; that final MatrixPortal
 > build lives on the [`matrixportal` branch](https://github.com/avandeputte/MatrixPortalGateway/tree/matrixportal).
-> The move to the Waveshare board (v2.0.0) is a hardware port only: the API, MQTT topics,
-> capabilities and companion behaviour are unchanged.
+> The move to the Waveshare board (v2.0.0) is a hardware port only: the API,
+> capabilities and companion behaviour are unchanged. **v3.0.0** replaced the HTTP server
+> (ESP-IDF `esp_http_server`, spoken natively) and added `GET /api/events` — a
+> **Server-Sent Events stream** that pushes the display state the instant the wall changes
+> (the `events` capability token; the dashboard's live preview rides it). One breaking
+> change came with it: `POST /api/ota/upload` and `POST /api/fs/upload?name=<file>` take
+> the **raw file as the request body** (no multipart) — `curl --data-binary @file` instead
+> of `curl -F`. v3.0 also **removed MQTT and Home Assistant support** from this gateway:
+> the companion is pure REST and the dashboard is SSE-pushed, so the broker connection
+> was pure weight on a RAM-tight board. (The physical SplitFlap Gateway keeps its full
+> MQTT/HA surface — this applies to the Matrix Gateway only.)
 
-Everything above the bus is the unmodified gateway: the same web UI, REST API, MQTT, Home
-Assistant discovery and OTA. The [Companion](Companion) drives the split-flap wall **without
+Everything above the bus is the unmodified gateway: the same web UI, REST API and OTA
+(MQTT/Home Assistant support was removed in v3.0 — see the note above). The [Companion](Companion) drives the split-flap wall **without
 any changes** — and, because it asks the gateway what it is, also unlocks the extras a drawn
 wall adds: mixed-case text, pictographs, named colours, and the [canvas](Canvas) it can draw on.
 
 ## Why use it
 
-- **Try the whole stack with no mechanical build** — web UI, companion, Home Assistant, the
-  lot, on one driver board plus a panel. No modules, no RS-485, no steppers, no calibration.
+- **Try the whole stack with no mechanical build** — web UI, companion, the lot, on one
+  driver board plus a panel. No modules, no RS-485, no steppers, no calibration.
 - **An LED-matrix display in its own right** — full colour, real accented characters,
   lowercase, the colour flaps, and an animated flip effect with a physical-looking seam.
 - **A faithful test target** — because it emulates at the protocol level, it exercises the
@@ -166,7 +175,8 @@ Clock, Weather Sky, Overview, Date Card, World Time and Countdown Bars, plus any
 
 The Matrix Gateway is a **drop-in replacement** for the modules **and** the gateway.
 Wherever the rest of this wiki says "the gateway," it applies here too — including
-registering the [Companion](Companion) and everything in [Home Assistant](Home-Assistant).
+registering the [Companion](Companion). (Exception: the [Home Assistant](Home-Assistant)
+page is physical-gateway-only since Matrix Gateway v3.0 removed MQTT/HA support.)
 Skip the [Hardware](Hardware) and [Module Firmware](Module-Firmware) pages entirely.
 
 ---

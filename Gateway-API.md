@@ -143,7 +143,7 @@ when turned off; the schedule's `days` is a bitmask, bit 0 = Sunday. Both reset 
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
 | `GET` | `/ota` | — | Browser firmware-upload page | both |
-| `POST` | `/api/ota/upload` | Multipart upload of `firmware.bin` — the plain **app image**, never the factory image | Flashes and reboots | both |
+| `POST` | `/api/ota/upload` | `firmware.bin` — the plain **app image**, never the factory image. Multipart on the physical gateway; on the Matrix Gateway (v3.0+) the **raw binary body** (`curl --data-binary @firmware.bin`) | Flashes and reboots | both |
 | `GET` | `/lang/{code}` | — | The dashboard's translation dictionary for one language (keys are the English strings); `404` for a code the firmware doesn't ship | both |
 
 `/lang/{code}` is served with `Content-Encoding: gzip` — a *transfer* encoding the client
