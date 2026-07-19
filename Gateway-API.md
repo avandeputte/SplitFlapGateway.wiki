@@ -1,5 +1,10 @@
 # The Gateway API (REST & MQTT)
 
+> **MQTT is SplitFlap Gateway (physical) only.** The Matrix Gateway removed its entire MQTT/Home
+> Assistant surface in firmware **3.0** — its push channel is the SSE stream (`GET /api/events`)
+> and its only control surface is REST. Rows below marked "both" for MQTT-adjacent endpoints
+> predate that and are annotated.
+
 This is the integrator's reference for driving a gateway programmatically — both the
 [SplitFlap Gateway](SplitFlap-Gateway) (driving a real RS-485 wall) and the
 [Matrix Gateway](Matrix-Gateway) (the same firmware family drawing virtual
@@ -41,7 +46,7 @@ that's [Vestaboard API](Vestaboard-API), not this page.)*
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
 | `GET` | `/api/rs485/messages` | — | Frames buffered since the last call (up to 64); each call drains the buffer | SplitFlap Gateway only |
-| `GET` | `/api/log` | — | Commands acted on (REST + MQTT) since the last call, up to 64 — same drain-cursor idea, but there is no wire to trace on a drawn wall | Matrix Gateway only |
+| `GET` | `/api/log` | — | Commands acted on since the last call, up to 64 (REST-only since fw 3.0; REST + MQTT through 2.2) — same drain-cursor idea, but there is no wire to trace on a drawn wall | Matrix Gateway only |
 | `POST` | `/api/rs485/send` | `{"data":"m5-A\n"}` — optional `"raw":true` | `{ok,bytes}` | SplitFlap Gateway |
 | `POST` | `/api/frames/send` | `{"data":"m5-A\n"}` — optional `"raw":true` | `{ok,bytes}` | **Matrix Gateway** |
 | `POST` | `/api/rs485/batch` | `{"frames":["m00-A\n","m01-B\n",…],"step_ms":15}` | `{ok,sent}` | SplitFlap Gateway |
@@ -91,7 +96,8 @@ SplitFlapGateway README and `openapi.yaml` (see [the footer](#canonical-sources)
 
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
-| `GET` | `/api/display/state` | — | `{rows,cols,cells:[…]}` — cell index = row·cols + col = module id; `null` = no module there | both |
+| `GET` | `/api/display/state` | — | `{rows,cols,cells:[…]}` — cell index = row·cols + col = module id; `null` = no module there. The Matrix Gateway (fw 3.0.1) adds `flaps:[index…]` (the raw flap index per cell — the only way to tell a **colour flap**, index 156–162, from a lowercase `r o y g b p w`, whose `cells` letter is identical) and `mode:"wall"\|"pixels"` (`pixels` = canvas/effect/animation/ticker owns the panel; render `GET /api/canvas/frame` instead of cells) | both |
+| `GET` | `/api/events` | — | *(fw 3.0)* **Server-Sent Events stream** (`events` capability token): a `display` event with the display-state JSON within ~150 ms of the wall changing (max ~7/s, snapshot on connect, 15 s keepalives, up to 3 streams — a 4th gets `503`). The dashboard's Live Display rides it, with polling as fallback | Matrix Gateway only |
 | `POST` | `/api/display/cells` | `{"start":0,"step_ms":15,"cells":[{"ch":"H"},{"color":"red"},{"blank":true},{"skip":true}]}` | RS-485: `{ok,cells,sent,skipped}` · Matrix Gateway: `{ok,cells,sent}` | both — gateway 3.8, Matrix 1.6 |
 
 `/api/display/state` drives the Live Display. On the SplitFlap Gateway a cell is the *tracked*
@@ -121,22 +127,33 @@ A client that needs certainty consults `/api/capabilities` first.
 
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
-| `GET` | `/api/status` | — | Uptime, IP, MQTT state, NTP, heap, and the quiet flag (SplitFlap Gateway also `maintenance`). The Matrix Gateway adds a `panel` object — size, grid, font, and the **running bit `depth`** | both |
+| `GET` | `/api/status` | — | Uptime, IP, NTP, heap, and the quiet flag (SplitFlap Gateway also `maintenance` and `mqtt`). The Matrix Gateway adds a `panel` object — size, grid, font, and the **running bit `depth`** — and per-task stack watermarks (`stk`, incl. `httpd` since 3.0) | both |
 | `GET` | `/api/config` | — | Current configuration, passwords excluded; includes `version` (the API level) | both |
 | `POST` | `/api/config/wifi` | `{"ssid":"…","pass":"…"}` | `{ok}` — reconnects | both |
-| `POST` | `/api/config/mqtt` | `{"host":"…","port":1883,"user":"…","pass":"…","prefix":"splitflap"}` | `{ok}` — reconnects | both |
+| `POST` | `/api/config/mqtt` | `{"host":"…","port":1883,"user":"…","pass":"…","prefix":"splitflap"}` | `{ok}` — reconnects | SplitFlap Gateway only (Matrix removed MQTT in 3.0) |
 | `POST` | `/api/config/settings` | Send only what you're changing: `posixTZ`, `ntpServer`, `serialDebug`, `haEnabled`, `otaPassword` — the Matrix Gateway adds panel fields (`panelW`/`panelH`/`panelBitDepth`/`panelBGR`/`panelBright`), the module-grid layout (`gridRows`/`gridCols`) and flip timing (`flapMs`/`flapMax`) | `{ok}` | both |
 | `POST` | `/api/config/rs485` | Bus parameters (baud, data bits, parity, stop bits) | `{ok}` | SplitFlap Gateway only — the Matrix Gateway removed it (there is no RS-485 bus) |
 | `GET` | `/api/capabilities` | — | What the wall can show — [see below](#apicapabilities-one-contract-across-walls) | both, identical shape |
 | `GET` / `POST` | `/api/maintenance` | `{"on":true}` | `{ok,on}` | **SplitFlap Gateway only** — the Matrix Gateway removed maintenance mode (a drawn wall needs no calibration to protect) |
 | `GET` / `POST` | `/api/quiet` | `{"on":true}` | `{ok,on}` | both |
 | `GET` / `POST` | `/api/quiet/schedule` | `{"enabled":true,"start":"22:00","end":"07:00","days":127}` | `{enabled,start,end,days}` | both |
-| `POST` | `/api/mqtt/test` | `{"host","port","user","pass"}` — all optional, defaults to saved config | Broker reachability + credentials, without touching the live connection | both |
+| `POST` | `/api/mqtt/test` | `{"host","port","user","pass"}` — all optional, defaults to saved config | Broker reachability + credentials, without touching the live connection | SplitFlap Gateway only (Matrix removed MQTT in 3.0) |
 
 **Maintenance mode** (SplitFlap Gateway only — the Matrix Gateway dropped it) makes the gateway
 ignore externally-originated MQTT commands (the web UI keeps working) so calibration work isn't
 disturbed. **Quiet time** blanks the wall — every reel homes to its blank flap — and restores it
 when turned off; the schedule's `days` is a bitmask, bit 0 = Sunday. Both reset to off on reboot.
+
+### Files, display & system (Matrix Gateway)
+
+| Method | Path | Body | Reply | Gateway |
+|---|---|---|---|---|
+| `GET` | `/api/fs` | — | *(fw 2.2)* FATFS totals + recursive file list — the storage behind `/anim`, `/fonts` and the companion blob | Matrix Gateway only |
+| `GET` | `/api/fs/file?path=…` | — | Download one file (`Content-Disposition` carries its name) | Matrix Gateway only |
+| `POST` | `/api/fs/delete` | `{"path":"/anim/x.mpg"}` | `{ok}` — deliberately unrestricted; it is your flash | Matrix Gateway only |
+| `POST` | `/api/fs/upload?name=<file>` | The file's bytes, raw (multipart in 2.2; **raw body since 3.0**) | `{ok,path,bytes}` — routed by extension: `.mpg`→`/anim/`, `.fnt`→`/fonts/`, else `/` | Matrix Gateway only |
+| `GET`/`POST` | `/api/display/brightness` | `{"brightness":1-255}` | *(fw 2.2)* Panel brightness, applied to the next frame and persisted; the `brightness` capability token advertises it | Matrix Gateway only |
+| `POST` | `/api/system/reboot` | — | *(fw 2.2.3)* `{ok,rebooting:true}` — replies first, then restarts | Matrix Gateway only |
 
 ### OTA & UI
 
@@ -293,16 +310,15 @@ table.)*
 | `splitflap/maintenance/set` | `ON`/`OFF`/`true`/`1` | Set maintenance mode (reachable even while it's on) |
 | `splitflap/quiet/set` | `ON`/`OFF`/`true`/`1` | Set quiet time |
 
-**On the Matrix Gateway the MQTT surface is trimmed and renamed.** The wire-mirror and raw-send
-topics move under `frames/`: it publishes `splitflap/frames/tx` and subscribes
-`splitflap/frames/send` (were `/tx` and `/send`), and because frames are **one-way** there is no
-`splitflap/frames/rx` at all. The hardware-event topics (`flap/adv`, `flap/ack`, `flap/version`,
-`flap/calibrated`, `flap/dump`, `flap/provision`) and the `maintenance/*` topics **do not exist**
-on a drawn wall — no bus to advertise on, nothing to calibrate, no maintenance mode. What remains:
-published `frames/tx`, `status`, `display/state`, `quiet/state`, `availability`; subscribed
-`frames/send`, `flap/set`, `flap/home`, `display/set`, `quiet/set`.
+**The Matrix Gateway has no MQTT at all since firmware 3.0.** Everything in this section is
+SplitFlap Gateway (physical) only. (Matrix firmwares 1.22–2.2 carried a trimmed topic tree
+under `frames/`; 3.0 removed the broker connection, every topic and the Home Assistant
+discovery outright — the companion is pure REST and the dashboard is SSE-pushed, so the
+permanently-open broker socket bought nothing on that RAM-tight board. If you upgraded a
+Matrix board past 2.2 with HA discovery enabled, delete the stale HA device or purge the
+retained `homeassistant/+/sfgw_*` configs on the broker.)
 
-With MQTT configured, both gateways can also announce themselves to **Home Assistant** via
+With MQTT configured, the SplitFlap Gateway can also announce itself to **Home Assistant** via
 retained MQTT discovery (opt-in on the Settings tab) — a device with a Display text entity,
 Maintenance and Quiet switches, and diagnostic sensors. That, and what the companion adds on
 top, is covered on [Home Assistant](Home-Assistant).

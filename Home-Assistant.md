@@ -1,5 +1,9 @@
 # Home Assistant
 
+> **Applies to the physical SplitFlap Gateway only.** The Matrix Gateway removed its MQTT/HA
+> surface in firmware 3.0 — see [Matrix Gateway](Matrix-Gateway). (The companion's own HA
+> integrations, which talk to the companion rather than a gateway, work with both.)
+
 The companion plugs into Home Assistant three ways, roughly from most to least integrated.
 They're not exclusive — pick whichever suit you (the table at the bottom summarises which
 does what).

@@ -18,7 +18,11 @@ character cell on the panel.
 > (the `events` capability token; the dashboard's live preview rides it). One breaking
 > change came with it: `POST /api/ota/upload` and `POST /api/fs/upload?name=<file>` take
 > the **raw file as the request body** (no multipart) — `curl --data-binary @file` instead
-> of `curl -F`. v3.0 also **removed MQTT and Home Assistant support** from this gateway:
+> of `curl -F`. **v3.0.1** rounds it out: the dashboard preview renders the actual
+> framebuffer while canvas/effects own the panel (and tells colour flaps from lowercase
+> letters), companion-advertised tabs appear automatically, ops throughput went from
+> ~8 fps to ~40 fps, and ops/ticker text is full UTF-8 → CP1252. v3.0 also
+> **removed MQTT and Home Assistant support** from this gateway:
 > the companion is pure REST and the dashboard is SSE-pushed, so the broker connection
 > was pure weight on a RAM-tight board. (The physical SplitFlap Gateway keeps its full
 > MQTT/HA surface — this applies to the Matrix Gateway only.)
@@ -162,7 +166,8 @@ can poll for a live preview. A client discovers the whole surface from `GET /api
 `canvas`, `effects` and `effectParams` keys, which a physical gateway never carries.
 
 On-device effects and animations run on the panel **itself** with nothing on the network — pushing
-frames over HTTP tops out near 8 fps, while a panel effect is limited only by the display. While a
+frames over HTTP sustains ~40 fps since fw 3.0.1 (near 8 fps before), while a panel effect is
+limited only by the display. While a
 canvas is active the reel renderer **stands down**; a split-flap command or Quiet Time reclaims the
 panel, and nothing canvas is persisted, so a reboot returns to the flaps.
 

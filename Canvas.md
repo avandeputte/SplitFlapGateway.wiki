@@ -98,12 +98,14 @@ instead of hard-cutting.
 ### `POST /api/canvas/transition` — how full frames present *(fw 2.1)*
 
 `{"type": "none|crossfade|wipe|slide", "ms": 100-2000}` — **sticky until changed, runtime-only**
-(a reboot returns to hard cuts). Applies to subsequent full-frame `PUT /api/canvas/frame`
-presents only: the incoming frame is staged in PSRAM, the outgoing frame is captured from the
-framebuffer, and the tween renders on the gateway — `crossfade` blends, `wipe` sweeps left to
-right, `slide` pushes the old frame off to the left. `ms` is the duration (default 400).
-rect, qoi and anim are untouched, and if the staging buffers can't be allocated the frame falls
-back to a hard cut rather than failing.
+(a reboot returns to hard cuts). Applies to full-frame presents — `PUT /api/canvas/frame`
+and, since **fw 3.0.1**, `PUT /api/canvas/qoi` (the format the companion actually sends,
+which is why transitions previously appeared to do nothing with it): the incoming frame is
+staged in PSRAM, the outgoing frame is captured from the framebuffer, and the tween renders
+on the gateway — `crossfade` blends, `wipe` sweeps left to right, `slide` pushes the old
+frame off to the left. `ms` is the duration (default 400). rect and anim are untouched, and
+if the staging buffers can't be allocated the frame falls back to a hard cut rather than
+failing.
 
 ### `GET /api/canvas/frame` — framebuffer readback
 
@@ -266,7 +268,8 @@ fall back to the built-in face rather than erroring.
 
 `{"type": "<name>", "speed": 1-10, "hue"?: 0-255, "density"?: 1-100}`. The effect is animated by the
 panel **itself** at its native rate with nothing on the network — pushing frames over HTTP tops out
-near 8 fps; an on-device effect is limited only by the panel. `"type":"none"` releases. Refused
+near 8 fps on fw ≤ 2.2 and ~40 fps since 3.0.1 (keep-alive + `TCP_NODELAY` + a fast fill
+path); an on-device effect is limited only by the panel. `"type":"none"` releases. Refused
 with `409` during Quiet Time. Reply `{ok, effect, speed, hue, density}`.
 
 | Effect | What it is | `hue` | `density` |
@@ -307,3 +310,11 @@ font table — all live in the board's 16 MB PSRAM, not the internal RAM this gu
 
 ---
 **See also:** [Matrix Gateway](Matrix-Gateway) · [Gateway API](Gateway-API) · [Built-in Apps](Built-in-Apps) · [Writing Apps](Writing-Apps)
+
+## Text encoding *(fw 3.0.1)*
+
+The ops `text` op and the ticker accept **UTF-8** and transcode it to the panel font's CP1252
+repertoire on the gateway — `°`, accents, umlauts, `ß`, the CP1252 punctuation (em-dash, curly
+quotes) all render; anything outside the repertoire draws as `?` rather than failing. Centre/
+right alignment counts characters, not bytes. (Firmwares ≤ 3.0.0 walked raw bytes, so multi-byte
+characters drew as two garbage glyphs — clients had to stay ASCII-only.)
