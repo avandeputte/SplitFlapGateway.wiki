@@ -47,7 +47,7 @@ none of these keys, so their presence *is* the signal that this is a Matrix wall
 animation/font libraries, transitions, the atlas and GIF import.)
 
 `GET /api/canvas` reports the live state: `{active, width, height, formats, effect, anim, ticker,
-atlas, effects}` — take the panel dimensions from here before you size a frame. `atlas` (fw 2.1)
+atlas, effects}` — take the panel dimensions from here before you size a frame. `atlas` (fw 3.1)
 is the loaded sprite sheet's `{tiles, w, h}`, or `null` when none has been uploaded.
 
 ## Pixel formats
@@ -78,7 +78,10 @@ accepted but ignored (a raw-body handler cannot read URL args); the length is au
 | `GET` | `/api/canvas/anims` | *(fw 2.1)* List the animation library. |
 | `PUT` | `/api/canvas/gif` | *(fw 2.1)* Import an ordinary **animated GIF** into the animation store. |
 | `POST` | `/api/canvas/transition` | *(fw 2.1)* Configure a **crossfade / wipe / slide** for full-frame presents. |
-| `PUT` | `/api/canvas/atlas` | *(fw 2.1)* Upload a **sprite tile sheet** for the ops `sprite` op. |
+| `PUT` | `/api/canvas/atlas/<name>` | *(fw 3.1)* Upload a **named sprite tile sheet** for the ops `sprite` op. |
+| `GET` | `/api/canvas/atlas` | *(fw 3.1)* List the atlas library — resident + persisted sheets. |
+| `POST` | `/api/canvas/atlas/<name>/save` | *(fw 3.1)* Persist a sheet to flash (`/atlas/<name>.mpta`). |
+| `DELETE` | `/api/canvas/atlas/<name>` | *(fw 3.1)* Delete a sheet, resident and persisted. |
 | `PUT` | `/api/canvas/font` | *(fw 2.1)* Upload a **custom font** (the `custom` face). |
 | `POST` | `/api/canvas/font/save` / `font/delete` | *(fw 2.1)* Persist / delete a **library font**. |
 | `GET` | `/api/canvas/fonts` | *(fw 2.1)* List the font library. |
@@ -225,23 +228,28 @@ are skipped. The set a wall offers is advertised as `capabilities.canvas.ops`.
 | `polyline` | connect `points: [[x,y],…]` with lines |
 | `text` | `x, y, s`, `size` (bundled CP1252 faces, 8–20), `align` `"left"` (default) / `"center"` / `"right"`, `font` *(fw 2.1)* — `"custom"` or a library face; unknown names keep the built-in face |
 | `image` | blit a base64 sprite: `x, y, w, h`, `fmt` (`rgb888`/`rgb565`), `data` — ≤ 8 KB decoded (use `PUT /api/canvas/frame` for a full panel) |
-| `sprite` | *(fw 2.1)* blit tile `i` of the uploaded [atlas](#put-apicanvasatlas--a-sprite-tile-sheet-fw-21) at `x, y` — magenta pixels transparent; skipped (not counted) with no atlas or `i` out of range |
+| `atlas` | *(fw 3.1)* `{"op":"atlas","name":"…"}` — bind a named sheet for subsequent `sprite` ops (lazy-loads a persisted sheet). Sticky across batches; an unknown name binds nothing — later sprites no-op, the batch never fails |
+| `sprite` | blit tile `i` of the **bound** [atlas](#put-apicanvasatlasname--a-named-sprite-tile-sheet-fw-31) at `x, y` — magenta pixels transparent; skipped (not counted) with nothing bound or `i` out of range |
 | `scroll` | shift the current frame by `dx, dy`, filling vacated pixels with `color`. Make it the **first** op, then draw the newly-revealed edge — a **marquee** without resending the panel |
 | `show` | present mid-batch (otherwise presented once at the end) |
 
-### `PUT /api/canvas/atlas` — a sprite tile sheet *(fw 2.1)*
+### `PUT /api/canvas/atlas/<name>` — a named sprite tile sheet *(fw 3.1)*
 
-The `image` op re-sends its base64 pixels in every batch; a sprite that appears every frame
-deserves better. Upload **one tile sheet** and the `sprite` op blits from it by index — the
-sheet stays loaded across batches until the next upload replaces it (no panel takeover; it is
-data, not pixels).
+Up to **16 resident named sheets** share a **4 MB** PSRAM budget (**2 MB** per-sheet cap),
+LRU-evicted when it fills. An upload builds in a fresh allocation and **publishes atomically
+at commit**, so a bound sheet is never blitted half-written — there is no "blits no-op during
+upload" window any more. Name grammar `[a-z0-9._-]{1,32}` (it becomes a filename when
+persisted). The body is the unchanged 12-byte MPTA header (`MPTA`, ver `1`, fmt `2`=rgb565 BE /
+`3`=rgb888, tileW, tileH, tiles — all big-endian) followed by the tile pixels, row-major,
+magenta transparent (`0xF81F` / `255,0,255`).
 
-The body is a **12-byte big-endian header** — magic `"MPTA"`, version `1`, format (`2` =
-rgb565 BE, `3` = rgb888), `tileW` u16, `tileH` u16, `tiles` u16 — then `tiles × tileW × tileH`
-pixels, tile after tile, row-major. **Magenta is the transparent colour** (`0xF81F` in rgb565,
-`255,0,255` in rgb888), so sprites carry holes; off-panel pixels clip. The sheet is capped at
-**2 MB** (`413`). Reply `{ok, tiles, w, h}`; `GET /api/canvas` reports the loaded sheet in its
-`atlas` field.
+`POST /api/canvas/atlas/<name>/save` persists the sheet as `/atlas/<name>.mpta`; a persisted
+sheet that gets evicted (or a reboot — nothing preloads) **lazy-loads on its next bind**.
+`GET /api/canvas/atlas` lists everything — `[{name,tiles,w,h,fmt,bytes,resident,persisted}]` —
+and `GET /api/capabilities` advertises `canvas.atlas = {named, persist, maxSheets, maxBytes,
+maxSheetBytes}` for feature detection. Tip: put a **content fingerprint in the name**
+(`dash-a1b2c3`) and "name is in the list" means "exactly these tiles are already loaded" — no
+re-upload needed. Files-tab uploads route `.mpta` to `/atlas/` automatically.
 
 ### `PUT /api/canvas/font` — uploadable fonts *(fw 2.1)*
 
