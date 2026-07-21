@@ -78,6 +78,7 @@ accepted but ignored (a raw-body handler cannot read URL args); the length is au
 | `GET` | `/api/canvas/anims` | *(fw 2.1)* List the animation library. |
 | `PUT` | `/api/canvas/gif` | *(fw 2.1)* Import an ordinary **animated GIF** into the animation store. |
 | `POST` | `/api/canvas/transition` | *(fw 2.1)* Configure a **crossfade / wipe / slide** for full-frame presents. |
+| `PUT` | `/api/canvas/rects` | *(fw 3.1)* **Multi-rect delta**: one binary body of N changed regions, drawn over the frame, presented once — 10–50× less traffic than full-frame re-sends (`canvas.rects` capability). |
 | `PUT` | `/api/canvas/atlas/<name>` | *(fw 3.1)* Upload a **named sprite tile sheet** for the ops `sprite` op. |
 | `GET` | `/api/canvas/atlas` | *(fw 3.1)* List the atlas library — resident + persisted sheets. |
 | `POST` | `/api/canvas/atlas/<name>/save` | *(fw 3.1)* Persist a sheet to flash (`/atlas/<name>.mpta`). |
