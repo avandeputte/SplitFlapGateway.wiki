@@ -79,6 +79,7 @@ accepted but ignored (a raw-body handler cannot read URL args); the length is au
 | `PUT` | `/api/canvas/gif` | *(fw 2.1)* Import an ordinary **animated GIF** into the animation store. |
 | `POST` | `/api/canvas/transition` | *(fw 2.1)* Configure a **crossfade / wipe / slide** for full-frame presents. |
 | `PUT` | `/api/canvas/rects` | *(fw 3.1)* **Multi-rect delta**: one binary body of N changed regions, drawn over the frame, presented once — 10–50× less traffic than full-frame re-sends (`canvas.rects` capability). |
+| `PUT` | `/api/canvas/stream` | *(fw 3.2)* **Persistent draw channel**: one long-lived connection carrying TLV draw records back-to-back — no per-frame round trip (`canvas.stream` capability). `GET` reports channel state. |
 | `PUT` | `/api/canvas/atlas/<name>` | *(fw 3.1)* Upload a **named sprite tile sheet** for the ops `sprite` op. |
 | `GET` | `/api/canvas/atlas` | *(fw 3.1)* List the atlas library — resident + persisted sheets. |
 | `POST` | `/api/canvas/atlas/<name>/save` | *(fw 3.1)* Persist a sheet to flash (`/atlas/<name>.mpta`). |
@@ -233,6 +234,41 @@ are skipped. The set a wall offers is advertised as `capabilities.canvas.ops`.
 | `sprite` | blit tile `i` of the **bound** [atlas](#put-apicanvasatlasname--a-named-sprite-tile-sheet-fw-31) at `x, y` — magenta pixels transparent; skipped (not counted) with nothing bound or `i` out of range |
 | `scroll` | shift the current frame by `dx, dy`, filling vacated pixels with `color`. Make it the **first** op, then draw the newly-revealed edge — a **marquee** without resending the panel |
 | `show` | present mid-batch (otherwise presented once at the end) |
+
+### `PUT /api/canvas/stream` — a persistent draw channel *(fw 3.2)*
+
+Every REST draw costs a full HTTP round trip, and with Nagle's algorithm on the gateway
+each response adds a ~40 ms delayed-ACK floor — fine for a clock, limiting for animation.
+The stream channel removes both: one long-lived `PUT` carries **TLV records**
+back-to-back, executed as they arrive, with **no per-record response**. A rect-delta
+animation measures ~28 fps client-paced over one connection.
+
+Record framing (big-endian): `u8 type, u24 payloadLength, payload`.
+
+| type | payload | effect |
+|------|---------|--------|
+| `0x01` | `u8 fmt (2 = rgb565 BE, 3 = rgb888)` + W×H×bpp pixels | full frame — draw, no present |
+| `0x02` | the `PUT /api/canvas/rects` body verbatim | rect deltas — draw, no present |
+| `0x03` | a JSON array as `POST /api/canvas/ops` | ops (present only via its `show` op) |
+| `0x04` | sheet name | bind a named atlas sheet |
+| `0x05` | *(empty)* | present the back buffer |
+| `0x00` | *(empty)* | end — the gateway answers `200 {"ok":true,"records":N}` and closes |
+
+Draw and present are separate so records compose: frame + rects + ops, one `show`.
+
+Rules of the road:
+
+* Declare a large placeholder `Content-Length` (the embedded server has no inbound
+  chunked support) and just stop at the end record.
+* **Send the first record in the same write as the request head.** A bare
+  body-carrying head parse-blocks stock esp_http_server's single worker for the 8 s
+  socket timeout — any body byte alongside the head avoids it. (Generic server
+  behaviour, not specific to this route.)
+* One stream at a time; the drawing REST endpoints answer `409` while it is open.
+* A malformed record or 30 s of silence aborts the stream; the panel keeps its last
+  frame either way.
+* `GET /api/canvas/stream` returns `{open, records, ticks, lastClose, …}` — handy for
+  discovering whether a stream is live and why the previous one ended.
 
 ### `PUT /api/canvas/atlas/<name>` — a named sprite tile sheet *(fw 3.1)*
 

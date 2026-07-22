@@ -26,7 +26,10 @@ character cell on the panel.
 > changed since the last frame instead of the whole panel — and a **named sprite-atlas library**
 > (`PUT /api/canvas/atlas/<name>`, `…/save`), so a sheet of tiles uploads once and is reused (and
 > optionally persisted across reboots) rather than re-sent every draw. Both cut WiFi traffic on the
-> shared bus. v3.0 also
+> shared bus. **v3.2.0** adds a **persistent draw channel** (`PUT /api/canvas/stream` — TLV
+> records over one connection, no per-frame round trip, ~28 fps rect-delta animation), pushes
+> the status JSON over the SSE stream so a connected dashboard needs no pollers, draws glyphs
+> through the row blitter, and serves the dashboard pre-gzipped (54 KB → 17 KB on the wire). v3.0 also
 > **removed MQTT and Home Assistant support** from this gateway:
 > the companion is pure REST and the dashboard is SSE-pushed, so the broker connection
 > was pure weight on a RAM-tight board. (The physical SplitFlap Gateway keeps its full
