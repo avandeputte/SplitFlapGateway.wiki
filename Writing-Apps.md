@@ -24,8 +24,9 @@ An app is just a **folder** under `apps/<id>/`. The companion scans that folder
 - **Functional** — has an `app.py` exposing a `fetch()` function that returns the
   content. Use this for anything dynamic (an API call, the current time, a
   computed animation).
-- **Channel** — has a `data.json` holding a fixed list of pages. Use this for
-  static content (a rotating set of quotes) with no code.
+- **Channel** — has a `data.json` holding static content as raw text (a rotating
+  set of quotes) with no code. A **quiz** is a channel whose entries are
+  `[question, answer]` pairs, shown as a two-screen reveal.
 
 The **display** is a grid of `rows × cols` modules. A single screen is called a
 **page**: a string of exactly `rows × cols` characters, laid out row-major
@@ -78,7 +79,7 @@ functional example:
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `name` | string | **yes** | Display name (app tile, HA select, menus). |
-| `type` | `"functional"` \| `"channel"` | **yes** | Determines whether the app has `app.py` or `data.json`. |
+| `type` | `"functional"` \| `"channel"` \| `"quiz"` | **yes** | `functional` has `app.py`; `channel` and `quiz` have `data.json`. A **quiz** is a channel whose every entry is a `[question, answer]` pair, shown as a two-screen reveal (see §5). |
 | `icon` | string (emoji) | no | Tile icon. Default `🧩`. |
 | `description` | string | no | One-line blurb on the tile / library. |
 | `category` | string | no | Grouping in the App Library — shown as a badge, and one of the library's filter chips. Common: `time`, `data`, `finance`, `sports`, `news`, `entertainment`, `education`, `lifestyle`, `animation`. Default `other`. |
@@ -90,6 +91,7 @@ functional example:
 | `min_modules` | number | no | Require this many modules **total**, any shape (e.g. `45` works on 1×45 or 3×15). |
 | `animation` | bool | no | Marks the app as an animation (see §6). Also inferred when the id starts with `anim_`. |
 | `surface` | `"flap"` \| `"canvas"` | no | `"canvas"` marks a **canvas app** — it DRAWS on a Matrix panel instead of returning flap pages (see §7). Default `"flap"`. |
+| `canvas_art` | string | no | For a **channel / quiz** app: the icon motif drawn beside its text when it renders on a Matrix panel (see §7). One of `sun`, `moon`, `cookie`, `quote`, `mug`, `saber`, `clapperboard`, `grin`, `bubble`, `eightball`, `column`, `bolt`, `shower`. Default `quote`. |
 | `skip_rotation_wait` | bool | no | Advance pages without waiting for the flaps' mechanical settle (snappier multi-page apps). |
 | `i18n` | bool | no | Marks the app as localized (a 🌐 badge on its tile). See §4 — set it once your app adapts to the global **Language**. |
 | `vertical_align` | string | no | `center` (default) / `top` / `bottom` — where your block sits on a tall wall. See §4. |
@@ -495,6 +497,29 @@ want them told in a fixed order.
 > `"group_size": N` (every item is N pages) or a per-page `"group"` id. Prefer
 > `groups` for anything new: you write text, not wall-width line breaks.
 
+### Quiz apps — `[question, answer]` pairs
+
+A **quiz** is a channel with one extra rule: every item is a two-element
+`[question, answer]` list. The engine shows the two screens in turn — the
+question, then (after `loop_delay`) the answer — a small reveal. Set
+`"type": "quiz"`, and in every `data.json` (and each `data_<lang>.json`) make
+every group a pair of non-empty strings:
+
+```json
+{
+  "type": "quiz",
+  "order": "random",
+  "groups": [
+    ["Why did the scarecrow win an award?", "He was outstanding in his field"],
+    ["What do you call a fake noodle?", "An impasta"]
+  ]
+}
+```
+
+`random` keeps each question with its own answer as it shuffles. Everything else
+about a channel — `data_<lang>.json` translations, `loop_delay`, and rendering on
+a Matrix panel (§7) — applies unchanged. The bundled **Dad Jokes** app is a quiz.
+
 ### Localizing a channel app
 
 Channel apps have no code, so they can't call the [`i18n`](#optional-localization-i18n)
@@ -702,10 +727,12 @@ def fetch(settings, format_lines, get_rows, get_cols, canvas=None):
     return 0.2
 ```
 
-The built-in **Lumina Clock**, **Weather Sky**, **Date Card**, **World Time** and
-**Countdown Bars** are all built this way — worth reading for layout, animation-by-frame, and
-fitting type to the panel size. `import PIL` **inside** `fetch`, never at module top: the module
-still has to load where Pillow isn't installed.
+The built-in **Lumina Clock**, **Weather Sky**, **Date Card**, **World Time**, **Countdown Bars**,
+**Stock Graph** and **Aquarium** are all built this way — worth reading for layout,
+animation-by-frame, and fitting type to the panel size. (The op-drawing apps — **Weather Panel**,
+**Scoreboard** and **HA Dashboard** — use the `canvas.text`/`rect`/`sprite` ops above instead.)
+`import PIL` **inside** `fetch`, never at module top: the module still has to load where Pillow
+isn't installed.
 
 ### When to redraw — the return value
 
@@ -715,6 +742,12 @@ hold the current frame before the engine redraws; `None` (or anything non-numeri
 to the manifest's `loop_delay`. A clock returns a fraction of a second and redraws so the time
 sweeps; an on-device effect draws once and holds for a long time, because the panel is animating
 itself and there is nothing more to send.
+
+**Return the time to your next real change, not a fixed tick.** If your app only changes now and
+then — a date card, a world clock showing `HH:MM` — return the seconds until it *next* changes (the
+next minute, the next local midnight) rather than a small constant. The engine sleeps until then, so
+the panel stays quiet and identical frames aren't re-sent over WiFi. The bundled **Date Card** holds
+until midnight; **World Time** holds until the next minute.
 
 ### It is `None` on a physical wall
 
@@ -730,12 +763,29 @@ helper is `None`. That cuts two ways:
   stock splitflap-os, which injects nothing).
 
 The built-in canvas apps — **Effects**, **Image**, **Animation**, **Ticker**, **Lumina Clock**,
-**Weather Sky**, **Overview**, **Date Card**, **World Time** and **Countdown Bars** — are worth
-reading as templates (e.g. `apps/effects`, `apps/canvas-image`, `apps/canvas-art-clock`,
-`apps/canvas-weather`, `apps/canvas-overview`, `apps/canvas-date`, `apps/canvas-world`,
-`apps/canvas-countdown`). The raw panel API they sit on is the firmware's **Canvas** endpoints — see
-the **[Canvas API](Canvas)** page for the full reference (and the firmware's `openapi.yaml`, the
-**Canvas** tag, for the machine-readable spec).
+**Weather Sky**, **Overview**, **Date Card**, **World Time**, **Countdown Bars**, **Stock Graph**,
+**Weather Panel**, **Scoreboard**, **HA Dashboard** and **Aquarium** — are worth reading as templates
+(e.g. `apps/effects`, `apps/canvas-image`, `apps/canvas-art-clock`, `apps/canvas-weather`,
+`apps/canvas-overview`, `apps/canvas-date`, `apps/canvas-stock-graph`, `apps/canvas-weather-panel`,
+`apps/canvas-scoreboard`, `apps/canvas-dashboard`, `apps/canvas-aquarium`). The raw panel API they sit
+on is the firmware's **Canvas** endpoints — see the **[Canvas API](Canvas)** page for the full
+reference (and the firmware's `openapi.yaml`, the **Canvas** tag, for the machine-readable spec).
+
+### Channels and quizzes on the panel
+
+A **channel** or **quiz** app isn't a canvas app — it has no code and no framebuffer drawing — but on
+a Matrix panel the engine can still render it there instead of on the flaps: its line **laid out big
+beside a themed icon**, on black. Two things opt an app in:
+
+- **`canvas_art`** in the manifest names the icon (§2): `sun`, `moon`, `cookie`, `quote`, `mug`,
+  `saber`, `clapperboard`, `grin`, `bubble`, `eightball`, `column`, `bolt`, `shower`.
+- A **"Show on Matrix panel (art + text)"** toggle is added to the app's settings automatically. It
+  is **on by default** on a wall with a panel and **greyed out** on a flap-only wall. Turn it off to
+  keep the app on plain firmware text.
+
+A **quiz** renders its two screens in turn — the question, then the answer — the same reveal it shows
+on the flaps. No code is involved; the engine wraps the text and draws the icon. This is how **Movie
+Quotes**, **Dad Jokes** and the **Fortune Cookie** apps appear on a panel.
 
 ---
 
@@ -943,7 +993,7 @@ Two ways:
      `fetch(settings, format_lines, get_rows, get_cols)` (checked statically),
      pass the **safety audit** below, and then import cleanly (so a missing
      dependency is caught).
-   - **Channel** apps must include a `data.json` with a non-empty `pages` list.
+   - **Channel** apps must include a `data.json` with a non-empty `groups` (or legacy `pages`) list; a **quiz** app's groups must each be a `[question, answer]` pair.
 
    **Safety audit.** `app.py` is statically scanned *before it is ever executed*
    and rejected if it uses operations an app has no business doing — running
@@ -1035,7 +1085,8 @@ wall carries, ask `caps.can_show(ch)` — never reach into the host's internals.
 
 - [ ] Folder `apps/<id>/` with a valid `manifest.json` (`name` + `type`).
 - [ ] Functional: `app.py` defines `fetch(settings, format_lines, get_rows, get_cols)` returning a **list of pages**; each page from `format_lines(...)`.
-- [ ] Channel: `data.json` with a `pages` array (`{"lines":[...]}` or raw strings).
+- [ ] Channel: `data.json` with a `groups` list of **raw text** (the engine wraps and paginates it — don't pre-split lines). The legacy `pages` shape still loads.
+- [ ] Quiz (`type: "quiz"`): `data.json` `groups` where every entry is a `[question, answer]` pair.
 - [ ] Read grid size with `get_rows()/get_cols()` and lay out for at least a couple of shapes; set `min_rows`/`min_cols`/`min_modules` if it needs a minimum.
 - [ ] Pick sensible `refresh_interval` (cache) and `loop_delay` (page dwell).
 - [ ] Only `import` packages the companion ships (or add to `requirements.txt` for a built-in).

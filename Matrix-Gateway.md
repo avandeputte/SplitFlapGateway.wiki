@@ -21,7 +21,12 @@ character cell on the panel.
 > of `curl -F`. **v3.0.1** rounds it out: the dashboard preview renders the actual
 > framebuffer while canvas/effects own the panel (and tells colour flaps from lowercase
 > letters), companion-advertised tabs appear automatically, ops throughput went from
-> ~8 fps to ~40 fps, and ops/ticker text is full UTF-8 → CP1252. v3.0 also
+> ~8 fps to ~40 fps, and ops/ticker text is full UTF-8 → CP1252. **v3.1.0** adds two panel-efficiency features the companion uses
+> automatically: **delta frames** — `PUT /api/canvas/rects` redraws only the rectangles that
+> changed since the last frame instead of the whole panel — and a **named sprite-atlas library**
+> (`PUT /api/canvas/atlas/<name>`, `…/save`), so a sheet of tiles uploads once and is reused (and
+> optionally persisted across reboots) rather than re-sent every draw. Both cut WiFi traffic on the
+> shared bus. v3.0 also
 > **removed MQTT and Home Assistant support** from this gateway:
 > the companion is pure REST and the dashboard is SSE-pushed, so the broker connection
 > was pure weight on a RAM-tight board. (The physical SplitFlap Gateway keeps its full
@@ -173,8 +178,9 @@ panel, and nothing canvas is persisted, so a reboot returns to the flaps.
 
 **→ Full reference: the [Canvas API](Canvas) page.** You rarely drive any of this by hand — the
 [Companion](Companion) exposes it through **canvas apps**: Effects, Image, Animation, Ticker, Lumina
-Clock, Weather Sky, Overview, Date Card, World Time and Countdown Bars, plus any you
-[write yourself](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel).
+Clock, Weather Sky, Overview, Date Card, World Time, Countdown Bars, Stock Graph, Weather Panel,
+Scoreboard, HA Dashboard and Aquarium — plus channel/quiz apps that render as text + a themed icon —
+and any you [write yourself](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel).
 
 ## How it fits the rest of the wiki
 

@@ -95,13 +95,14 @@ rows × columns.
 | **Star Wars** | May the force be with you. | 3×15 |
 | **Harry Potter** | Wizarding wisdom. | 3×15 |
 | **The Office** | That's what she said. | 3×15 |
+| **Movie Quotes** | Iconic film lines, each with the movie it's from. | 3×15 |
 | **Chuck Norris** | Chuck Norris facts. | 3×15 |
-| **Dad Jokes** 🌐 | Some levity. | 3×15 |
+| **Dad Jokes** 🌐 | A question, then the punchline — a two-screen *quiz* reveal. | 3×15 |
 | **One Liners** | Quick witty laughs. | 3×15 |
 | **Shower Thoughts** 🌐 | Mind-bending thoughts. | 3×15 |
 | **Magic 8 Ball** 🌐 | Ask, and the wall answers. | 3×15 |
 | **Fortune Cookie** 🌐 | A fortune without the cookie. | 3×15 |
-| **Sarcastic Fortune Cookies** 🌐 | Cynical fortune-cookie wisdom. | 45 modules |
+| **Sarcastic Fortune Cookies** 🌐 | Cynical fortune-cookie wisdom. | 3×15 |
 | **Cat Facts** | A concise cat fact. | 3×15 |
 | **Dog Facts** | A concise dog fact. | 3×15 |
 | **Random Fact** 🌐 | A concise random fact — in English or German, following your Language. | 3×15 |
@@ -150,7 +151,7 @@ Some of them on a 128×64 panel, with **New York**'s weather and time:
 | ![Lumina Clock](canvas-lumina-clock.png)<br>**Lumina Clock** | ![Weather Sky](canvas-weather-sky.png)<br>**Weather Sky** |
 | ![Overview](canvas-overview.png)<br>**Overview** | ![World Time](canvas-world-time.png)<br>**World Time** |
 | ![Date Card](canvas-date-card.png)<br>**Date Card** | ![Countdown Bars](canvas-countdown-bars.png)<br>**Countdown Bars** |
-| ![Image](canvas-image.png)<br>**Image** | |
+| ![Image](canvas-image.png)<br>**Image** | ![Stock Graph](canvas-stock-graph.png)<br>**Stock Graph** |
 
 | App | What it shows |
 |---|---|
@@ -164,6 +165,25 @@ Some of them on a 128×64 panel, with **New York**'s weather and time:
 | **Date Card** 🎨 | A big typographic date — the day numeral, weekday, month and year, with a year-progress bar and a whisper of the weekday's colour. On a **big panel** it adds a facts column: the ISO week, the day of the year, and how many days of the year remain. |
 | **World Time** 🎨 | Several cities' local times at once — each on its own dark, high-contrast row with the city read in full, tinted and stripe-cued warm for day or cool for night. Shares its city list with the flap **World Clock**. |
 | **Countdown Bars** 🎨 | A countdown as full-width colour bars — days, hours, minutes, seconds — each filled by how much of its own cycle is left, with the numbers **inside** the bar. Shares its target with the flap **Countdown**. |
+| **Stock Graph** 🎨 | A live quote — an index or ticker — in big bold type over its own price chart, green when up and red when down, with the day's percentage and a faint previous-close baseline. One symbol, or a rotating watchlist (a market board). Range 1D…1Y. Prices from the same source as the flap **Stocks**. |
+| **Weather Panel** 🎨 | Current conditions on a black panel — a condition icon, a colour-graded temperature, feels-like / humidity / wind, and a tall three-day forecast strip with big icons. Shares the live source and location of **Weather**. |
+| **Scoreboard** 🎨 | Live and upcoming games with team logos and scores, cycling one matchup at a time. Uses the same team / league picker as the flap **Sports**. |
+| **HA Dashboard** 🎨 | Your Home Assistant entity states as a grid of coloured cards on the panel — icon, value and a threshold colour. The panel counterpart of the flap **Home Assistant** app. |
+| **Aquarium** 🎨 | An animated reef — fish drift and dart across the panel. Purely decorative. |
+
+### Channels and quizzes on the panel
+
+A **channel** or **quiz** app (jokes, quotes, fortunes …) normally shows as text on the flaps, but
+on a Matrix panel it can render as **large text beside a themed icon** instead. Each such app has a
+**Show on Matrix panel (art + text)** toggle in its settings — on by default on a panel, greyed out
+on a flap-only wall — and names its icon with the manifest's `canvas_art` field (a clapperboard for
+Movie Quotes, a moon for Good Night, the 🥠 for the fortune cookies, and so on). A **quiz** shows its
+two screens in turn: the question, then — after the page delay — the answer.
+
+| | |
+|---|---|
+| ![Movie Quotes on the panel](canvas-movie-quotes.png)<br>**Movie Quotes** | ![Dad Jokes quiz](canvas-quiz.png)<br>**Dad Jokes** (quiz) |
+| ![Fortune Cookie](canvas-fortune-cookie.png)<br>**Fortune Cookie** | |
 
 ---
 

@@ -12,7 +12,7 @@
 | **Calibration** | Teaching a module where home is and how far a full reel turn is. |
 | **Companion** | The content app — apps, playlists, schedules, triggers, compose. |
 | **App / plugin** | One content source (weather, clock, …), in the splitflap-os plugin format. |
-| **Channel vs functional app** | Channel = static pages (`data.json`); functional = live data (`app.py` with `fetch()`). |
+| **Channel vs functional app** | Channel = static content (`data.json`); functional = live data (`app.py` with `fetch()`). A **quiz** is a channel whose entries are `[question, answer]` pairs shown as a two-screen reveal. |
 | **Matrix Gateway** | The gateway on an LED matrix with virtual flaps — no mechanical build. |
 
 ## Frequently asked

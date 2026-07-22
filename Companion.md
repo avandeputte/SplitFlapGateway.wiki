@@ -124,8 +124,8 @@ open inside the sidebar — so you configure the hardware without leaving the co
 ## Bring your own apps
 
 The apps are the [splitflap-os](Using-splitflap-os) plugin format — a `manifest.json` plus an
-`app.py` (live/functional) or `data.json` (static/channel). Upload a `.zip` from the App
-Library, or write your own; the companion runs them unchanged. (A functional app runs Python
+`app.py` (live/functional) or `data.json` (static/channel, or a **quiz** of question/answer
+pairs). Upload a `.zip` from the App Library, or write your own; the companion runs them unchanged. (A functional app runs Python
 on the companion host, so only upload apps you trust.)
 
 ## Ways to drive it from outside

@@ -20,8 +20,8 @@ and we make no guarantees of it.
   files). `app.py` is loaded as a single standalone module — the app's directory
   is **not** put on `sys.path`, so relative or sibling-file imports do not
   resolve; keep the code in one file and read bundled data relative to
-  `__file__`. Both `functional` (has `app.py`) and `channel` (data-only) app
-  types load.
+  `__file__`. `functional` (has `app.py`), `channel` (data-only) and `quiz` (a
+  channel whose entries are `[question, answer]` pairs) app types all load.
 - **`fetch(settings, format_lines, get_rows, get_cols) -> list[str]`** — same
   argument order and semantics. `format_lines(*lines, cols=None)`,
   `get_rows()`, `get_cols()` are behaviour copies (padding/centering/width; each
