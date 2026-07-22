@@ -727,10 +727,10 @@ def fetch(settings, format_lines, get_rows, get_cols, canvas=None):
     return 0.2
 ```
 
-The built-in **Lumina Clock**, **Weather Sky**, **Date Card**, **World Time**, **Countdown Bars**,
-**Stock Graph** and **Aquarium** are all built this way — worth reading for layout,
-animation-by-frame, and fitting type to the panel size. (The op-drawing apps — **Weather Panel**,
-**Scoreboard** and **HA Dashboard** — use the `canvas.text`/`rect`/`sprite` ops above instead.)
+The built-in **Lumina Clock**, **Weather Sky**, **Date Card**, **World Time**, **Countdown Bars**
+and **Stock Graph** are all built this way — worth reading for layout, animation-by-frame, and
+fitting type to the panel size. (The op-drawing apps — **Weather Panel**, **Scoreboard**,
+**HA Dashboard** and **Aquarium** — use the `canvas.text`/`rect`/`sprite` ops above instead.)
 `import PIL` **inside** `fetch`, never at module top: the module still has to load where Pillow
 isn't installed.
 
