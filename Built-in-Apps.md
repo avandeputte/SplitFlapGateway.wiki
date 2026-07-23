@@ -157,15 +157,32 @@ configuration, spells its text on a physical flap wall *and* draws a **rich pane
 flap-style text. (The toggle only appears on Matrix-panel displays — a flap wall always gets
 the flap view.)
 
-A sampler on a 128×64 panel:
+Every functional app's panel view, rendered on a 256×64 panel with sample data:
 
 | | |
 |---|---|
-| ![Word Clock](mv-word-clock.png)<br>**Word Clock** | ![Moon Phase](mv-moon-phase.png)<br>**Moon Phase** |
+| ![Advice](mv-advice.png)<br>**Advice** | ![Aurora Watch](mv-aurora.png)<br>**Aurora Watch** |
+| ![Binary Clock](mv-binary-clock.png)<br>**Binary Clock** | ![BirdNET](mv-birdnet.png)<br>**BirdNET** |
+| ![BTC Fear & Greed](mv-bitcoin-fear-greed.png)<br>**BTC Fear & Greed** | ![Calendar](mv-calendar.png)<br>**Calendar** |
+| ![Cat Facts](mv-cat-facts.png)<br>**Cat Facts** | ![Chuck Norris](mv-chuck-norris.png)<br>**Chuck Norris** |
+| ![Comments](mv-yt_comments.png)<br>**Comments** | ![Countdown](mv-countdown.png)<br>**Countdown** |
+| ![Crypto](mv-crypto.png)<br>**Crypto** | ![Dashboard](mv-dashboard.png)<br>**Dashboard** |
+| ![Date](mv-date.png)<br>**Date** | ![Dog Facts](mv-dog-facts.png)<br>**Dog Facts** |
+| ![Earthquakes](mv-earthquakes.png)<br>**Earthquakes** | ![Exchange Rates](mv-exchange-rates.png)<br>**Exchange Rates** |
+| ![Formula 1](mv-formula1.png)<br>**Formula 1** | ![Home Assistant](mv-entity-board.png)<br>**Home Assistant** |
+| ![ISS Tracker](mv-iss.png)<br>**ISS Tracker** | ![Livestream](mv-livestream.png)<br>**Livestream** |
+| ![Metro](mv-metro.png)<br>**Metro** | ![Moon Phase](mv-moon-phase.png)<br>**Moon Phase** |
+| ![News Headlines](mv-news-headlines.png)<br>**News Headlines** | ![On This Day](mv-on-this-day.png)<br>**On This Day** |
+| ![Planes Overhead](mv-planes_overhead.png)<br>**Planes Overhead** | ![Precious Metals](mv-metals.png)<br>**Precious Metals** |
+| ![Public Holidays](mv-holidays.png)<br>**Public Holidays** | ![Quote](mv-quote.png)<br>**Quote** |
+| ![Random Fact](mv-useless-fact.png)<br>**Random Fact** | ![Rocket Launch](mv-rocket-launch.png)<br>**Rocket Launch** |
+| ![Sports](mv-sports.png)<br>**Sports** | ![Stocks](mv-stocks.png)<br>**Stocks** |
 | ![Sun Times](mv-sun-times.png)<br>**Sun Times** | ![Tides](mv-tides.png)<br>**Tides** |
-| ![ISS Tracker](mv-iss.png)<br>**ISS Tracker** | ![Metro](mv-metro.png)<br>**Metro** |
-| ![Sports](mv-sports.png)<br>**Sports** | ![Dashboard](mv-dashboard.png)<br>**Dashboard** |
-| ![Aurora Watch](mv-aurora.png)<br>**Aurora Watch** | ![News Headlines](mv-news-headlines.png)<br>**News Headlines** |
+| ![Time](mv-time.png)<br>**Time** | ![Time Since](mv-time-since.png)<br>**Time Since** |
+| ![Trivia](mv-trivia.png)<br>**Trivia** | ![Weather](mv-weather.png)<br>**Weather** |
+| ![Wikipedia Today](mv-wiki-today.png)<br>**Wikipedia Today** | ![Word Clock](mv-word-clock.png)<br>**Word Clock** |
+| ![Word of the Day](mv-word-of-the-day.png)<br>**Word of the Day** | ![World Clock](mv-world_clock.png)<br>**World Clock** |
+| ![YouTube](mv-youtube.png)<br>**YouTube** |  |
 
 The text-channel and quiz apps (jokes, quotes, fortunes …) render on the panel too, generically —
 large text beside a themed icon; see
@@ -184,15 +201,11 @@ Some of them on a 128×64 panel, with **New York**'s weather and time:
 | | |
 |---|---|
 | ![Lumina Clock](canvas-lumina-clock.png)<br>**Lumina Clock** | ![Weather Sky](canvas-weather-sky.png)<br>**Weather Sky** |
-| ![World Clock](canvas-world-time.png)<br>**World Clock** (panel view) | ![Date](mv-date.png)<br>**Date** (panel view) |
-| ![Countdown](canvas-countdown-bars.png)<br>**Countdown** (panel view) | ![Public Holidays](canvas-holidays.png)<br>**Public Holidays** (panel view) |
 | ![Stock Graph](canvas-stock-graph.png)<br>**Stock Graph** | ![Image](canvas-image.png)<br>**Image** |
 
-**World Clock**, **Date**, **Countdown** and **Public Holidays** aren't canvas-only — like every
-functional app they're **dual-surface**, and these are simply their panel views (see
-[Every app has a Matrix-panel view](#every-app-has-a-matrix-panel-view)). The Date panel view is
-the full **Date Card** — big day numeral, the weekday/month/year stack in the weekday's accent
-colour, a facts column on big panels, and a year-progress bar.
+Dual-surface apps (World Clock, Date, Countdown, Public Holidays …) draw on the panel too —
+their views are in the full gallery under
+[Every app has a Matrix-panel view](#every-app-has-a-matrix-panel-view).
 
 | App | What it shows |
 |---|---|
@@ -216,10 +229,17 @@ manifest's `canvas_art` field (a clapperboard for
 Movie Quotes, a moon for Good Night, the 🥠 for the fortune cookies, and so on). A **quiz** shows its
 two screens in turn: the question, then — after the page delay — the answer.
 
+Every channel's panel view, on a 256×64 panel:
+
 | | |
 |---|---|
-| ![Movie Quotes on the panel](canvas-movie-quotes.png)<br>**Movie Quotes** | ![Dad Jokes quiz](canvas-quiz.png)<br>**Dad Jokes** (quiz) |
-| ![Fortune Cookie](canvas-fortune-cookie.png)<br>**Fortune Cookie** | |
+| ![Dad Jokes](mv-dad-jokes.png)<br>**Dad Jokes** (quiz) | ![Fortune Cookie](mv-fortune-cookie.png)<br>**Fortune Cookie** |
+| ![Good Morning](mv-good-morning.png)<br>**Good Morning** | ![Good Night](mv-good-night.png)<br>**Good Night** |
+| ![Harry Potter](mv-harry-potter-quotes.png)<br>**Harry Potter** | ![Magic 8 Ball](mv-magic-8-ball.png)<br>**Magic 8 Ball** |
+| ![Motivational Quotes](mv-motivational-quotes.png)<br>**Motivational Quotes** | ![Movie Quotes](mv-movie-quotes.png)<br>**Movie Quotes** |
+| ![One Liners](mv-funny-one-liners.png)<br>**One Liners** | ![Sarcastic Fortune Cookies](mv-sarcastic-fortune-cookies.png)<br>**Sarcastic Fortune Cookies** |
+| ![Shower Thoughts](mv-shower-thoughts.png)<br>**Shower Thoughts** | ![Star Wars](mv-star-wars-quotes.png)<br>**Star Wars** |
+| ![Stoic Quotes](mv-stoic-quotes.png)<br>**Stoic Quotes** | ![The Office](mv-office-quotes.png)<br>**The Office** |
 
 ---
 
