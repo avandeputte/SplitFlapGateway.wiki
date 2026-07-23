@@ -16,8 +16,9 @@ number formats) · ⚡ has a **trigger** mode — it can watch for a condition a
 briefly interrupt the display when it fires · 🎞 **animation** (colour frames)
 · 🎨 **canvas app** — draws graphics straight onto a [Matrix Gateway](Matrix-Gateway)'s
 LED panel; needs a Matrix wall and won't appear on a physical flap display
-· 🔑 needs an **API key**. *Min grid* is the smallest wall the app accepts,
-rows × columns.
+· 🎛 **dual-view** — runs on the flaps **and** draws a rich Matrix-panel view (see
+[Dual-view apps](#dual-view-apps)) · 🔑 needs an **API key**. *Min grid* is the smallest
+wall the app accepts, rows × columns.
 
 ## Clocks, dates & calendars
 
@@ -26,14 +27,14 @@ rows × columns.
 | **Time** 🌐 | A live clock. Optional seconds on a Matrix Gateway. | 1×8 |
 | **Binary Clock** | The time as a classic BCD binary clock — colour flaps as bits, colours for 1 and 0 yours to pick. Seconds on a Matrix Gateway. | 4×8 |
 | **Date** 🌐 | The full date, laid out for your wall. | 2×10 |
-| **World Clock** 🌐⚡ | Three time zones side by side. | 1×10 |
+| **World Clock** 🌐⚡🎛 | Time zones side by side. On a Matrix panel: one lit day/night row per city. | 1×10 |
 | **Word Clock** 🌐 | The time as a written phrase — "QUARTER PAST NINE". | 3×12 |
 | **Art Clock** 🎞 | The time drawn in colour art. | 3×15 |
 | **Dashboard** 🌐 | Time + weather on one screen. On a tall wall (5+ rows) it drops both onto one dense page that spreads to the edges, instead of two sparse pages. | 3×12 |
 | **Calendar** 🌐 | Your next events from iCal feeds (Google, Apple, …), recurring events included. | 2×12 |
-| **Countdown** 🌐⚡ | A timer to a moment you pick (up to five at once). On walls five rows or taller, each unit gets its own row with a colour bar of how much of its cycle remains. Optional seconds on a Matrix Gateway. | 1×6 |
+| **Countdown** 🌐⚡🎛 | A timer to a moment you pick (up to five at once). On walls five rows or taller, each unit gets its own row with a colour bar of how much of its cycle remains. On a Matrix panel: full-width draining colour bars. Optional seconds on a Matrix Gateway. | 1×6 |
 | **Time Since** 🌐⚡ | Elapsed time since a moment — days without incident, days since launch. Live seconds on a Matrix Gateway. | 3×10 |
-| **Public Holidays** 🌐 | Upcoming holidays for your country and province/state — ten years bundled, works offline. Four layers, each switchable: public holidays, religious observances by tradition, curated cultural traditions per language-region, and a fun-day-every-day novelty calendar. | 2×12 |
+| **Public Holidays** 🌐🎛 | Upcoming holidays for your country and province/state — ten years bundled, works offline. Four layers, each switchable: public holidays, religious observances by tradition, curated cultural traditions per language-region, and a fun-day-every-day novelty calendar. On a Matrix panel: a desk-calendar card per holiday. | 2×12 |
 
 ## Weather & nature
 
@@ -149,9 +150,13 @@ Some of them on a 128×64 panel, with **New York**'s weather and time:
 | | |
 |---|---|
 | ![Lumina Clock](canvas-lumina-clock.png)<br>**Lumina Clock** | ![Weather Sky](canvas-weather-sky.png)<br>**Weather Sky** |
-| ![Overview](canvas-overview.png)<br>**Overview** | ![World Time](canvas-world-time.png)<br>**World Time** |
-| ![Date Card](canvas-date-card.png)<br>**Date Card** | ![Countdown Bars](canvas-countdown-bars.png)<br>**Countdown Bars** |
-| ![Image](canvas-image.png)<br>**Image** | ![Stock Graph](canvas-stock-graph.png)<br>**Stock Graph** |
+| ![Overview](canvas-overview.png)<br>**Overview** | ![World Clock](canvas-world-time.png)<br>**World Clock** (panel view) |
+| ![Date Card](canvas-date-card.png)<br>**Date Card** | ![Countdown](canvas-countdown-bars.png)<br>**Countdown** (panel view) |
+| ![Public Holidays](canvas-holidays.png)<br>**Public Holidays** (panel view) | ![Stock Graph](canvas-stock-graph.png)<br>**Stock Graph** |
+| ![Image](canvas-image.png)<br>**Image** | |
+
+**World Clock**, **Countdown** and **Public Holidays** are **dual-view** — they draw these rich panel
+views *and* run as ordinary text apps on a physical flap wall (see [Dual-view apps](#dual-view-apps)).
 
 | App | What it shows |
 |---|---|
@@ -163,13 +168,25 @@ Some of them on a 128×64 panel, with **New York**'s weather and time:
 | **Overview** 🎨 | A drawn dashboard that fills a big Matrix panel — a large clock and the date on the left, a weather column on the right (temperature, condition, high/low, feels-like, humidity, wind) with a day/night sun or moon, and a seconds sweep. Degrades gracefully to a clock + a line of weather on a small panel. |
 | **Weather Sky** 🎨 | The weather as a colourful scene — a sky whose colour is the hour *and* the conditions (deep-blue nights with a glowing moon and coloured stars, warm dawn and dusk, greying over for cloud and rain), a glowing sun or moon, drifting cloud, falling rain or snow — with the temperature, the condition, and today's high/low. On a **big panel** it opens up into a full info panel — feels-like, humidity, wind and a three-day forecast strip. Shares the same live source and location as the ordinary **Weather** app. |
 | **Date Card** 🎨 | A big typographic date — the day numeral, weekday, month and year, with a year-progress bar and a whisper of the weekday's colour. On a **big panel** it adds a facts column: the ISO week, the day of the year, and how many days of the year remain. |
-| **World Time** 🎨 | Several cities' local times at once — each on its own dark, high-contrast row with the city read in full, tinted and stripe-cued warm for day or cool for night. Shares its city list with the flap **World Clock**. |
-| **Countdown Bars** 🎨 | A countdown as full-width colour bars — days, hours, minutes, seconds — each filled by how much of its own cycle is left, with the numbers **inside** the bar. Shares its target with the flap **Countdown**. |
 | **Stock Graph** 🎨 | A live quote — an index or ticker — in big bold type over its own price chart, green when up and red when down, with the day's percentage and a faint previous-close baseline. One symbol, or a rotating watchlist (a market board). Range 1D…1Y. Prices from the same source as the flap **Stocks**. |
 | **Weather Panel** 🎨 | Current conditions on a black panel — a condition icon, a colour-graded temperature, feels-like / humidity / wind, and a tall three-day forecast strip with big icons. Shares the live source and location of **Weather**. |
 | **Scoreboard** 🎨 | Live and upcoming games with team logos and scores, cycling one matchup at a time. Uses the same team / league picker as the flap **Sports**. |
 | **HA Dashboard** 🎨 | Your Home Assistant entity states as a grid of coloured cards on the panel — icon, value and a threshold colour. The panel counterpart of the flap **Home Assistant** app. |
 | **Aquarium** 🎨 | An animated reef — fish drift and dart across the panel. Purely decorative. |
+
+### Dual-view apps
+
+A **dual-view** app isn't panel-only: it's an ordinary app that runs on the flaps **and** draws a rich
+Matrix-panel view, off one shared configuration. On a flap wall you get its text; on a Matrix wall you
+get the drawn view — chosen by a **Show on Matrix panel (rich view)** toggle in its settings (on by
+default on a panel, greyed out on a flap-only wall). In the App Library they carry a small
+**split-flap-plus-panel** badge.
+
+| App | Its panel view |
+|---|---|
+| **Public Holidays** 🎛 | Each upcoming holiday as a **desk-calendar card** — a red month band over a big day numeral — with the holiday name and a countdown beside it, sliding through what's ahead. Compact panels drop to a date strip over the name. |
+| **Countdown** 🎛 | The countdown as **full-width colour bars** — days, hours, minutes, seconds — each drained by how much of its own cycle is left, the numbers **inside** the bar; rotating through your active countdowns. |
+| **World Clock** 🎛 | Several cities at once, each on its own dark, high-contrast row with the city read in full, tinted and stripe-cued **warm for day, cool for night**. |
 
 ### Channels and quizzes on the panel
 

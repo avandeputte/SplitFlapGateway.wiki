@@ -184,9 +184,10 @@ panel, and nothing canvas is persisted, so a reboot returns to the flaps.
 
 **→ Full reference: the [Canvas API](Canvas) page.** You rarely drive any of this by hand — the
 [Companion](Companion) exposes it through **canvas apps**: Effects, Image, Animation, Ticker, Lumina
-Clock, Weather Sky, Overview, Date Card, World Time, Countdown Bars, Stock Graph, Weather Panel,
-Scoreboard, HA Dashboard and Aquarium — plus channel/quiz apps that render as text + a themed icon —
-and any you [write yourself](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel).
+Clock, Weather Sky, Overview, Date Card, Stock Graph, Weather Panel, Scoreboard, HA Dashboard and
+Aquarium — plus **dual-view** apps that draw on the panel *and* run on flaps (Public Holidays,
+Countdown, World Clock) and channel/quiz apps that render as text + a themed icon — and any you
+[write yourself](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel).
 
 ## How it fits the rest of the wiki
 

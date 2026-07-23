@@ -91,6 +91,7 @@ functional example:
 | `min_modules` | number | no | Require this many modules **total**, any shape (e.g. `45` works on 1×45 or 3×15). |
 | `animation` | bool | no | Marks the app as an animation (see §6). Also inferred when the id starts with `anim_`. |
 | `surface` | `"flap"` \| `"canvas"` | no | `"canvas"` marks a **canvas app** — it DRAWS on a Matrix panel instead of returning flap pages (see §7). Default `"flap"`. |
+| `canvas_view` | bool | no | For a `functional` app (leave `surface` as `flap`): marks it **dual-view** — it returns flap pages *and* draws a rich Matrix-panel view, chosen by an auto-added "Show on Matrix panel (rich view)" toggle. Your `fetch()` branches on `canvas` (see §7). |
 | `canvas_art` | string | no | For a **channel / quiz** app: the icon motif drawn beside its text when it renders on a Matrix panel (see §7). One of `sun`, `moon`, `cookie`, `quote`, `mug`, `saber`, `clapperboard`, `grin`, `bubble`, `eightball`, `column`, `bolt`, `shower`. Default `quote`. |
 | `skip_rotation_wait` | bool | no | Advance pages without waiting for the flaps' mechanical settle (snappier multi-page apps). |
 | `i18n` | bool | no | Marks the app as localized (a 🌐 badge on its tile). See §4 — set it once your app adapts to the global **Language**. |
@@ -747,7 +748,7 @@ itself and there is nothing more to send.
 then — a date card, a world clock showing `HH:MM` — return the seconds until it *next* changes (the
 next minute, the next local midnight) rather than a small constant. The engine sleeps until then, so
 the panel stays quiet and identical frames aren't re-sent over WiFi. The bundled **Date Card** holds
-until midnight; **World Time** holds until the next minute.
+until midnight; the **World Clock** panel view holds until the next minute.
 
 ### It is `None` on a physical wall
 
@@ -757,19 +758,61 @@ helper is `None`. That cuts two ways:
 - A **pure** canvas app (`surface: canvas`) is **gated**: the engine refuses to start it on a
   wall with no panel, so it never runs there. The opening `if canvas is None: return None`
   guard is belt-and-braces — in practice the app simply isn't offered on a flap wall.
-- An ordinary **flap app** may *also* declare `canvas` to **enrich itself** where a panel
-  allows — draw something extra when `canvas` is truthy, and return its usual flap pages
-  otherwise. Because `canvas` defaults to `None`, that app stays drop-in on any wall (and on
-  stock splitflap-os, which injects nothing).
+- An ordinary **flap app** may *also* declare `canvas` — either to **enrich itself** (draw something
+  extra when `canvas` is truthy, still returning its flap pages), or to offer a full alternative
+  **dual-view** rendering (see [Dual-view apps](#dual-view-apps--one-app-both-surfaces) below).
+  Because `canvas` defaults to `None`, such an app stays drop-in on any wall (and on stock
+  splitflap-os, which injects nothing).
 
 The built-in canvas apps — **Effects**, **Image**, **Animation**, **Ticker**, **Lumina Clock**,
-**Weather Sky**, **Overview**, **Date Card**, **World Time**, **Countdown Bars**, **Stock Graph**,
-**Weather Panel**, **Scoreboard**, **HA Dashboard** and **Aquarium** — are worth reading as templates
+**Weather Sky**, **Overview**, **Date Card**, **Stock Graph**, **Weather Panel**, **Scoreboard**,
+**HA Dashboard** and **Aquarium** — are worth reading as templates
 (e.g. `apps/effects`, `apps/canvas-image`, `apps/canvas-art-clock`, `apps/canvas-weather`,
 `apps/canvas-overview`, `apps/canvas-date`, `apps/canvas-stock-graph`, `apps/canvas-weather-panel`,
 `apps/canvas-scoreboard`, `apps/canvas-dashboard`, `apps/canvas-aquarium`). The raw panel API they sit
 on is the firmware's **Canvas** endpoints — see the **[Canvas API](Canvas)** page for the full
 reference (and the firmware's `openapi.yaml`, the **Canvas** tag, for the machine-readable spec).
+
+### Dual-view apps — one app, both surfaces
+
+A **pure** canvas app (`surface: canvas`) runs *only* on a Matrix panel. But an ordinary functional
+app can ship **both** a split-flap view **and** a rich panel view, and let the display decide which to
+show. That's a **dual-view** app — the same app on the flap wall in your hallway spells the words, and
+on the Matrix panel in your office draws them in pixels.
+
+Two things make an app dual-view:
+
+- **`"canvas_view": true`** in the manifest (a normal `functional` app — *not* `surface: canvas`).
+- Your `fetch()` takes the `canvas` argument and **branches** on it: draw the panel view and return a
+  hold when `canvas` is present, return your flap pages when it is `None`.
+
+```python
+def fetch(settings, format_lines, get_rows, get_cols, canvas=None, i18n=None):
+    if canvas is not None:
+        # ... draw with the canvas helper (Pillow / ops) ...
+        canvas.frame(img)
+        return 5.0                     # a canvas hold (seconds), as any canvas app returns
+    # no panel here (a flap wall, or the toggle is off) → return flap pages
+    return [format_lines("…", "…")]
+```
+
+A **"Show on Matrix panel (rich view)"** toggle is added to the app's settings automatically — **on by
+default** on a wall with a panel, **greyed out** on a flap-only wall. Turn it off to keep the app on
+plain firmware text even on a panel. The engine handles the rest: with the toggle on and a panel
+present it drives your app through the canvas loop (so `canvas` is a real surface); otherwise it calls
+you the ordinary way (`canvas` is `None`) and shows your pages. In the app library and pickers a
+dual-view app carries a **split-flap-plus-panel badge** so its two-surface nature reads at a glance.
+
+The bundled **Public Holidays**, **Countdown** and **World Clock** apps are dual-view: Holidays draws a
+desk-calendar card (month band + big day number) with the holiday beside it; Countdown draws
+full-width draining colour bars; World Clock draws one lit day/night row per city — each falling back
+to its flap text on a reel wall. Read `apps/holidays`, `apps/countdown` and `apps/world_clock` as
+templates (each keeps its canvas rendering in module-level `_render_canvas` / `_cv_*` helpers, with the
+flap `fetch` untouched above them).
+
+> Keep the two views agreeing on **what** they show — e.g. rotate over the same items in the same
+> order. The bundled dual-view apps share one data path (`_upcoming`, the same slot enumeration) so a
+> wall and a panel showing the same app never disagree.
 
 ### Channels and quizzes on the panel
 
