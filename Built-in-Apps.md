@@ -30,7 +30,7 @@ more: **every functional app below is dual-surface** — it runs on the flaps
 |---|---|---|
 | **Time** 🌐 | A live clock. Optional seconds on a Matrix Gateway. | 1×8 |
 | **Binary Clock** | The time as a classic BCD binary clock — colour flaps as bits, colours for 1 and 0 yours to pick. Seconds on a Matrix Gateway. | 4×8 |
-| **Date** 🌐 | The full date, laid out for your wall. | 2×10 |
+| **Date** 🌐 | The full date, laid out for your wall. On a Matrix panel: the full Date Card — big day numeral, weekday accent, facts column, year-progress bar. | 2×10 |
 | **World Clock** 🌐⚡ | Time zones side by side. On a Matrix panel: one lit day/night row per city. | 1×10 |
 | **Word Clock** 🌐 | The time as a written phrase — "QUARTER PAST NINE". | 3×12 |
 | **Art Clock** 🎞 | The time drawn in colour art. | 3×15 |
@@ -184,13 +184,15 @@ Some of them on a 128×64 panel, with **New York**'s weather and time:
 | | |
 |---|---|
 | ![Lumina Clock](canvas-lumina-clock.png)<br>**Lumina Clock** | ![Weather Sky](canvas-weather-sky.png)<br>**Weather Sky** |
-| ![World Clock](canvas-world-time.png)<br>**World Clock** (panel view) | ![Date Card](canvas-date-card.png)<br>**Date Card** |
+| ![World Clock](canvas-world-time.png)<br>**World Clock** (panel view) | ![Date](mv-date.png)<br>**Date** (panel view) |
 | ![Countdown](canvas-countdown-bars.png)<br>**Countdown** (panel view) | ![Public Holidays](canvas-holidays.png)<br>**Public Holidays** (panel view) |
 | ![Stock Graph](canvas-stock-graph.png)<br>**Stock Graph** | ![Image](canvas-image.png)<br>**Image** |
 
-**World Clock**, **Countdown** and **Public Holidays** aren't canvas-only — like every functional
-app they're **dual-surface**, and these are simply their panel views (see
-[Every app has a Matrix-panel view](#every-app-has-a-matrix-panel-view)).
+**World Clock**, **Date**, **Countdown** and **Public Holidays** aren't canvas-only — like every
+functional app they're **dual-surface**, and these are simply their panel views (see
+[Every app has a Matrix-panel view](#every-app-has-a-matrix-panel-view)). The Date panel view is
+the full **Date Card** — big day numeral, the weekday/month/year stack in the weekday's accent
+colour, a facts column on big panels, and a year-progress bar.
 
 | App | What it shows |
 |---|---|
@@ -199,10 +201,8 @@ app they're **dual-surface**, and these are simply their panel views (see
 | **Ticker** 🎨 | A line of text scrolling across the panel, rendered on-device — a message you type, or a live news / RSS feed. |
 | **Lumina Clock** 🎨 | The time as luminous colour — big **anti-aliased** digits filling the panel, in four treatments: **Glow** (a light-to-colour gradient with a soft halo), **Aurora** (colour flowing through the numerals), **Neon** (a bright tube-glow) and **Minimal**. Curated palettes (Amber / Ice / Mint / Duotone / Daylight, never pink), 12h/24h, a smooth seconds bar. The canvas evolution of the flap **Art Clock**. |
 | **Image** 🎨 | Mirrors a picture onto the panel as a full-colour frame — fit or fill. Leave the URL blank for a colour demo. |
-| **Weather Sky** 🎨 | The weather as a colourful scene — a sky whose colour is the hour *and* the conditions (deep-blue nights with a glowing moon and coloured stars, warm dawn and dusk, greying over for cloud and rain), a glowing sun or moon, drifting cloud, falling rain or snow — with the temperature, the condition, and today's high/low. On a **big panel** it opens up into a full info panel — feels-like, humidity, wind and a three-day forecast strip. Shares the same live source and location as the ordinary **Weather** app. |
-| **Date Card** 🎨 | A big typographic date — the day numeral, weekday, month and year, with a year-progress bar and a whisper of the weekday's colour. On a **big panel** it adds a facts column: the ISO week, the day of the year, and how many days of the year remain. |
+| **Weather Sky** 🎨 | *The* weather app for a Matrix panel: the weather as a colourful scene — a sky whose colour is the hour *and* the conditions (deep-blue nights with a glowing moon and coloured stars, warm dawn and dusk, greying over for cloud and rain), a glowing sun or moon, drifting cloud, falling rain or snow — with the temperature, the condition, and today's high/low. On a **big panel** it opens up into a full info panel — feels-like, humidity, wind and a full-width three-day forecast strip. Shares the same live source and location as the ordinary **Weather** app. |
 | **Stock Graph** 🎨 | A live quote — an index or ticker — in big bold type over its own price chart, green when up and red when down, with the day's percentage and a faint previous-close baseline. One symbol, or a rotating watchlist (a market board). Range 1D…1Y. Prices from the same source as the flap **Stocks**. |
-| **Weather Panel** 🎨 | Current conditions on a black panel — a condition icon, a colour-graded temperature, feels-like / humidity / wind, and a tall three-day forecast strip with big icons. Shares the live source and location of **Weather**. |
 | **Scoreboard** 🎨 | Live and upcoming games with team logos and scores, cycling one matchup at a time. Uses the same team / league picker as the flap **Sports**. |
 | **Aquarium** 🎨 | An animated reef — fish drift and dart across the panel. Purely decorative. |
 

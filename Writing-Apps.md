@@ -732,9 +732,9 @@ def fetch_matrix(settings, canvas):
     return 0.2
 ```
 
-The built-in **Lumina Clock**, **Weather Sky**, **Date Card**, **Stock Graph**, and the panel views
-of **Dashboard**, **Countdown** and **World Clock** are all built this way — worth reading for layout,
-animation-by-frame, and fitting type to the panel size. (The op-drawing apps — **Weather Panel**, **Scoreboard**,
+The built-in **Lumina Clock**, **Weather Sky**, **Stock Graph**, and the panel views
+of **Dashboard**, **Date**, **Countdown** and **World Clock** are all built this way — worth reading for layout,
+animation-by-frame, and fitting type to the panel size. (The op-drawing apps — **Scoreboard**,
 **Aquarium** and the **Home Assistant** panel view — use the `canvas.text`/`rect`/`sprite` ops above instead.)
 `import PIL` **inside** `fetch`, never at module top: the module still has to load where Pillow
 isn't installed.
@@ -751,8 +751,8 @@ itself and there is nothing more to send.
 **Return the time to your next real change, not a fixed tick.** If your app only changes now and
 then — a date card, a world clock showing `HH:MM` — return the seconds until it *next* changes (the
 next minute, the next local midnight) rather than a small constant. The engine sleeps until then, so
-the panel stays quiet and identical frames aren't re-sent over WiFi. The bundled **Date Card** holds
-until midnight; the **World Clock** panel view holds until the next minute.
+the panel stays quiet and identical frames aren't re-sent over WiFi. The bundled **Date** panel view
+holds until midnight; the **World Clock** panel view holds until the next minute.
 
 ### Matrix-only apps are gated off a flap wall
 
@@ -762,11 +762,12 @@ offered there — so `fetch_matrix` is only ever called with a real `canvas`. No
 is needed; a matrix app has no `fetch` at all.
 
 The built-in matrix apps — **Effects**, **Image**, **Animation**, **Ticker**, **Lumina Clock**,
-**Weather Sky**, **Date Card**, **Stock Graph**, **Weather Panel**, **Scoreboard**
+**Weather Sky**, **Stock Graph**, **Scoreboard**
 and **Aquarium** — are worth reading as templates
 (e.g. `apps/effects`, `apps/canvas-image`, `apps/canvas-art-clock`, `apps/canvas-weather`,
-`apps/canvas-date`, `apps/canvas-stock-graph`, `apps/canvas-weather-panel`,
-`apps/canvas-scoreboard`, `apps/canvas-aquarium`; for drawing with ops + a sprite atlas, the
+`apps/canvas-stock-graph`, `apps/canvas-scoreboard`, `apps/canvas-aquarium`; for Pillow
+frame-push inside a dual-surface app, the matrix section of `apps/date` is the template; for
+drawing with ops + a sprite atlas, the
 matrix section of the dual-surface `apps/entity-board` is the template). The raw panel API they sit
 on is the firmware's **Canvas** endpoints — see the **[Canvas API](Canvas)** page for the full
 reference (and the firmware's `openapi.yaml`, the **Canvas** tag, for the machine-readable spec).
