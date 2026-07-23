@@ -16,9 +16,13 @@ number formats) · ⚡ has a **trigger** mode — it can watch for a condition a
 briefly interrupt the display when it fires · 🎞 **animation** (colour frames)
 · 🎨 **canvas app** — draws graphics straight onto a [Matrix Gateway](Matrix-Gateway)'s
 LED panel; needs a Matrix wall and won't appear on a physical flap display
-· 🎛 **dual-view** — runs on the flaps **and** draws a rich Matrix-panel view (see
-[Dual-view apps](#dual-view-apps)) · 🔑 needs an **API key**. *Min grid* is the smallest
+· 🔑 needs an **API key**. *Min grid* is the smallest
 wall the app accepts, rows × columns.
+
+There's no badge for Matrix-panel support because it isn't the exception any
+more: **every functional app below is dual-surface** — it runs on the flaps
+*and* draws a rich Matrix-panel view, toggleable per app — see
+[Every app has a Matrix-panel view](#every-app-has-a-matrix-panel-view).
 
 ## Clocks, dates & calendars
 
@@ -27,14 +31,14 @@ wall the app accepts, rows × columns.
 | **Time** 🌐 | A live clock. Optional seconds on a Matrix Gateway. | 1×8 |
 | **Binary Clock** | The time as a classic BCD binary clock — colour flaps as bits, colours for 1 and 0 yours to pick. Seconds on a Matrix Gateway. | 4×8 |
 | **Date** 🌐 | The full date, laid out for your wall. | 2×10 |
-| **World Clock** 🌐⚡🎛 | Time zones side by side. On a Matrix panel: one lit day/night row per city. | 1×10 |
+| **World Clock** 🌐⚡ | Time zones side by side. On a Matrix panel: one lit day/night row per city. | 1×10 |
 | **Word Clock** 🌐 | The time as a written phrase — "QUARTER PAST NINE". | 3×12 |
 | **Art Clock** 🎞 | The time drawn in colour art. | 3×15 |
 | **Dashboard** 🌐 | Time + weather on one screen. On a tall wall (5+ rows) it drops both onto one dense page that spreads to the edges, instead of two sparse pages. | 3×12 |
 | **Calendar** 🌐 | Your next events from iCal feeds (Google, Apple, …), recurring events included. | 2×12 |
-| **Countdown** 🌐⚡🎛 | A timer to a moment you pick (up to five at once). On walls five rows or taller, each unit gets its own row with a colour bar of how much of its cycle remains. On a Matrix panel: full-width draining colour bars. Optional seconds on a Matrix Gateway. | 1×6 |
+| **Countdown** 🌐⚡ | A timer to a moment you pick (up to five at once). On walls five rows or taller, each unit gets its own row with a colour bar of how much of its cycle remains. On a Matrix panel: full-width draining colour bars. Optional seconds on a Matrix Gateway. | 1×6 |
 | **Time Since** 🌐⚡ | Elapsed time since a moment — days without incident, days since launch. Live seconds on a Matrix Gateway. | 3×10 |
-| **Public Holidays** 🌐🎛 | Upcoming holidays for your country and province/state — ten years bundled, works offline. Four layers, each switchable: public holidays, religious observances by tradition, curated cultural traditions per language-region, and a fun-day-every-day novelty calendar. On a Matrix panel: a desk-calendar card per holiday. | 2×12 |
+| **Public Holidays** 🌐 | Upcoming holidays for your country and province/state — ten years bundled, works offline. Four layers, each switchable: public holidays, religious observances by tradition, curated cultural traditions per language-region, and a fun-day-every-day novelty calendar. On a Matrix panel: a desk-calendar card per holiday. | 2×12 |
 
 ## Weather & nature
 
@@ -137,6 +141,30 @@ speed and reveal order.
 
 *(Art Clock and Forecast Ribbon above are animations too — themed ones.)*
 
+## Every app has a Matrix-panel view
+
+Every functional app in the library is **dual-surface**: the same app, off one shared
+configuration, spells its text on a physical flap wall *and* draws a **rich panel view** on a
+[Matrix Gateway](Matrix-Gateway) — real graphics on black, laid out adaptively from a big
+256×64 panel down to 64×32. On a Matrix-panel display, each app's settings open with a
+**Show on Matrix panel** toggle at the top — on by default; flip it off to keep that app on
+flap-style text. (The toggle only appears on Matrix-panel displays — a flap wall always gets
+the flap view.)
+
+A sampler on a 128×64 panel:
+
+| | |
+|---|---|
+| ![Word Clock](mv-word-clock.png)<br>**Word Clock** | ![Moon Phase](mv-moon-phase.png)<br>**Moon Phase** |
+| ![Sun Times](mv-sun-times.png)<br>**Sun Times** | ![Tides](mv-tides.png)<br>**Tides** |
+| ![ISS Tracker](mv-iss.png)<br>**ISS Tracker** | ![Metro](mv-metro.png)<br>**Metro** |
+| ![Sports](mv-sports.png)<br>**Sports** | ![Stocks](mv-stocks.png)<br>**Stocks** |
+| ![Aurora Watch](mv-aurora.png)<br>**Aurora Watch** | ![News Headlines](mv-news-headlines.png)<br>**News Headlines** |
+
+The text-channel and quiz apps (jokes, quotes, fortunes …) render on the panel too, generically —
+large text beside a themed icon; see
+[Channels and quizzes on the panel](#channels-and-quizzes-on-the-panel).
+
 ## Matrix-panel canvas apps 🎨
 
 A [Matrix Gateway](Matrix-Gateway) can be driven as a raw LED **canvas** — arbitrary
@@ -155,8 +183,9 @@ Some of them on a 128×64 panel, with **New York**'s weather and time:
 | ![Public Holidays](canvas-holidays.png)<br>**Public Holidays** (panel view) | ![Stock Graph](canvas-stock-graph.png)<br>**Stock Graph** |
 | ![Image](canvas-image.png)<br>**Image** | |
 
-**World Clock**, **Countdown** and **Public Holidays** are **dual-view** — they draw these rich panel
-views *and* run as ordinary text apps on a physical flap wall (see [Dual-view apps](#dual-view-apps)).
+**World Clock**, **Countdown** and **Public Holidays** aren't canvas-only — like every functional
+app they're **dual-surface**, and these are simply their panel views (see
+[Every app has a Matrix-panel view](#every-app-has-a-matrix-panel-view)).
 
 | App | What it shows |
 |---|---|
@@ -174,26 +203,13 @@ views *and* run as ordinary text apps on a physical flap wall (see [Dual-view ap
 | **HA Dashboard** 🎨 | Your Home Assistant entity states as a grid of coloured cards on the panel — icon, value and a threshold colour. The panel counterpart of the flap **Home Assistant** app. |
 | **Aquarium** 🎨 | An animated reef — fish drift and dart across the panel. Purely decorative. |
 
-### Dual-view apps
-
-A **dual-view** app isn't panel-only: it's an ordinary app that runs on the flaps **and** draws a rich
-Matrix-panel view, off one shared configuration. On a flap wall you get its text; on a Matrix wall you
-get the drawn view — chosen by a **Show on Matrix panel (rich view)** toggle in its settings (on by
-default on a panel, greyed out on a flap-only wall). In the App Library they carry a small
-**split-flap-plus-panel** badge.
-
-| App | Its panel view |
-|---|---|
-| **Public Holidays** 🎛 | Each upcoming holiday as a **desk-calendar card** — a red month band over a big day numeral — with the holiday name and a countdown beside it, sliding through what's ahead. Compact panels drop to a date strip over the name. |
-| **Countdown** 🎛 | The countdown as **full-width colour bars** — days, hours, minutes, seconds — each drained by how much of its own cycle is left, the numbers **inside** the bar; rotating through your active countdowns. |
-| **World Clock** 🎛 | Several cities at once, each on its own dark, high-contrast row with the city read in full, tinted and stripe-cued **warm for day, cool for night**. |
-
 ### Channels and quizzes on the panel
 
 A **channel** or **quiz** app (jokes, quotes, fortunes …) normally shows as text on the flaps, but
-on a Matrix panel it can render as **large text beside a themed icon** instead. Each such app has a
-**Show on Matrix panel (art + text)** toggle in its settings — on by default on a panel, greyed out
-on a flap-only wall — and names its icon with the manifest's `canvas_art` field (a clapperboard for
+on a Matrix panel it can render as **large text beside a themed icon** instead. On a Matrix-panel
+display each such app's settings open with a **Show on Matrix panel (art + text)** toggle at the
+top — on by default; the toggle doesn't appear on a flap wall — and the app names its icon with the
+manifest's `canvas_art` field (a clapperboard for
 Movie Quotes, a moon for Good Night, the 🥠 for the fortune cookies, and so on). A **quiz** shows its
 two screens in turn: the question, then — after the page delay — the answer.
 

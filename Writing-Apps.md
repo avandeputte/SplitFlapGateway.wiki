@@ -789,16 +789,20 @@ def fetch_matrix(settings, canvas, i18n=None):
     return 5.0
 ```
 
-A **"Show on Matrix panel"** toggle is added to the app's settings automatically — **on by default**
-on a wall with a panel, **greyed out** on a flap-only wall. On a panel with the toggle on the engine
+A **"Show on Matrix panel"** toggle is added to the app's settings automatically, at the **top** of
+the form. It appears **only on a Matrix-panel display** — a flap-only wall never sees it — and is
+**on by default**. On a panel with the toggle on the engine
 calls `fetch_matrix`; otherwise (a flap wall, or the toggle off) it calls `fetch` and shows the pages.
 In the app library and pickers a dual-surface app carries a **split-flap-plus-panel badge**.
 
-The bundled **Public Holidays**, **Countdown** and **World Clock** are dual-surface: Holidays draws a
+**Nearly every bundled functional app is dual-surface** — Weather, Stocks, Word Clock, Tides, ISS
+Tracker, the lot — so almost any `apps/*/app.py` in the tree is a working template with a `fetch`
+and a `fetch_matrix` side by side. The canonical reads remain **Public Holidays**, **Countdown**
+and **World Clock**: Holidays draws a
 desk-calendar card (month band + big day number) with the holiday beside it; Countdown draws
 full-width draining colour bars; World Clock draws one lit day/night row per city — each falling back
-to its flap text on a reel wall. Read `apps/holidays`, `apps/countdown` and `apps/world_clock` as
-templates (each keeps its `fetch` and `fetch_matrix` side by side, sharing helpers below them).
+to its flap text on a reel wall. Read `apps/holidays`, `apps/countdown` and `apps/world_clock` first
+(each keeps its `fetch` and `fetch_matrix` side by side, sharing helpers below them).
 
 > Keep the two views agreeing on **what** they show — e.g. rotate over the same items in the same
 > order. The bundled dual-surface apps share one data path (`_upcoming`, the same slot enumeration) so
@@ -812,9 +816,9 @@ beside a themed icon**, on black. Two things opt an app in:
 
 - **`canvas_art`** in the manifest names the icon (§2): `sun`, `moon`, `cookie`, `quote`, `mug`,
   `saber`, `clapperboard`, `grin`, `bubble`, `eightball`, `column`, `bolt`, `shower`.
-- A **"Show on Matrix panel (art + text)"** toggle is added to the app's settings automatically. It
-  is **on by default** on a wall with a panel and **greyed out** on a flap-only wall. Turn it off to
-  keep the app on plain firmware text.
+- A **"Show on Matrix panel (art + text)"** toggle is added to the app's settings automatically, at
+  the top of the form. It appears **only on a Matrix-panel display** and is **on by default**. Turn
+  it off to keep the app on plain firmware text.
 
 A **quiz** renders its two screens in turn — the question, then the answer — the same reveal it shows
 on the flaps. No code is involved; the engine wraps the text and draws the icon. This is how **Movie
