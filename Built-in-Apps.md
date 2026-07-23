@@ -34,7 +34,7 @@ more: **every functional app below is dual-surface** — it runs on the flaps
 | **World Clock** 🌐⚡ | Time zones side by side. On a Matrix panel: one lit day/night row per city. | 1×10 |
 | **Word Clock** 🌐 | The time as a written phrase — "QUARTER PAST NINE". | 3×12 |
 | **Art Clock** 🎞 | The time drawn in colour art. | 3×15 |
-| **Dashboard** 🌐 | Time + weather on one screen. On a tall wall (5+ rows) it drops both onto one dense page that spreads to the edges, instead of two sparse pages. | 3×12 |
+| **Dashboard** 🌐 | Time + weather on one screen. On a tall wall (5+ rows) it drops both onto one dense page that spreads to the edges, instead of two sparse pages. On a Matrix panel: the full overview card — big clock, date, weather column, seconds sweep. | 3×12 |
 | **Calendar** 🌐 | Your next events from iCal feeds (Google, Apple, …), recurring events included. | 2×12 |
 | **Countdown** 🌐⚡ | A timer to a moment you pick (up to five at once). On walls five rows or taller, each unit gets its own row with a colour bar of how much of its cycle remains. On a Matrix panel: full-width draining colour bars. Optional seconds on a Matrix Gateway. | 1×6 |
 | **Time Since** 🌐⚡ | Elapsed time since a moment — days without incident, days since launch. Live seconds on a Matrix Gateway. | 3×10 |
@@ -78,6 +78,12 @@ more: **every functional app below is dual-surface** — it runs on the flaps
 | **Sports** 🌐⚡ | Scores & schedules for the teams you follow. | 1×8 |
 | **Formula 1** 🌐 | The next Grand Prix & championship leader. | 2×12 |
 | **Metro** 🌐⚡ | MBTA arrivals for your stop. | 1×10 |
+
+## Smart home
+
+| App | What it shows | Min grid |
+|---|---|---|
+| **Home Assistant** | Your Home Assistant entity states, one row per entity — renamed, reordered and thresholded as you choose, with a green / amber / red colour flap for on-states and numeric bands. Automatic in the add-on; standalone Docker sets `COMPANION_HA_URL` + `COMPANION_HA_TOKEN`. On a Matrix panel: a grid of entity cards with device icons. | 1×12 |
 
 ## News & learning
 
@@ -158,7 +164,7 @@ A sampler on a 128×64 panel:
 | ![Word Clock](mv-word-clock.png)<br>**Word Clock** | ![Moon Phase](mv-moon-phase.png)<br>**Moon Phase** |
 | ![Sun Times](mv-sun-times.png)<br>**Sun Times** | ![Tides](mv-tides.png)<br>**Tides** |
 | ![ISS Tracker](mv-iss.png)<br>**ISS Tracker** | ![Metro](mv-metro.png)<br>**Metro** |
-| ![Sports](mv-sports.png)<br>**Sports** | ![Stocks](mv-stocks.png)<br>**Stocks** |
+| ![Sports](mv-sports.png)<br>**Sports** | ![Dashboard](mv-dashboard.png)<br>**Dashboard** |
 | ![Aurora Watch](mv-aurora.png)<br>**Aurora Watch** | ![News Headlines](mv-news-headlines.png)<br>**News Headlines** |
 
 The text-channel and quiz apps (jokes, quotes, fortunes …) render on the panel too, generically —
@@ -178,10 +184,9 @@ Some of them on a 128×64 panel, with **New York**'s weather and time:
 | | |
 |---|---|
 | ![Lumina Clock](canvas-lumina-clock.png)<br>**Lumina Clock** | ![Weather Sky](canvas-weather-sky.png)<br>**Weather Sky** |
-| ![Overview](canvas-overview.png)<br>**Overview** | ![World Clock](canvas-world-time.png)<br>**World Clock** (panel view) |
-| ![Date Card](canvas-date-card.png)<br>**Date Card** | ![Countdown](canvas-countdown-bars.png)<br>**Countdown** (panel view) |
-| ![Public Holidays](canvas-holidays.png)<br>**Public Holidays** (panel view) | ![Stock Graph](canvas-stock-graph.png)<br>**Stock Graph** |
-| ![Image](canvas-image.png)<br>**Image** | |
+| ![World Clock](canvas-world-time.png)<br>**World Clock** (panel view) | ![Date Card](canvas-date-card.png)<br>**Date Card** |
+| ![Countdown](canvas-countdown-bars.png)<br>**Countdown** (panel view) | ![Public Holidays](canvas-holidays.png)<br>**Public Holidays** (panel view) |
+| ![Stock Graph](canvas-stock-graph.png)<br>**Stock Graph** | ![Image](canvas-image.png)<br>**Image** |
 
 **World Clock**, **Countdown** and **Public Holidays** aren't canvas-only — like every functional
 app they're **dual-surface**, and these are simply their panel views (see
@@ -194,13 +199,11 @@ app they're **dual-surface**, and these are simply their panel views (see
 | **Ticker** 🎨 | A line of text scrolling across the panel, rendered on-device — a message you type, or a live news / RSS feed. |
 | **Lumina Clock** 🎨 | The time as luminous colour — big **anti-aliased** digits filling the panel, in four treatments: **Glow** (a light-to-colour gradient with a soft halo), **Aurora** (colour flowing through the numerals), **Neon** (a bright tube-glow) and **Minimal**. Curated palettes (Amber / Ice / Mint / Duotone / Daylight, never pink), 12h/24h, a smooth seconds bar. The canvas evolution of the flap **Art Clock**. |
 | **Image** 🎨 | Mirrors a picture onto the panel as a full-colour frame — fit or fill. Leave the URL blank for a colour demo. |
-| **Overview** 🎨 | A drawn dashboard that fills a big Matrix panel — a large clock and the date on the left, a weather column on the right (temperature, condition, high/low, feels-like, humidity, wind) with a day/night sun or moon, and a seconds sweep. Degrades gracefully to a clock + a line of weather on a small panel. |
 | **Weather Sky** 🎨 | The weather as a colourful scene — a sky whose colour is the hour *and* the conditions (deep-blue nights with a glowing moon and coloured stars, warm dawn and dusk, greying over for cloud and rain), a glowing sun or moon, drifting cloud, falling rain or snow — with the temperature, the condition, and today's high/low. On a **big panel** it opens up into a full info panel — feels-like, humidity, wind and a three-day forecast strip. Shares the same live source and location as the ordinary **Weather** app. |
 | **Date Card** 🎨 | A big typographic date — the day numeral, weekday, month and year, with a year-progress bar and a whisper of the weekday's colour. On a **big panel** it adds a facts column: the ISO week, the day of the year, and how many days of the year remain. |
 | **Stock Graph** 🎨 | A live quote — an index or ticker — in big bold type over its own price chart, green when up and red when down, with the day's percentage and a faint previous-close baseline. One symbol, or a rotating watchlist (a market board). Range 1D…1Y. Prices from the same source as the flap **Stocks**. |
 | **Weather Panel** 🎨 | Current conditions on a black panel — a condition icon, a colour-graded temperature, feels-like / humidity / wind, and a tall three-day forecast strip with big icons. Shares the live source and location of **Weather**. |
 | **Scoreboard** 🎨 | Live and upcoming games with team logos and scores, cycling one matchup at a time. Uses the same team / league picker as the flap **Sports**. |
-| **HA Dashboard** 🎨 | Your Home Assistant entity states as a grid of coloured cards on the panel — icon, value and a threshold colour. The panel counterpart of the flap **Home Assistant** app. |
 | **Aquarium** 🎨 | An animated reef — fish drift and dart across the panel. Purely decorative. |
 
 ### Channels and quizzes on the panel

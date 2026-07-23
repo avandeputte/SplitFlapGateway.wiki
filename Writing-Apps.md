@@ -733,9 +733,9 @@ def fetch_matrix(settings, canvas):
 ```
 
 The built-in **Lumina Clock**, **Weather Sky**, **Date Card**, **Stock Graph**, and the panel views
-of **Countdown** and **World Clock** are all built this way — worth reading for layout,
+of **Dashboard**, **Countdown** and **World Clock** are all built this way — worth reading for layout,
 animation-by-frame, and fitting type to the panel size. (The op-drawing apps — **Weather Panel**, **Scoreboard**,
-**HA Dashboard** and **Aquarium** — use the `canvas.text`/`rect`/`sprite` ops above instead.)
+**Aquarium** and the **Home Assistant** panel view — use the `canvas.text`/`rect`/`sprite` ops above instead.)
 `import PIL` **inside** `fetch`, never at module top: the module still has to load where Pillow
 isn't installed.
 
@@ -762,11 +762,12 @@ offered there — so `fetch_matrix` is only ever called with a real `canvas`. No
 is needed; a matrix app has no `fetch` at all.
 
 The built-in matrix apps — **Effects**, **Image**, **Animation**, **Ticker**, **Lumina Clock**,
-**Weather Sky**, **Overview**, **Date Card**, **Stock Graph**, **Weather Panel**, **Scoreboard**,
-**HA Dashboard** and **Aquarium** — are worth reading as templates
+**Weather Sky**, **Date Card**, **Stock Graph**, **Weather Panel**, **Scoreboard**
+and **Aquarium** — are worth reading as templates
 (e.g. `apps/effects`, `apps/canvas-image`, `apps/canvas-art-clock`, `apps/canvas-weather`,
-`apps/canvas-overview`, `apps/canvas-date`, `apps/canvas-stock-graph`, `apps/canvas-weather-panel`,
-`apps/canvas-scoreboard`, `apps/canvas-dashboard`, `apps/canvas-aquarium`). The raw panel API they sit
+`apps/canvas-date`, `apps/canvas-stock-graph`, `apps/canvas-weather-panel`,
+`apps/canvas-scoreboard`, `apps/canvas-aquarium`; for drawing with ops + a sprite atlas, the
+matrix section of the dual-surface `apps/entity-board` is the template). The raw panel API they sit
 on is the firmware's **Canvas** endpoints — see the **[Canvas API](Canvas)** page for the full
 reference (and the firmware's `openapi.yaml`, the **Canvas** tag, for the machine-readable spec).
 
