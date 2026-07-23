@@ -90,8 +90,7 @@ functional example:
 | `min_rows` / `min_cols` | number | no | Hide/disable the app unless the grid is at least this size. |
 | `min_modules` | number | no | Require this many modules **total**, any shape (e.g. `45` works on 1×45 or 3×15). |
 | `animation` | bool | no | Marks the app as an animation (see §6). Also inferred when the id starts with `anim_`. |
-| `surface` | `"flap"` \| `"canvas"` | no | `"canvas"` marks a **canvas app** — it DRAWS on a Matrix panel instead of returning flap pages (see §7). Default `"flap"`. |
-| `canvas_view` | bool | no | For a `functional` app (leave `surface` as `flap`): marks it **dual-view** — it returns flap pages *and* draws a rich Matrix-panel view, chosen by an auto-added "Show on Matrix panel (rich view)" toggle. Your `fetch()` branches on `canvas` (see §7). |
+| `surfaces` | array | no | Which displays the app renders on: `["flap"]` (default), `["matrix"]`, or `["flap","matrix"]`. It renders each with a matching entry point — `fetch()` for flaps, `fetch_matrix()` for a Matrix panel (see §7). A channel/quiz's matrix surface is drawn generically. |
 | `canvas_art` | string | no | For a **channel / quiz** app: the icon motif drawn beside its text when it renders on a Matrix panel (see §7). One of `sun`, `moon`, `cookie`, `quote`, `mug`, `saber`, `clapperboard`, `grin`, `bubble`, `eightball`, `column`, `bolt`, `shower`. Default `quote`. |
 | `skip_rotation_wait` | bool | no | Advance pages without waiting for the flaps' mechanical settle (snappier multi-page apps). |
 | `i18n` | bool | no | Marks the app as localized (a 🌐 badge on its tile). See §4 — set it once your app adapts to the global **Language**. |
@@ -617,36 +616,43 @@ form a scrolling rainbow. `refresh_interval: 0` keeps frames regenerating.
 
 ---
 
-## 7. Canvas apps — drawing on a Matrix panel
+## 7. Matrix apps — drawing on a Matrix panel
 
 Everything so far returns **pages** — strings laid across a grid of flaps. A **Matrix
 Gateway** (whose modules are drawn, not mechanical — see [Matrix Gateway](Matrix-Gateway)) can
 do something a flap wall physically cannot: hand you its LED panel as a plain framebuffer and
-let you draw **anything** on it, pixel by pixel, free of the module grid. An app that does this
-is a **canvas app** — a different kind of app, because it *draws* instead of returning pages.
+let you draw **anything** on it, pixel by pixel, free of the module grid.
 
-Mark one with `"surface": "canvas"` in the manifest:
+An app declares which displays it renders on with the manifest's **`surfaces`** array, and
+provides a matching **entry point** for each:
+
+| `surfaces` | renders with | example |
+|---|---|---|
+| `["flap"]` *(default)* | `fetch()` → pages | every app in §1–6 |
+| `["matrix"]` | `fetch_matrix()` → draws | Lumina Clock, Weather Sky, Image |
+| `["flap", "matrix"]` | **both** | Countdown, World Clock, Public Holidays (§ Dual-surface) |
+
+A **matrix app** (surface `"matrix"`) draws instead of returning pages:
 
 ```json
 { "name": "Lumina Clock", "icon": "🕰️", "type": "functional",
-  "surface": "canvas", "refresh_interval": 1, "loop_delay": 1,
+  "surfaces": ["matrix"], "refresh_interval": 1, "loop_delay": 1,
   "category": "time" }
 ```
 
-`surface: canvas` changes how the engine runs the app. Instead of fetching pages and rotating
-them, it **takes the panel over** from the reel wall, runs your `fetch()` on a timer to draw a
+For a matrix surface the engine runs the app differently: instead of fetching pages and rotating
+them, it **takes the panel over** from the reel wall, runs your `fetch_matrix()` on a timer to draw a
 frame, and **hands the panel back** the moment you switch to another app — so the wall returns
 to its flaps with nothing left stranded on the LEDs.
 
-### The `canvas` helper
+### `fetch_matrix` and the `canvas` surface
 
-A canvas app declares a `canvas` parameter, exactly the way it would `i18n` or `caps` — an
-opt-in helper, matched by name:
+`fetch_matrix(settings, canvas, **helpers)` gets the drawing **`canvas`** as its second argument
+(always a real surface — it's only called on a Matrix panel), then the same injected helpers as
+`fetch` by name (`i18n`, `caps`, `get_weather`, …):
 
 ```python
-def fetch(settings, format_lines, get_rows, get_cols, canvas=None):
-    if canvas is None:
-        return None                         # not a canvas wall — see below
+def fetch_matrix(settings, canvas):
     canvas.clear()                          # start from black
     canvas.rect(0, 0, canvas.width, canvas.height, color=(0, 40, 80), fill=True)
     canvas.text(4, 2, "HELLO", color="yellow", size=13)
@@ -717,9 +723,7 @@ them:
 - **`canvas.vgrad(top, bottom)`** — a panel-sized vertical-gradient image (a sky, a backdrop).
 
 ```python
-def fetch(settings, format_lines, get_rows, get_cols, canvas=None):
-    if canvas is None:
-        return None
+def fetch_matrix(settings, canvas):
     from PIL import ImageDraw
     img = canvas.vgrad((10, 16, 44), (3, 5, 16))     # a night-sky backdrop
     d = ImageDraw.Draw(img)
@@ -728,16 +732,16 @@ def fetch(settings, format_lines, get_rows, get_cols, canvas=None):
     return 0.2
 ```
 
-The built-in **Lumina Clock**, **Weather Sky**, **Date Card**, **World Time**, **Countdown Bars**
-and **Stock Graph** are all built this way — worth reading for layout, animation-by-frame, and
-fitting type to the panel size. (The op-drawing apps — **Weather Panel**, **Scoreboard**,
+The built-in **Lumina Clock**, **Weather Sky**, **Date Card**, **Stock Graph**, and the panel views
+of **Countdown** and **World Clock** are all built this way — worth reading for layout,
+animation-by-frame, and fitting type to the panel size. (The op-drawing apps — **Weather Panel**, **Scoreboard**,
 **HA Dashboard** and **Aquarium** — use the `canvas.text`/`rect`/`sprite` ops above instead.)
 `import PIL` **inside** `fetch`, never at module top: the module still has to load where Pillow
 isn't installed.
 
 ### When to redraw — the return value
 
-A canvas app's `fetch()` has nothing to return as content: the drawing *is* the output. Its
+A matrix app's `fetch_matrix()` has nothing to return as content: the drawing *is* the output. Its
 return value is instead a hint about **when to run it again** — a **number** is the seconds to
 hold the current frame before the engine redraws; `None` (or anything non-numeric) falls back
 to the manifest's `loop_delay`. A clock returns a fraction of a second and redraws so the time
@@ -750,21 +754,14 @@ next minute, the next local midnight) rather than a small constant. The engine s
 the panel stays quiet and identical frames aren't re-sent over WiFi. The bundled **Date Card** holds
 until midnight; the **World Clock** panel view holds until the next minute.
 
-### It is `None` on a physical wall
+### Matrix-only apps are gated off a flap wall
 
-A physical split-flap wall has no framebuffer, so there is nothing to draw on — and there the
-helper is `None`. That cuts two ways:
+A physical split-flap wall has no framebuffer, so a **matrix-only** app (`surfaces: ["matrix"]`) has
+nothing to draw on. The engine **gates** it: it refuses to start on a wall with no panel and isn't
+offered there — so `fetch_matrix` is only ever called with a real `canvas`. No `canvas is None` guard
+is needed; a matrix app has no `fetch` at all.
 
-- A **pure** canvas app (`surface: canvas`) is **gated**: the engine refuses to start it on a
-  wall with no panel, so it never runs there. The opening `if canvas is None: return None`
-  guard is belt-and-braces — in practice the app simply isn't offered on a flap wall.
-- An ordinary **flap app** may *also* declare `canvas` — either to **enrich itself** (draw something
-  extra when `canvas` is truthy, still returning its flap pages), or to offer a full alternative
-  **dual-view** rendering (see [Dual-view apps](#dual-view-apps--one-app-both-surfaces) below).
-  Because `canvas` defaults to `None`, such an app stays drop-in on any wall (and on stock
-  splitflap-os, which injects nothing).
-
-The built-in canvas apps — **Effects**, **Image**, **Animation**, **Ticker**, **Lumina Clock**,
+The built-in matrix apps — **Effects**, **Image**, **Animation**, **Ticker**, **Lumina Clock**,
 **Weather Sky**, **Overview**, **Date Card**, **Stock Graph**, **Weather Panel**, **Scoreboard**,
 **HA Dashboard** and **Aquarium** — are worth reading as templates
 (e.g. `apps/effects`, `apps/canvas-image`, `apps/canvas-art-clock`, `apps/canvas-weather`,
@@ -773,46 +770,39 @@ The built-in canvas apps — **Effects**, **Image**, **Animation**, **Ticker**, 
 on is the firmware's **Canvas** endpoints — see the **[Canvas API](Canvas)** page for the full
 reference (and the firmware's `openapi.yaml`, the **Canvas** tag, for the machine-readable spec).
 
-### Dual-view apps — one app, both surfaces
+### Dual-surface apps — one app, flaps *and* a panel
 
-A **pure** canvas app (`surface: canvas`) runs *only* on a Matrix panel. But an ordinary functional
-app can ship **both** a split-flap view **and** a rich panel view, and let the display decide which to
-show. That's a **dual-view** app — the same app on the flap wall in your hallway spells the words, and
-on the Matrix panel in your office draws them in pixels.
+An app can ship **both** a split-flap view **and** a rich panel view, and let the display decide which
+to show. That's a **dual-surface** app (`surfaces: ["flap", "matrix"]`) — the same app spells the
+words on the flap wall in your hallway and draws them in pixels on the Matrix panel in your office.
 
-Two things make an app dual-view:
-
-- **`"canvas_view": true`** in the manifest (a normal `functional` app — *not* `surface: canvas`).
-- Your `fetch()` takes the `canvas` argument and **branches** on it: draw the panel view and return a
-  hold when `canvas` is present, return your flap pages when it is `None`.
+There's no branching and no `canvas`-is-None dance: you write **two functions**, one per surface.
 
 ```python
-def fetch(settings, format_lines, get_rows, get_cols, canvas=None, i18n=None):
-    if canvas is not None:
-        # ... draw with the canvas helper (Pillow / ops) ...
-        canvas.frame(img)
-        return 5.0                     # a canvas hold (seconds), as any canvas app returns
-    # no panel here (a flap wall, or the toggle is off) → return flap pages
+def fetch(settings, format_lines, get_rows, get_cols, i18n=None):
+    # the flap view — return pages, exactly like any §1–6 app
     return [format_lines("…", "…")]
+
+def fetch_matrix(settings, canvas, i18n=None):
+    # the panel view — draw with the canvas surface, return a hold
+    canvas.frame(img)
+    return 5.0
 ```
 
-A **"Show on Matrix panel (rich view)"** toggle is added to the app's settings automatically — **on by
-default** on a wall with a panel, **greyed out** on a flap-only wall. Turn it off to keep the app on
-plain firmware text even on a panel. The engine handles the rest: with the toggle on and a panel
-present it drives your app through the canvas loop (so `canvas` is a real surface); otherwise it calls
-you the ordinary way (`canvas` is `None`) and shows your pages. In the app library and pickers a
-dual-view app carries a **split-flap-plus-panel badge** so its two-surface nature reads at a glance.
+A **"Show on Matrix panel"** toggle is added to the app's settings automatically — **on by default**
+on a wall with a panel, **greyed out** on a flap-only wall. On a panel with the toggle on the engine
+calls `fetch_matrix`; otherwise (a flap wall, or the toggle off) it calls `fetch` and shows the pages.
+In the app library and pickers a dual-surface app carries a **split-flap-plus-panel badge**.
 
-The bundled **Public Holidays**, **Countdown** and **World Clock** apps are dual-view: Holidays draws a
+The bundled **Public Holidays**, **Countdown** and **World Clock** are dual-surface: Holidays draws a
 desk-calendar card (month band + big day number) with the holiday beside it; Countdown draws
 full-width draining colour bars; World Clock draws one lit day/night row per city — each falling back
 to its flap text on a reel wall. Read `apps/holidays`, `apps/countdown` and `apps/world_clock` as
-templates (each keeps its canvas rendering in module-level `_render_canvas` / `_cv_*` helpers, with the
-flap `fetch` untouched above them).
+templates (each keeps its `fetch` and `fetch_matrix` side by side, sharing helpers below them).
 
 > Keep the two views agreeing on **what** they show — e.g. rotate over the same items in the same
-> order. The bundled dual-view apps share one data path (`_upcoming`, the same slot enumeration) so a
-> wall and a panel showing the same app never disagree.
+> order. The bundled dual-surface apps share one data path (`_upcoming`, the same slot enumeration) so
+> a wall and a panel showing the same app never disagree.
 
 ### Channels and quizzes on the panel
 
@@ -1128,6 +1118,7 @@ wall carries, ask `caps.can_show(ch)` — never reach into the host's internals.
 
 - [ ] Folder `apps/<id>/` with a valid `manifest.json` (`name` + `type`).
 - [ ] Functional: `app.py` defines `fetch(settings, format_lines, get_rows, get_cols)` returning a **list of pages**; each page from `format_lines(...)`.
+- [ ] `surfaces` in the manifest matches the code: `["flap"]` → `fetch`; `["matrix"]` → `fetch_matrix(settings, canvas)`; both → both functions (see §7). Omit `surfaces` for a flap-only app.
 - [ ] Channel: `data.json` with a `groups` list of **raw text** (the engine wraps and paginates it — don't pre-split lines). The legacy `pages` shape still loads.
 - [ ] Quiz (`type: "quiz"`): `data.json` `groups` where every entry is a `[question, answer]` pair.
 - [ ] Read grid size with `get_rows()/get_cols()` and lay out for at least a couple of shapes; set `min_rows`/`min_cols`/`min_modules` if it needs a minimum.
