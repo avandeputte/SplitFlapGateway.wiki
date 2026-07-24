@@ -62,7 +62,7 @@ and we make no guarantees of it.
   resolution, including any global keys apps read (e.g. `currency_symbol`).
 - **Optional `caps` argument** — like `i18n` and `get_location`, injected by parameter name
   and only when the app asks for it. It reports what the wall can show (`lowercase`,
-  `pictographs`, `named_colours`, `instant`), so an app can offer `↑` where the wall has a real arrow
+  `pictographs`, `named_colors`, `instant`), so an app can offer `↑` where the wall has a real arrow
   and `HIGH` where it does not. Additive and defaulted to `None`, so an app that uses it
   still runs on stock splitflap-os — where `None` correctly means "a plain reel".
 - **Triggers** — `trigger(settings, conditions) -> bool` on a

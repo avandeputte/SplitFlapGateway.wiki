@@ -39,7 +39,7 @@ configured from the Configuration tab (no environment variables, no command line
    but **both publish host port 8000, so only one can run at a time** — the second to start
    fails to bind. (To truly run both, remap the port on one: the App's Configuration tab →
    Network.)
-4. **Install.** It downloads a prebuilt multi-arch image (`amd64`, `aarch64`, `armv7`) —
+4. **Install.** It downloads a prebuilt multi-arch image (`amd64`, `aarch64`) —
    there's no local build, so it's quick.
 5. Open the **Configuration** tab and set **`gateway_url`** — the gateway's address, e.g.
    `http://192.168.1.42`. **Use the IP**, not the `.local` name: the App runs in a

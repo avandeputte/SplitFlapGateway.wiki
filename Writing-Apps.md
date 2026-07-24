@@ -324,7 +324,7 @@ on boot and on every resync, and this is its answer:
 |---|---|
 | `lowercase` | it has lowercase flaps |
 | `pictographs` | it has the fourteen extra flaps |
-| `named_colours` | colours are named, not spelled with `r/o/y/g/b/p/w` |
+| `named_colors` | colors are named, not spelled with `r/o/y/g/b/p/w` |
 | `instant` | **are sub-second updates honest here?** `True` on a drawn wall (a cell is a repaint); `False` where mechanical flaps must physically finish a move. Gate any ticking display — a seconds field, a fast bar — on this. Use `getattr(caps, 'instant', False)` so the app still runs on stock splitflap-os. |
 | `can_show(ch)` | **can every module on this wall show this exact character?** |
 | `charset` | every character it can show (the intersection across its modules) |
@@ -693,7 +693,7 @@ operation and sends **immediately**, without waiting for `show()`:
   `matrix`, `flip-o-rama`, `clock` and `life`, whichever the wall advertises; optional `hue`
   (0–255) and `density` (1–100) tune the effects that support them (`canvas.effect_params` lists
   which). `canvas.effect("none")` hands the panel back to the wall. This is the smooth way to
-  animate: pushing frames over HTTP tops out near 8 fps, while an on-device effect is limited only
+  animate: pushing frames over HTTP sustains ~40 fps since fw 3.0.1 (near 8 fps before), while an on-device effect is limited only
   by the panel.
 - **`canvas.frame(image)`** — push a **full raw frame**. Pass a PIL image (it's resized and
   converted to the panel) or raw bytes already sized for it. This is how the **Image** app

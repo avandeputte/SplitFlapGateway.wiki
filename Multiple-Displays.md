@@ -66,8 +66,10 @@ existing automations breaking the day you hang a second wall.
 
 ## Where the settings live
 
-Each display's settings are stored **on its own gateway**, not on the companion. The companion
-holds no configuration of its own that could be lost.
+Each display's settings are **mirrored to its own gateway** (the companion's local file is
+the primary copy, synced on every change — the default `mirror` store), so a rebuilt
+companion recovers every display's settings from its wall. The one thing that lives only on
+the companion is custom apps you uploaded — keep `<data_dir>/apps/` if you sideload.
 
 That is a deliberate constraint and it is worth understanding, because it is what makes the
 next paragraph true: if the machine running the companion dies, you can rebuild it, point it at

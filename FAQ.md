@@ -78,7 +78,7 @@ the companion. It speaks the real Vestaboard Local API, so `ha-vestaboard` and f
 unchanged.
 
 **Can Claude / an LLM drive the display?**
-Yes — turn on the companion's [MCP server](MCP-Server). It exposes eleven tools (read the
+Yes — turn on the companion's [MCP server](MCP-Server). It exposes twelve tools (read the
 board, show a message with a timed revert, run apps and playlists, change app settings), so a
 model can look at the wall before it writes to it.
 
