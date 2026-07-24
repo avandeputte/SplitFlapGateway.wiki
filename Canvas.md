@@ -8,7 +8,7 @@ at all, so **this is the one place a Matrix wall does something the hardware it 
 cannot** — and every endpoint on this page is Matrix-only.
 
 You rarely drive this by hand: the [Companion](Companion) exposes all of it through **canvas apps**
-(see [Built-in Apps](Built-in-Apps#canvas-apps-matrix-panel-only) and
+(see [Built-in Apps](Built-in-Apps#matrix-panel-only-apps) and
 [Writing Apps §7](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel)). This page is the
 integrator's reference; the machine-readable contract is the **Canvas** tag of the Matrix Gateway's
 [`openapi.yaml`](https://github.com/avandeputte/MatrixPortalGateway/blob/main/openapi.yaml).
