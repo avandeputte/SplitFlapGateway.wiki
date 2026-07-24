@@ -776,7 +776,7 @@ A sparkle effect.
 
 ## Weather
 
-Current conditions, a multi-day forecast with per-day sky words and color flaps, and AQI / UV / pollen. Keyless out of the box (Open-Meteo); WeatherAPI, QWeather or OpenWeather with a key.  
+Current conditions, a multi-day forecast with per-day sky words and color flaps, and AQI / UV / pollen. Keyless out of the box (Open-Meteo); WeatherAPI, QWeather or OpenWeather with a key. On a Matrix panel: the weather as a **living sky scene** (the merged Weather Sky) — a glowing sun by day or a moon and colored stars by night, drifting cloud, falling rain or snow — and on a big panel a full info column with feels-like, humidity, wind and a three-day forecast strip.  
 *🌐⚡ · min wall 1×8*
 
 | | |
@@ -785,13 +785,6 @@ Current conditions, a multi-day forecast with per-day sky words and color flaps,
 | ![Weather — Matrix 128 × 32](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r128x32/weather.png)<br>Matrix 128 × 32 | ![Weather — Matrix 64 × 32](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r64x32/weather.png)<br>Matrix 64 × 32 |
 | ![Weather — Flap wall 3 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-3x15/weather.png)<br>Flap wall 3 × 15 | ![Weather — Flap wall 5 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-5x15/weather.png)<br>Flap wall 5 × 15 |
 | ![Weather — Flap wall 2 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-2x15/weather.png)<br>Flap wall 2 × 15 |  |
-
-## Weather Sky
-
-*The* weather app for a Matrix panel: the weather as a colorful scene — a sky whose color is the hour *and* the conditions (deep-blue nights with a glowing moon and colored stars, warm dawn and dusk, graying over for cloud and rain), a glowing sun or moon, drifting cloud, falling rain or snow — with the temperature, the condition, and today's high/low. On a **big panel** it opens up into a full info panel — feels-like, humidity, wind and a full-width three-day forecast strip. Shares the same live source and location as the ordinary **Weather** app.  
-*🎨*
-
-![Weather Sky on a 128×64 panel](canvas-weather-sky.png)
 
 ## Wikipedia Today
 
