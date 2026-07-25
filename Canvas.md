@@ -333,6 +333,7 @@ is reduced to a few numbers on-device (`GET /api/canvas/audio` shows them); noth
 | `life` | Conway's Game of Life, cells coloured by age | tints the cells | seed % |
 | `spectrum` *(3.4)* | 16-band microphone spectrum analyzer, falling peak caps | rotates the bass→treble gradient | — |
 | `soundwall` *(3.4)* | The **flap wall itself** reacts: beats flip loudness-scaled splashes of cells to colour flaps picked by the dominant frequency; quiet settles it home. Genuine wall mode — the dashboard preview follows. | — | — |
+| `maze` *(3.4)* | Hunt-and-Kill maze generation, watched live: glowing carve trail, visible hunt sweep, animated dead-end-filling solve, golden solution path, repeat | wall/trail palette | — |
 
 `hue` is `0–255` around the colour wheel; `density` is `1–100`. **Omit a parameter and the effect
 keeps its own default.** A wall advertises
