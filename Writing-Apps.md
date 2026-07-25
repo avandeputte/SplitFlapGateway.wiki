@@ -687,12 +687,15 @@ the HTTP yourself.)
 Some content isn't worth plotting pixel by pixel. Two helpers stand apart — each is its own
 operation and sends **immediately**, without waiting for `show()`:
 
-- **`canvas.effect(name, speed=5, hue=None, density=None)`** — start an **on-device effect**. The
-  panel renders it *itself*, at its native frame rate, with nothing more on the network — the
-  companion names it once and stops. The names live in `canvas.effects` — `plasma`, `fire`,
-  `matrix`, `flip-o-rama`, `clock` and `life`, whichever the wall advertises; optional `hue`
-  (0–255) and `density` (1–100) tune the effects that support them (`canvas.effect_params` lists
-  which). `canvas.effect("none")` hands the panel back to the wall. This is the smooth way to
+- **`canvas.effect(name, speed=5, hue=None, density=None, params=None)`** — start an
+  **on-device effect**. The panel renders it *itself*, at its native frame rate, with nothing
+  more on the network — the companion names it once and stops. The names live in
+  `canvas.effects`, whichever the wall advertises. On firmware 3.4+ the wall also *describes*
+  each effect (`canvas.effect_defs`: per effect, exactly the params it consumes with types and
+  ranges) — pass those as `params={...}` and exactly they go on the wire. On older walls the
+  fixed knobs apply: optional `hue` (0–255) and `density` (1–100) tune the effects that support
+  them (`canvas.effect_params` lists which). `canvas.effect("none")` hands the panel back to
+  the wall. This is the smooth way to
   animate: pushing frames over HTTP sustains ~40 fps since fw 3.0.1 (near 8 fps before), while an on-device effect is limited only
   by the panel.
 - **`canvas.frame(image)`** — push a **full raw frame**. Pass a PIL image (it's resized and
@@ -707,7 +710,8 @@ even after the companion disconnects (the **Animation** app); and **`canvas.past
 **one rectangle** without resending the whole panel. See the `apps/canvas-*` sources for exact usage.
 
 `canvas.width` / `canvas.height` are the panel size in pixels; `canvas.effects` is the effect names
-this panel offers, `canvas.effect_params` the tunable knobs (`hue`, `density`), and `canvas.formats`
+this panel offers, `canvas.effect_defs` each effect's self-described params (fw 3.4+, empty
+before), `canvas.effect_params` the flat knob-name union (`hue`, `density`, `audio`), and `canvas.formats`
 its raw-frame pixel formats (`rgb888`, `rgb565`, and **`qoi`** — lossless compression the helper
 uses transparently).
 

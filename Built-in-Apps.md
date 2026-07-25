@@ -272,7 +272,7 @@ Recent significant earthquakes (USGS), color-coded by magnitude.
 
 ## Effects
 
-On-device panel effects — **plasma**, **fire**, **matrix** rain, **flip-o-rama**, **clock** and Conway's **Life** — rendered by the panel itself at its native frame rate, with nothing on the network. Optional **hue** and **density** knobs where the effect supports them; the picker shows exactly what the wall advertises.  
+On-device panel effects — **plasma**, **fire**, **matrix** rain, **flip-o-rama**, **clock**, Conway's **Life**, and on firmware 3.4+ the audio-reactive **spectrum** analyzer and **soundwall** — rendered by the panel itself at its native frame rate, with nothing on the network. One app per effect the wall advertises, and each app's knobs come from the wall's **own description** of that effect (fw 3.4 `effectDefs`): speed, hue, density, or an **Audio reactive** toggle, exactly where the effect supports them — a future firmware effect or option appears with no companion update.  
 *🎨🎞*
 
 *Matrix panel only — no screenshot yet.*
