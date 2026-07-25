@@ -80,6 +80,7 @@ accepted but ignored (a raw-body handler cannot read URL args); the length is au
 | `POST` | `/api/canvas/transition` | *(fw 2.1)* Configure a **crossfade / wipe / slide** for full-frame presents. |
 | `PUT` | `/api/canvas/rects` | *(fw 3.1)* **Multi-rect delta**: one binary body of N changed regions, drawn over the frame, presented once — 10–50× less traffic than full-frame re-sends (`canvas.rects` capability). |
 | `PUT` | `/api/canvas/stream` | *(fw 3.2)* **Persistent draw channel**: one long-lived connection carrying TLV draw records back-to-back — no per-frame round trip (`canvas.stream` capability). `GET` reports channel state. |
+| `GET` | `/api/canvas/audio` | *(fw 3.4)* Microphone features behind the audio effects: level / beat / 16-band spectrum, plus whether the ES7210 is present and capturing. Derived numbers only — no samples. |
 | `PUT` | `/api/canvas/atlas/<name>` | *(fw 3.1)* Upload a **named sprite tile sheet** for the ops `sprite` op. |
 | `GET` | `/api/canvas/atlas` | *(fw 3.1)* List the atlas library — resident + persisted sheets. |
 | `POST` | `/api/canvas/atlas/<name>/save` | *(fw 3.1)* Persist a sheet to flash (`/atlas/<name>.mpta`). |
@@ -311,11 +312,16 @@ fall back to the built-in face rather than erroring.
 
 ### `POST /api/canvas/effect` — on-device effects
 
-`{"type": "<name>", "speed": 1-10, "hue"?: 0-255, "density"?: 1-100}`. The effect is animated by the
-panel **itself** at its native rate with nothing on the network — pushing frames over HTTP tops out
-near 8 fps on fw ≤ 2.2 and ~40 fps since 3.0.1 (keep-alive + `TCP_NODELAY` + a fast fill
-path); an on-device effect is limited only by the panel. `"type":"none"` releases. Refused
-with `409` during Quiet Time. Reply `{ok, effect, speed, hue, density}`.
+`{"type": "<name>", "speed": 1-10, "hue"?: 0-255, "density"?: 1-100, "audio"?: bool}`. The effect
+is animated by the panel **itself** at its native rate with nothing on the network — pushing frames
+over HTTP tops out near 8 fps on fw ≤ 2.2 and ~40 fps since 3.0.1 (keep-alive + a fast fill path);
+an on-device effect is limited only by the panel. `"type":"none"` releases. Refused
+with `409` during Quiet Time. Reply `{ok, effect, speed, hue, density, audio}`.
+
+*(fw 3.4)* `"audio": true` makes `fire`/`matrix`/`plasma` follow the board's **dual
+microphones** — loudness drives intensity/tempo, beats add sparks/bursts/lurches. Only offered
+when capabilities carry the `audio` feature token (the ES7210 mic ADC answered at boot). Sound
+is reduced to a few numbers on-device (`GET /api/canvas/audio` shows them); nothing is recorded.
 
 | Effect | What it is | `hue` | `density` |
 |---|---|---|---|
@@ -325,6 +331,8 @@ with `409` during Quiet Time. Reply `{ok, effect, speed, hue, density}`.
 | `fliporama` | The whole board flips through random glyphs | — | churn rate |
 | `clock` | Big Orbitron `HH:MM` + date + a seconds bar | — | — |
 | `life` | Conway's Game of Life, cells coloured by age | tints the cells | seed % |
+| `spectrum` *(3.4)* | 16-band microphone spectrum analyzer, falling peak caps | rotates the bass→treble gradient | — |
+| `soundwall` *(3.4)* | The **flap wall itself** reacts: beats flip loudness-scaled splashes of cells to colour flaps picked by the dominant frequency; quiet settles it home. Genuine wall mode — the dashboard preview follows. | — | — |
 
 `hue` is `0–255` around the colour wheel; `density` is `1–100`. **Omit a parameter and the effect
 keeps its own default.** A wall advertises

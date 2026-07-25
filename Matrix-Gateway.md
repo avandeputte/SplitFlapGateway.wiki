@@ -32,7 +32,10 @@ character cell on the panel.
 > through the row blitter, and serves the dashboard pre-gzipped (54 KB → 17 KB on the wire). **v3.3.0** rebuilds
 > the Arduino core with WiFi/lwIP buffers in PSRAM — network traffic no longer competes with
 > the firmware for internal RAM, quadrupling the worst-case heap margin under load (certified:
-> 2 h adversarial soak, 0 reboots, 0 errors, 65 KB floor on the 256×64 board). v3.0 also
+> 2 h adversarial soak, 0 reboots, 0 errors, 65 KB floor on the 256×64 board). **v3.4.0** turns
+> the board's dual microphones into visuals: a `spectrum` analyzer effect, a `soundwall` mode where
+> the flap wall itself flips on beats, and an `"audio":true` option that makes fire/rain/plasma
+> react to the room — all on-device, nothing recorded. v3.0 also
 > **removed MQTT and Home Assistant support** from this gateway:
 > the companion is pure REST and the dashboard is SSE-pushed, so the broker connection
 > was pure weight on a RAM-tight board. (The physical SplitFlap Gateway keeps its full
