@@ -171,7 +171,10 @@ carry on forever. Drawn entirely with **on-device draw ops**: the chomper is a f
 (older walls get a circle-and-triangle fallback).  
 *🎨*
 
-*Matrix panel only — no screenshot yet.*
+| | |
+|---|---|
+| ![Chomper — Matrix 256 × 64](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r256x64/canvas-chomper.png)<br>Matrix 256 × 64 | ![Chomper — Matrix 128 × 64](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r128x64/canvas-chomper.png)<br>Matrix 128 × 64 |
+| ![Chomper — Matrix 128 × 32](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r128x32/canvas-chomper.png)<br>Matrix 128 × 32 | ![Chomper — Matrix 64 × 32](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r64x32/canvas-chomper.png)<br>Matrix 64 × 32 |
 
 ## Chuck Norris
 
