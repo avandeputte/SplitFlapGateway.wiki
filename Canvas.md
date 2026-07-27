@@ -9,19 +9,24 @@ cannot** — and every endpoint on this page is Matrix-only.
 
 You rarely drive this by hand: the [Companion](Companion) exposes all of it through **canvas apps**
 (see [Built-in Apps](Built-in-Apps#matrix-panel-only-apps) and
-[Writing Apps §7](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel)). This page is the
-integrator's reference; the machine-readable contract is the **Canvas** tag of the Matrix Gateway's
-[`openapi.yaml`](https://github.com/avandeputte/MatrixPortalGateway/blob/main/openapi.yaml).
+[Writing Matrix Apps](Writing-Matrix-Apps)). This page is the integrator's reference; the
+per-op detail lives in the [Canvas Ops Reference](Canvas-Ops-Reference); and the
+machine-readable contract is the **Canvas** tag of the gateway's own spec — **every wall
+serves it at `GET /openapi.yaml`** (fw 3.5, also discoverable via RFC 9727's
+`/.well-known/api-catalog`), so you always read the contract of the firmware you're
+actually talking to.
 
 ## How it behaves
 
-- **Takeover.** Pushing a frame, ops, an image, an animation, a ticker or an effect **stands the
-  reel renderer down** — the same way it does during an OTA — and the canvas owns every pixel.
+- **Takeover.** Pushing a frame, ops, an image, an animation, a ticker, an effect or an open
+  stream channel **stands the reel renderer down** — the same way it does during an OTA — and
+  the canvas owns every pixel. (One deliberate exception: the `soundwall` effect drives the
+  flap wall itself and leaves the reel renderer running.)
 - **Release.** `POST /api/canvas {"active":false}` (or `POST /api/canvas/effect {"type":"none"}`)
   repaints the wall from the modules' current state.
-- **Auto-reclaim.** Any split-flap command that changes the wall — a character, an index, a home,
-  whether it arrives over `/api/frames/*`, `/api/display/cells` or MQTT — **takes the panel back
-  automatically**, so sending content to the wall always shows it. **Quiet Time** reclaims it too.
+- **Auto-reclaim.** Any split-flap command that changes the wall — a character, an index, a
+  home, over `/api/frames/*` or `/api/display/cells` — **takes the panel back automatically**,
+  so sending content to the wall always shows it. **Quiet Time** reclaims it too.
 - **Nothing on screen is persisted.** A reboot always returns to the flaps — with two 2.1-era
   exceptions: animations and fonts **saved to the on-device library** survive as files, and a
   configured **boot animation** autoplays at power-on until the first display command supersedes
@@ -34,21 +39,35 @@ A client learns the whole surface from `GET /api/capabilities` (see
 none of these keys, so their presence *is* the signal that this is a Matrix wall:
 
 ```json
+"openapi": "/openapi.yaml",
 "canvas":  { "formats": ["rgb888","rgb565","qoi"], "width": 256, "height": 64,
-             "rect": true, "anim": true, "ticker": true, "readback": true,
+             "rect": true, "rects": true, "stream": true,
+             "anim": true, "ticker": true, "readback": true,
+             "atlas": { "named": true, "persist": true,
+                        "maxSheets": 16, "maxBytes": 4194304, "maxSheetBytes": 2097152 },
              "ops": ["clear","pixel","hline","vline","line","rect","circle","ellipse",
-                     "triangle","roundrect","gradient","polyline","text","image",
-                     "sprite","scroll","show"] },
-"effects": ["plasma","fire","matrix","fliporama","clock","life"],
-"effectParams": ["hue","density"]
+                     "triangle","roundrect","gradient","polyline","poly","arc","clip",
+                     "origin","text","textbox","image","sprite","scroll","show"] },
+"effects": ["plasma","fire","matrix","fliporama","clock","life",
+            "spectrum","soundwall","maze","ripple"],
+"effectParams": ["hue","density","audio"],
+"effectDefs": [ { "id": "fire", "name": "Fire",
+                  "params": [ { "key": "audio", "type": "bool",
+                                "default": false, "label": "Audio reactive" } ] }, … ],
+"features": [ …, "canvas", "effects", "ticker", "brightness", "events",
+              "audio", "effectDefs" ]
 ```
 
-(The `sprite` op in `canvas.ops` is the fw 2.1 marker — a wall that lists it also carries the
-animation/font libraries, transitions, the atlas and GIF import.)
+Feature-detect from the **tokens and keys, not version numbers**: `canvas.rects`,
+`canvas.stream`, `canvas.atlas`, the `audio` token (present only when the microphone ADC
+actually answered at boot), `effectDefs` (fw 3.5 — one entry per effect declaring exactly
+the typed, ranged, labelled params it consumes, so an effects UI builds itself), and the
+`canvas.ops` list for individual ops.
 
-`GET /api/canvas` reports the live state: `{active, width, height, formats, effect, anim, ticker,
-atlas, effects}` — take the panel dimensions from here before you size a frame. `atlas` (fw 3.1)
-is the loaded sprite sheet's `{tiles, w, h}`, or `null` when none has been uploaded.
+`GET /api/canvas` reports the live state: `{active, width, height, formats, effect, anim,
+ticker, atlas, effects}` — take the panel dimensions from here before you size a frame.
+`atlas` (fw 3.1) is `{bound, loaded:[…]}` — the sticky-bound sheet name and every resident
+sheet.
 
 ## Pixel formats
 
@@ -58,9 +77,10 @@ is the loaded sprite sheet's `{tiles, w, h}`, or `null` when none has been uploa
 | `rgb565` | 2 | **Big-endian** (high byte first). Halves the upload; the panel's colour depth loses nothing to it. |
 | `qoi` | — | [QOI](https://qoiformat.org): lossless, ~2–4× smaller than raw, one-pass decode. |
 
-For a raw frame or rectangle the format is **inferred from the body length** — a full frame is
-unambiguously `W×H×3` or `W×H×2`, so nothing else has to be signalled. A `?fmt=` query arg is
-accepted but ignored (a raw-body handler cannot read URL args); the length is authoritative.
+For a raw frame or rectangle upload the format is **inferred from the body length** — a
+full frame is unambiguously `W×H×3` or `W×H×2`, so nothing has to be signalled and any
+`?fmt=` hint is ignored: the length is authoritative. (The readback `GET`, which has no
+body, *does* take `?fmt=rgb888|rgb565`.)
 
 ## Endpoints
 
@@ -80,7 +100,7 @@ accepted but ignored (a raw-body handler cannot read URL args); the length is au
 | `POST` | `/api/canvas/transition` | *(fw 2.1)* Configure a **crossfade / wipe / slide** for full-frame presents. |
 | `PUT` | `/api/canvas/rects` | *(fw 3.1)* **Multi-rect delta**: one binary body of N changed regions, drawn over the frame, presented once — 10–50× less traffic than full-frame re-sends (`canvas.rects` capability). |
 | `PUT` | `/api/canvas/stream` | *(fw 3.2)* **Persistent draw channel**: one long-lived connection carrying TLV draw records back-to-back — no per-frame round trip (`canvas.stream` capability). `GET` reports channel state. |
-| `GET` | `/api/canvas/audio` | *(fw 3.4)* Microphone features behind the audio effects: level / beat / 16-band spectrum, plus whether the ES7210 is present and capturing. Derived numbers only — no samples. |
+| `GET` | `/api/canvas/audio` | *(fw 3.5)* Microphone features behind the audio effects: level / beat / 16-band spectrum, plus whether the ES7210 is present and capturing. Derived numbers only — no samples. |
 | `PUT` | `/api/canvas/atlas/<name>` | *(fw 3.1)* Upload a **named sprite tile sheet** for the ops `sprite` op. |
 | `GET` | `/api/canvas/atlas` | *(fw 3.1)* List the atlas library — resident + persisted sheets. |
 | `POST` | `/api/canvas/atlas/<name>/save` | *(fw 3.1)* Persist a sheet to flash (`/atlas/<name>.mpta`). |
@@ -329,7 +349,7 @@ over HTTP tops out near 8 fps on fw ≤ 2.2 and ~40 fps since 3.0.1 (keep-alive 
 an on-device effect is limited only by the panel. `"type":"none"` releases. Refused
 with `409` during Quiet Time. Reply `{ok, effect, speed, hue, density, audio}`.
 
-*(fw 3.4)* `"audio": true` makes `fire`/`matrix`/`plasma` follow the board's **dual
+*(fw 3.5)* `"audio": true` makes `fire`/`matrix`/`plasma` follow the board's **dual
 microphones** — loudness drives intensity/tempo, beats add sparks/bursts/lurches. Only offered
 when capabilities carry the `audio` feature token (the ES7210 mic ADC answered at boot). Sound
 is reduced to a few numbers on-device (`GET /api/canvas/audio` shows them); nothing is recorded.
@@ -342,10 +362,10 @@ is reduced to a few numbers on-device (`GET /api/canvas/audio` shows them); noth
 | `fliporama` | The whole board flips through random glyphs | — | churn rate |
 | `clock` | Big Orbitron `HH:MM` + date + a seconds bar | — | — |
 | `life` | Conway's Game of Life, cells coloured by age | tints the cells | seed % |
-| `spectrum` *(3.4)* | 16-band microphone spectrum analyzer, falling peak caps | rotates the bass→treble gradient | — |
-| `soundwall` *(3.4)* | The **flap wall itself** reacts: beats flip loudness-scaled splashes of cells to colour flaps picked by the dominant frequency; quiet settles it home. Genuine wall mode — the dashboard preview follows. | — | — |
-| `ripple` *(3.4)* | Beat-launched expanding rings, coloured by the dominant frequency band, loudness-scaled, fading with radius; a centre glow breathes with the room | rotates the band palette | — |
-| `maze` *(3.4)* | Hunt-and-Kill maze generation watched live: 2 px corridors in a rainbow tracing carve order, animated dead-end-filling solve, golden solution path, repeat. Speed spans one-carve-per-4-frames to ~49/frame | rotates the rainbow | — |
+| `spectrum` *(3.5)* | 16-band microphone spectrum analyzer, falling peak caps | rotates the bass→treble gradient | — |
+| `soundwall` *(3.5)* | The **flap wall itself** reacts: beats flip loudness-scaled splashes of cells to colour flaps picked by the dominant frequency; quiet settles it home. Genuine wall mode — the dashboard preview follows. | — | — |
+| `ripple` *(3.5)* | Beat-launched expanding rings, coloured by the dominant frequency band, loudness-scaled, fading with radius; a centre glow breathes with the room | rotates the band palette | — |
+| `maze` *(3.5)* | Hunt-and-Kill maze generation watched live: 2 px corridors in a rainbow tracing carve order, animated dead-end-filling solve, golden solution path, repeat. Speed spans one-carve-per-4-frames to ~49/frame | rotates the rainbow | — |
 
 `hue` is `0–255` around the colour wheel; `density` is `1–100`. **Omit a parameter and the effect
 keeps its own default.** A wall advertises
@@ -360,22 +380,20 @@ driver **auto-clamps the bit depth down** to the deepest that fits — a **256×
 **depth 3** — and `GET /api/status` reports the **actual running depth** in its `panel` object:
 
 ```json
-"panel": { "ok": true, "w": 256, "h": 64, "depth": 3, "cols": 30, "rows": 5, "font": "…", "vmods": 150 }
+"panel": { "ok": true, "w": 256, "h": 64, "depth": 3, "cols": 32, "rows": 5, "font": "8x10", "vmods": 160 }
 ```
 
 ## A note on memory: the 507 guard
 
 A big panel (256×64) runs canvas uploads close to the firmware's reboot floor. The **large** ops —
-`PUT /api/canvas/anim`, `PUT /api/canvas/qoi`, `GET /api/canvas/frame` (readback), and since
-fw 2.1 `PUT /api/canvas/atlas` and `PUT /api/canvas/gif` — therefore check free memory first and
+`PUT /api/canvas/anim`, `PUT /api/canvas/qoi`, `GET /api/canvas/frame` (readback),
+`PUT /api/canvas/atlas` and `PUT /api/canvas/gif` (fw 2.1), and `PUT /api/canvas/rects` +
+opening `PUT /api/canvas/stream` (fw 3.1/3.2) — therefore check free memory first and
 answer **`507`** ("try again in a moment") when it is already low, rather than risk a reboot. A
 client should treat `507` as *retry shortly*, not a hard failure. The companion-critical
 raw-frame path (`PUT /api/canvas/frame`) is left ungated so a continuous stream is never
 interrupted. (The stores themselves — animation frames, staged transition frames, the atlas, the
 font table — all live in the board's 16 MB PSRAM, not the internal RAM this guard protects.)
-
----
-**See also:** [Matrix Gateway](Matrix-Gateway) · [Gateway API](Gateway-API) · [Built-in Apps](Built-in-Apps) · [Writing Apps](Writing-Apps)
 
 ## Text encoding *(fw 3.0.1)*
 
@@ -384,3 +402,6 @@ repertoire on the gateway — `°`, accents, umlauts, `ß`, the CP1252 punctuati
 quotes) all render; anything outside the repertoire draws as `?` rather than failing. Centre/
 right alignment counts characters, not bytes. (Firmwares ≤ 3.0.0 walked raw bytes, so multi-byte
 characters drew as two garbage glyphs — clients had to stay ASCII-only.)
+
+---
+**See also:** [Matrix Gateway](Matrix-Gateway) · [Gateway API](Gateway-API) · [Built-in Apps](Built-in-Apps) · [Writing Apps](Writing-Apps)
