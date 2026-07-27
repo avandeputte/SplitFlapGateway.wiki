@@ -164,9 +164,10 @@ A checkerboard.
 
 ## Chomper
 
-A Pac-Man-style maze chase the panel plays by itself — pellets, blinking power-ups, and
-ghosts that turn blue and flee when one is eaten, with lives, levels and a score that
-carry on forever. Drawn entirely with **on-device draw ops**: the chomper is a firmware
+A Pac-Man-style maze chase the panel plays by itself — classic one-cell corridors and
+thin walls randomized fresh every level, all loops (nowhere to get cornered), wrap-around
+side tunnels plus a vertical one, pellets, blinking power-ups, ghosts that turn blue and
+flee when one is eaten, with lives, levels and a score that carry on forever. Drawn entirely with **on-device draw ops**: the chomper is a firmware
 3.5 filled `arc` whose mouth opens and shuts as it runs, the ghosts wear `poly` skirts
 (older walls get a circle-and-triangle fallback).  
 *🎨*
