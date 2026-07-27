@@ -81,8 +81,10 @@ or a **`"#RRGGBB"`** string. Anything unrecognised falls back to white.
 **Binary ops are automatic.** On a wall that advertises `canvas.opsBin` (fw 3.5), the
 helper encodes each batch into the fixed-layout binary form (`POST /api/canvas/opsb`) —
 ~6–7× fewer bytes and no JSON parse on the panel — falling back to JSON whenever a batch
-carries something only JSON can (a textbox, an atlas bind, a custom font). Apps change
-nothing; output is pixel-identical either way.
+carries something only JSON can (a textbox, an atlas bind, a custom font). A fast
+binary-ops app (short holds) is also adopted onto the **draw stream** automatically —
+its batches ride record `0x06` with no per-frame HTTP round trip, the same way
+frame-push apps stream. Apps change nothing; output is pixel-identical either way.
 
 **Draws are batched until `show()`.** `clear`, `pixel`, `rect`, `text` and the rest don't
 touch the panel one at a time — they accumulate, and nothing appears until `show()`, which
