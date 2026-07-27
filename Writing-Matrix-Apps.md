@@ -68,12 +68,14 @@ components), **word-wrapped textboxes**, **anti-aliased Orbitron type**, outline
 text styles, **sprite blits with flip/rotate/scale**, and frame scrolling (thickness on
 every outline since fw 3.5). The helper exposes what it wraps and passes unknown params
 straight through, so newer wall features work by name the day the wall advertises them —
-`GET /api/capabilities` → `canvas.ops` is the wall's authoritative list. **Every op,
+`GET /api/capabilities` → `canvas.ops` is the wall's authoritative list — in an app,
+gate with `canvas.has_op("arc")`. (`canvas.shadow_text(…)` collapses to a single styled
+text op on 3.5 walls automatically — ops apps get that for free.) **Every op,
 with every parameter and defaults, is documented in the
 [Canvas Ops Reference](Canvas-Ops-Reference).**
 
-**Colours** are written three ways, whichever reads best: a **name** (`"red"`, `"cyan"`,
-`"orange"` — the same palette as the wall's colour flaps), an **`(r, g, b)`** triple (0–255),
+**Colors** are written three ways, whichever reads best: a **name** (`"red"`, `"cyan"`,
+`"orange"` — the same palette as the wall's color flaps), an **`(r, g, b)`** triple (0–255),
 or a **`"#RRGGBB"`** string. Anything unrecognised falls back to white.
 
 **Draws are batched until `show()`.** `clear`, `pixel`, `rect`, `text` and the rest don't
@@ -223,7 +225,7 @@ Tracker, the lot — so almost any `apps/*/app.py` in the tree is a working temp
 and a `fetch_matrix` side by side. The canonical reads remain **Public Holidays**, **Countdown**
 and **World Clock**: Holidays draws a
 desk-calendar card (month band + big day number) with the holiday beside it; Countdown draws
-full-width draining colour bars; World Clock draws one lit day/night row per city — each falling back
+full-width draining color bars; World Clock draws one lit day/night row per city — each falling back
 to its flap text on a reel wall. Read `apps/holidays`, `apps/countdown` and `apps/world_clock` first
 (each keeps its `fetch` and `fetch_matrix` side by side, sharing helpers below them).
 
