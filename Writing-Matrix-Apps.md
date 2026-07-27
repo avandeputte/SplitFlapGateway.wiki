@@ -78,6 +78,12 @@ with every parameter and defaults, is documented in the
 `"orange"` — the same palette as the wall's color flaps), an **`(r, g, b)`** triple (0–255),
 or a **`"#RRGGBB"`** string. Anything unrecognised falls back to white.
 
+**Binary ops are automatic.** On a wall that advertises `canvas.opsBin` (fw 3.5), the
+helper encodes each batch into the fixed-layout binary form (`POST /api/canvas/opsb`) —
+~6–7× fewer bytes and no JSON parse on the panel — falling back to JSON whenever a batch
+carries something only JSON can (a textbox, an atlas bind, a custom font). Apps change
+nothing; output is pixel-identical either way.
+
 **Draws are batched until `show()`.** `clear`, `pixel`, `rect`, `text` and the rest don't
 touch the panel one at a time — they accumulate, and nothing appears until `show()`, which
 posts the whole frame in a single request and presents it. So build the entire frame, *then*
