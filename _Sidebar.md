@@ -25,12 +25,14 @@
 
 **Extend it**
 - [Writing Apps](Writing-Apps)
+- [Writing Matrix Apps](Writing-Matrix-Apps)
 - [Compatibility](Compatibility)
 
 **Reference**
 - [Bus Protocol](Bus-Protocol)
 - [Gateway API](Gateway-API)
 - [Canvas API](Canvas)
+- [Canvas Ops Reference](Canvas-Ops-Reference)
 - [Languages](Localization)
 - [FAQ & Glossary](FAQ)
 

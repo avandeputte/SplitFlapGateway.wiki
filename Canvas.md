@@ -219,7 +219,9 @@ primitive), **`poly`** (filled or outlined closed polygons), **`clip`** and **`o
 `polyline`/`rect`/`circle`/`ellipse` outlines, **anti-aliased text** (`"aa":true`, smooth
 Orbitron at 34/24/13 px, A–Z 0–9 `:.-+%/`), `outline`/`shadow` text styles, and **sprite
 transforms** (`flip`, `rot` 90/180/270, `scale` 1–4). `canvas.ops` in capabilities is the
-authoritative list; the device's own `/openapi.yaml` documents every parameter.
+authoritative list; per-op parameter tables with defaults and examples live in the
+**[Canvas Ops Reference](Canvas-Ops-Reference)**, and the device's own `/openapi.yaml`
+carries the machine-readable spec.
 
 A JSON **array** of ops, applied in order and presented — shapes and labels without composing a
 whole frame client-side. Colours are `[r,g,b]` (0–255); off-panel pixels are dropped; unknown ops
