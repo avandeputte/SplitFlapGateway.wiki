@@ -726,6 +726,23 @@ them:
 - **`canvas.blank(color=(0,0,0))`** — a fresh RGB `Image` the exact size of the panel.
 - **`canvas.vgrad(top, bottom)`** — a panel-sized vertical-gradient image (a sky, a backdrop).
 
+And a **text toolkit**, so every app lays type out the same way (all fitters floor at
+**8 px** — smaller renders wrong-reading glyphs on the panel):
+
+- **`canvas.fit_font(text, max_w, max_h)`** — the largest font whose `text` fits the box.
+- **`canvas.wrap(font, text, max_w, max_lines=None)`** — greedy word-wrap; an overlong word
+  hard-splits with a visible hyphen; `max_lines` ellipsizes the surplus.
+- **`canvas.wrap_fit(text, max_w, max_h, max_lines=None)`** — `(font, lines)` at the largest
+  size that wraps inside the box.
+- **`canvas.ink(font, text)`** / **`canvas.text_top(draw, x, y, text, font, fill)`** — ink
+  height, and drawing with the ink's TOP at `y` (bbox-corrected).
+- **`canvas.message(line1, line2="")`** — the quiet two-line offline/no-data card.
+- **`canvas.text_card(label, body, page, accent=…, motif=…, sub=None)`** — the fact/quote
+  card: accent label + rule (dropped on panels ≤ 32 px tall), the body page at the largest
+  fitting font, page dots, an optional attribution owning the floor. `motif(draw, x, y, s)`
+  draws your accent mark and returns its width. Returns `(img, page_count)`.
+- **`canvas.mix(a, b, t)`** / **`canvas.dim(c, k)`** — color blend and scale.
+
 ```python
 def fetch_matrix(settings, canvas):
     from PIL import ImageDraw
