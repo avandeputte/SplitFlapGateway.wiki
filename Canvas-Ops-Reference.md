@@ -383,9 +383,12 @@ about its own top-left destination box (a 90°-rotated `w`×`h` tile occupies `h
 |---|---|---|---|
 | `x`, `y`, `w`, `h` | int | 0 | box |
 | `from`, `to` | `[r,g,b]` | — | end colours |
-| `dir` | string | v | `v` (top→bottom) \| `h` (left→right) |
+| `dir` | string | v | `v` \| `h` \| `r` radial, centre→corners *(fw 3.6)* |
+| `angle` | int deg | — | *(fw 3.6)* any-angle linear gradient (0 = left→right, 90 = top→down); implies `dir:"a"` |
+| `dither` | bool | **true** | *(fw 3.6)* ordered (Bayer 4×4) dithering — banding at panel bit depths breaks into a fine blend; `false` restores hard bands |
 
-The backdrop primitive (skies, cards).
+The backdrop primitive (skies, cards). Binary encoding: the `dir` byte accepts `2` =
+radial since fw 3.6 (always dithered).
 
 ### `scroll` — shift the frame
 
