@@ -424,5 +424,39 @@ only for multi-present batches or on the stream channel (which never auto-presen
 | panel-side animation with zero network | **effects** (`POST /api/canvas/effect`) |
 | scrolling text | the **ticker** |
 
+## Binary encoding *(fw 3.5)*
+
+For game-rate clients every op above also exists in a **fixed-layout binary encoding**
+(`canvas.opsBin` capability, format 1): ~6× smaller and 1.5–1.9× the frame rate on
+op-heavy scenes, because the wall skips JSON parsing entirely. Carried by
+`POST /api/canvas/opsb` or — the intended path — **stream record `0x06`**. All
+integers big-endian, coordinates **signed** int16 (draw off-panel freely). One op =
+`u8 opcode` + fixed fields:
+
+| opcode | op | fields after the opcode |
+|---|---|---|
+| `0x01` | clear | `rgb(3)` |
+| `0x02` | pixel | `x y rgb` |
+| `0x03`/`0x04` | hline / vline | `x y len(2) rgb` |
+| `0x05` | line | `x y x1 y1 t(1) rgb` |
+| `0x06` | rect | `x y w h flags(1: bit0 fill) t(1) rgb` |
+| `0x07` | circle | `x y r(2) flags t rgb` |
+| `0x08` | ellipse | `x y rx ry flags t rgb` |
+| `0x09` | triangle | `x y x1 y1 x2 y2 flags rgb` |
+| `0x0A` | roundrect | `x y w h r(2) flags rgb` |
+| `0x0B` | gradient | `x y w h from(3) to(3) dir(1: 0 v, 1 h)` |
+| `0x0C` | arc | `x y r(2) t(1) start(2) end(2) flags(bit0 pie) rgb` |
+| `0x0D` | poly | `n(1) flags(bit0 fill, bit1 closed) t(1) rgb` then `n × (x y)` |
+| `0x0E` | clip | `x y w h` (`w ≤ 0` clears) |
+| `0x0F` | origin | `x y` |
+| `0x10` | text | `x y size(1) flags(1) rgb [outline rgb] [shadow rgb] len(1) utf8` — flags: bits 0-1 align (0 L / 1 C / 2 R), bit 2 aa, bit 3 has-outline, bit 4 has-shadow |
+| `0x11` | sprite | `i(2) x y flags(1)` — bit 0 flipH, bit 1 flipV, bits 2-3 rot/90°, bits 4-5 scale−1 |
+| `0x12` | scroll | `dx dy rgb` |
+| `0x13` | show | — |
+
+**Strict decode**: an unknown opcode or truncated op fails the whole batch (binary
+cannot skip what it cannot size) — feature-detect via `canvas.opsBin`, don't probe.
+Semantics are identical to the JSON ops above, verified pixel-for-pixel on device.
+
 Full endpoint semantics: **[Canvas API](Canvas)**. Machine-readable: the device's own
 `GET /openapi.yaml`.
