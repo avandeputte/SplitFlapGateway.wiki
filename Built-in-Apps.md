@@ -162,6 +162,17 @@ A checkerboard.
 
 *An animation — best seen in motion; no static screenshot.*
 
+## Chomper
+
+A Pac-Man-style maze chase the panel plays by itself — pellets, blinking power-ups, and
+ghosts that turn blue and flee when one is eaten, with lives, levels and a score that
+carry on forever. Drawn entirely with **on-device draw ops**: the chomper is a firmware
+3.5 filled `arc` whose mouth opens and shuts as it runs, the ghosts wear `poly` skirts
+(older walls get a circle-and-triangle fallback).  
+*🎨*
+
+*Matrix panel only — no screenshot yet.*
+
 ## Chuck Norris
 
 Chuck Norris facts.  
@@ -358,7 +369,7 @@ Wizarding wisdom.
 
 ## Home Assistant
 
-Your Home Assistant entity states, one row per entity — renamed, reordered and thresholded as you choose, with a green / amber / red color flap for on-states and numeric bands. Automatic in the add-on; standalone Docker sets `COMPANION_HA_URL` + `COMPANION_HA_TOKEN`. On a Matrix panel: a grid of entity cards with device icons.  
+Your Home Assistant entity states, one row per entity — renamed, reordered and thresholded as you choose, with a green / amber / red color flap for on-states and numeric bands. Automatic in the add-on; standalone Docker sets `COMPANION_HA_URL` + `COMPANION_HA_TOKEN`. On a Matrix panel: a grid of entity cards with device icons — and on firmware 3.5, a thresholded numeric entity's icon becomes a live **arc-gauge dial** in its band color.  
 *min wall 1×12*
 
 | | |
