@@ -96,6 +96,15 @@ with every parameter and defaults, is documented in the
 `"orange"` — the same palette as the wall's color flaps), an **`(r, g, b)`** triple (0–255),
 or a **`"#RRGGBB"`** string. Anything unrecognised falls back to white.
 
+**Compositing** (firmware 3.8, gate on `canvas.can_composite`): pass a **four-component
+color** `[r, g, b, a]` to any drawing op for per-pixel alpha; `canvas.blend("add")` sets an
+additive blend for the ops that follow (the LED-glow mode where overlapping lights sum —
+reset with `canvas.blend("over")`); and `aa=True` on `line`/`polyline`/`poly`/`circle`
+draws anti-aliased. Older walls ignore all of it and draw plainly, so gate the *look* on
+`canvas.can_composite` but never worry about breakage. Batch blend rides the binary stream;
+per-color alpha is JSON-only, so a frame that uses it falls back to JSON automatically
+(pixel-identical). The **Aquarium** app is the worked example (godrays, glowing bubbles).
+
 **Binary ops are automatic.** On a wall that advertises `canvas.opsBin` (fw 3.5), the
 helper encodes each batch into the fixed-layout binary form (`POST /api/canvas/opsb`) —
 ~6–7× fewer bytes and no JSON parse on the panel — falling back to JSON whenever a batch

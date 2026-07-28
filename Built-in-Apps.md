@@ -71,7 +71,9 @@ Plays a looping animation (e.g. a GIF), uploaded to the panel **once** and then 
 
 ## Aquarium
 
-An animated reef — fish drift and dart across the panel. Purely decorative.  
+An animated reef — fish drift and dart across the panel. On a firmware-3.8 wall it turns on
+the compositing surface: additive **godrays** shimmering down from the surface,
+anti-aliased weeds, and a soft **glow** around the bubbles. Purely decorative.  
 *🎨*
 
 *Matrix panel only — no screenshot yet.*
