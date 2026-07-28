@@ -232,6 +232,55 @@ thick circle outline.
 
 ---
 
+## Compositing *(fw 3.8)*
+
+Every draw can composite over what's already in the back buffer instead of overwriting.
+Two independent controls: **per-colour alpha** and a **batch blend mode**.
+
+- **Alpha** — a colour may carry a 4th element: `"color":[r,g,b,a]`, `a` = 0 (transparent)
+  … 255 (opaque). Applies to any op that takes a `color` (shapes, text, gradient, clear).
+- **`blend`** — `{"op":"blend","mode":"over"|"add"|"multiply"|"screen"|"max"}` sets the
+  mode for **subsequent** ops (batch-scoped, resets between batches). `over` is normal
+  alpha; **`add`** is additive (the LED-glow mode — overlapping lights sum); `multiply`
+  darkens; `screen` lightens; `max` keeps the brighter of source/destination.
+
+```json
+[ {"op":"clear","color":[0,0,40]},
+  {"op":"rect","x":0,"y":0,"w":64,"h":32,"fill":true,"color":[0,0,200,128]},
+  {"op":"blend","mode":"add"},
+  {"op":"circle","x":40,"y":16,"r":14,"fill":true,"color":[80,0,0]},
+  {"op":"circle","x":56,"y":16,"r":14,"fill":true,"color":[80,0,0]} ]
+```
+
+Compositing reads the current **back buffer**, so it layers over what the batch has
+already drawn (start with a `clear` or a background). Advertised in capabilities as
+`canvas.compositing` (`{alpha, blendModes[], aa}`).
+
+## Anti-aliased strokes *(fw 3.8)*
+
+`"aa":true` on **`line`**, **`polyline`**, **`poly`** (outline) and **`circle`** (outline)
+draws smooth edges (Xiaolin-Wu lines; coverage-blended circle ring) instead of hard
+jaggies — coverage becomes alpha through the same compositing path, so it honours the
+colour alpha and blend mode. AA is 1 px; thick strokes stay hard-edged. Especially worth
+it on diagonals and curves.
+
+## `bezier` — smooth curves *(fw 3.8)*
+
+```json
+{"op":"bezier","points":[[4,28],[64,2],[124,28]],"aa":true,"color":[255,200,0]}
+{"op":"bezier","points":[[0,30],[20,0],[80,60],[120,10]],"t":2,"color":[0,200,255]}
+```
+
+| param | type | default | |
+|---|---|---|---|
+| `points` | `[[x,y],…]` | — | **3** points = quadratic, **4** = cubic |
+| `aa` | bool | false | anti-aliased |
+| `t` | int | 1 | stroke thickness (non-AA) |
+| `color` | `[r,g,b(,a)]` | white | |
+
+Flattened to line segments on-device (segment count scales with the curve's size). The
+charting/gauge-needle primitive.
+
 ## Batch state *(fw 3.5)*
 
 ### `clip` — clip window
@@ -456,6 +505,8 @@ integers big-endian, coordinates **signed** int16 (draw off-panel freely). One o
 | `0x11` | sprite | `i(2) x y flags(1)` — bit 0 flipH, bit 1 flipV, bits 2-3 rot/90°, bits 4-5 scale−1 |
 | `0x12` | scroll | `dx dy rgb` |
 | `0x13` | show | — |
+| `0x14` | blend | `mode(1)`: 0 over, 1 add, 2 multiply, 3 screen, 4 max (batch-scoped, fw 3.8) |
+| `0x15` | alpha | `alpha(1)`: 0–255, applied to following ops (batch-scoped, fw 3.8) |
 
 **Strict decode**: an unknown opcode or truncated op fails the whole batch (binary
 cannot skip what it cannot size) — feature-detect via `canvas.opsBin`, don't probe.
