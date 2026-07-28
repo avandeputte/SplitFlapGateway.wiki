@@ -718,6 +718,20 @@ A color sweep.
 
 *An animation — best seen in motion; no static screenshot.*
 
+## Tetris
+
+Tetris turned on its side for a wide panel: gravity pulls **left**, pieces drift in from
+the right and pile against the left wall, and filling a whole **column** clears it. It
+plays itself until you grab the controls — **up/down** move the piece, **right** rotates,
+**left** is a soft drop — then plays live with sound; game over fades the well to black
+behind your score. Drawn entirely with on-device draw ops, streamed as binary ops.  
+*🎨 · playable*
+
+| | |
+|---|---|
+| ![Tetris — Matrix 256 × 64](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r256x64/canvas-tetris.png)<br>Matrix 256 × 64 | ![Tetris — Matrix 128 × 64](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r128x64/canvas-tetris.png)<br>Matrix 128 × 64 |
+| ![Tetris — Matrix 128 × 32](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r128x32/canvas-tetris.png)<br>Matrix 128 × 32 | ![Tetris — Matrix 64 × 32](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r64x32/canvas-tetris.png)<br>Matrix 64 × 32 |
+
 ## The Office (channel)
 
 That's what she said.  
