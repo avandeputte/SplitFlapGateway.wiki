@@ -28,10 +28,11 @@ The same array, byte for byte, rides the **stream channel**'s ops record
   batch **auto-presents when it ends** unless it contained an explicit `show` — include
   `{"op":"show"}` mid-batch only when you want an intermediate present. (On the stream
   channel there is **no** auto-present: send `show` ops or a `0x05` record.)
-- **Batch-scoped state**: [`origin`](#origin--translate-fw-35) and
-  [`clip`](#clip--clip-window-fw-35) affect only later ops in the *same* batch and reset
-  between batches. [`atlas`](#atlas--bind-a-sprite-sheet-fw-31) binding is **sticky**
-  across batches by design.
+- **Batch-scoped state**: [`origin`](#origin--translate-fw-35),
+  [`clip`](#clip--clip-window-fw-35), the [transform stack](#transform-stack-fw-39),
+  [macro](#ops-macros-fw-39) definitions, and any open [layer](#offscreen-layers-fw-39)
+  affect only the *same* batch and reset between batches.
+  [`atlas`](#atlas--bind-a-sprite-sheet-fw-31) binding is **sticky** across batches by design.
 - **Unknown ops and params are ignored** (the op is skipped / the param unread, never a
   400) — old and new clients interoperate with old and new firmware in any combination.
   `GET /api/capabilities` → `canvas.ops` is the authoritative list of what the wall
@@ -254,7 +255,8 @@ Two independent controls: **per-colour alpha** and a **batch blend mode**.
 
 Compositing reads the current **back buffer**, so it layers over what the batch has
 already drawn (start with a `clear` or a background). Advertised in capabilities as
-`canvas.compositing` (`{alpha, blendModes[], aa}`).
+`canvas.compositing` (`{alpha, blendModes[], aa, transform, layers, macros}` — the last
+three are fw 3.9).
 
 ## Anti-aliased strokes *(fw 3.8)*
 
@@ -339,6 +341,95 @@ widget's ops with coordinates relative to (0,0), prefix them with `origin` (and 
 
 (Note `clip` coordinates are themselves origin-translated — set `origin` first with the
 window in mind, or set `clip` before `origin` as above.)
+
+---
+
+## Transform stack *(fw 3.9)*
+
+`origin` is a pure translate. The transform stack generalises it to full **affine**
+transforms — translate, scale, and rotate, composable and stackable — advertised as
+`canvas.compositing.transform`.
+
+| op | params | effect |
+|---|---|---|
+| `translate` | `x`, `y` | shift the coordinate frame |
+| `scale` | `x`, `y` (`y` defaults to `x`) | scale about the current origin |
+| `rotate` | `deg` | rotate the frame clockwise, in degrees |
+| `save` | — | push the current transform (stack depth 8) |
+| `restore` | — | pop back to the last `save` |
+
+```json
+[ {"op":"clear"},
+  {"op":"translate","x":64,"y":16},
+  {"op":"rotate","deg":30},
+  {"op":"line","x":0,"y":0,"x1":40,"y1":0,"color":[0,220,255]},
+  {"op":"save"},
+    {"op":"scale","x":2},
+    {"op":"text","x":0,"y":4,"s":"2x","color":[255,220,0]},
+  {"op":"restore"} ]
+```
+
+**What rotates and what doesn't.** Point/line ops transform *every vertex*, so they rotate
+fully: `line`, `polyline`, `poly`, `triangle`, `bezier`, `pixel`. Box-anchored fills —
+`rect`, `circle`, `ellipse`, `roundrect`, `arc` — transform their **anchor** and **scale**
+their size, but stay axis-aligned under rotation (a rotated `rect` moves but does not tilt).
+To draw a rotated bitmap, use a `sprite` with its own `rot:90|180|270`.
+
+`origin` remains, and now means "reset the transform to this pure translation" — fully
+backward-compatible with older batches. The whole stack is **batch-scoped**: it resets to
+identity when the batch ends.
+
+## Offscreen layers *(fw 3.9)*
+
+Draw a group of ops into an isolated buffer, then blend the *whole group* back with one
+opacity or blend mode — **group opacity**, which per-op alpha can't express (you can fade
+a fully-composed scene as a single unit). Advertised as `canvas.compositing.layers`.
+
+| op | params | effect |
+|---|---|---|
+| `layer` | — | begin: subsequent draws go to an offscreen shadow, not the canvas |
+| `composite` | `x`, `y`, `mode`, `alpha` | blend the layer back at `(x,y)` and close it |
+
+`mode` is the same set as [`blend`](#compositing-fw-38) (`over`/`add`/`multiply`/`screen`/`max`,
+default `over`); `alpha` is 0–255 (default 255).
+
+```json
+[ {"op":"clear"},
+  {"op":"rect","x":0,"y":0,"w":40,"h":40,"fill":true,"color":[200,40,0]},
+  {"op":"layer"},
+    {"op":"circle","x":30,"y":20,"r":16,"fill":true,"color":[0,80,255]},
+    {"op":"circle","x":45,"y":24,"r":16,"fill":true,"color":[0,80,255]},
+  {"op":"composite","alpha":128} ]
+```
+
+The two circles blend as a unit at 50 % over the red — overlaps inside the group don't
+double up. One layer open at a time; the shadow buffer lives in PSRAM only between `layer`
+and `composite`, and an unclosed layer is discarded when the batch ends.
+
+## Ops macros *(fw 3.9)*
+
+Register a reusable op sequence once, then stamp it anywhere — without re-sending its ops.
+Advertised as `canvas.compositing.macros`.
+
+| op | params | effect |
+|---|---|---|
+| `define` | `name`, `ops` | register the op array under a name (≤12 macros/batch) |
+| `call` | `name`, `x`, `y` | replay the macro under a transform translated by `(x,y)` |
+
+```json
+[ {"op":"clear"},
+  {"op":"define","name":"pip","ops":[
+    {"op":"circle","x":0,"y":0,"r":3,"fill":true,"color":[0,255,120]},
+    {"op":"text","x":-3,"y":6,"s":"·","color":[0,120,60]} ]},
+  {"op":"call","name":"pip","x":20,"y":16},
+  {"op":"call","name":"pip","x":64,"y":16},
+  {"op":"call","name":"pip","x":108,"y":16} ]
+```
+
+Each `call` pushes the transform, translates by `(x,y)`, replays the macro, then pops — so
+a macro drawn around `(0,0)` lands wherever you call it, and it inherits any transform in
+effect at the call site (scale/rotate a macro by wrapping the `call`). Macros may call other
+macros, nested to depth 4. Definitions are **batch-scoped**.
 
 ---
 
