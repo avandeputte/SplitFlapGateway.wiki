@@ -49,6 +49,24 @@ def fetch_matrix(settings, canvas):
     return 5                                # hold this frame 5s, then redraw
 ```
 
+**Interactive games** opt into two more injected helpers and one manifest flag:
+
+- **`controls`** — live player input from the web UI. Read it once per frame: `controls.dir`
+  is the held direction (`"up"`/`"down"`/`"left"`/`"right"`, or `None`), `controls.events`
+  the presses since the last frame (`"start"`/`"pause"`/`"coin"`, drained), and
+  `controls.active()` whether a human is engaged — run an attract-mode demo when it's False
+  and hand over when it's True. Inputs arrive via `POST /api/game/input`; the app never waits
+  on them.
+- **`play_sound(notes=[[freq,ms],…])`** (or `freq=`, `ms=`) — a tone on the gateway speaker
+  (firmware 3.6), fire-and-forget so it never stalls a frame; a no-op where the wall has no
+  speaker.
+- Set **`"interactive": true`** in the manifest so the web UI shows its control pad while the
+  app runs.
+
+For the lowest input-to-pixel latency, draw with the ops surface (`canvas.show()` streams
+binary ops on a fw-3.5 wall) and return a short hold. See the **Chomper** app for a worked
+example.
+
 You draw in **pixels**, on the real panel — `canvas.width` × `canvas.height` LEDs, not the
 `rows × cols` flap grid. The drawing calls are:
 

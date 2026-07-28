@@ -167,10 +167,13 @@ A checkerboard.
 A Pac-Man-style maze chase the panel plays by itself — classic one-cell corridors and
 thin walls randomized fresh every level, all loops (nowhere to get cornered), wrap-around
 side tunnels plus a vertical one, pellets, blinking power-ups, ghosts that turn blue and
-flee when one is eaten, with lives, levels and a score that carry on forever. Drawn entirely with **on-device draw ops**: the chomper is a firmware
+flee when one is eaten, with lives, levels and a score that carry on forever. Drawn entirely with **on-device draw ops** — the chomper is a firmware
 3.5 filled `arc` whose mouth opens and shuts as it runs, the ghosts wear `poly` skirts
-(older walls get a circle-and-triangle fallback).  
-*🎨*
+(older walls get a circle-and-triangle fallback) — and streamed as **binary ops** for
+game-rate latency. **Playable:** while it runs, an on-screen D-pad appears under the Live
+Display (arrow keys / WASD too); grab it and you steer the chomper live, with tones on the
+gateway speaker. Let go and it drifts back to playing itself.  
+*🎨 · playable*
 
 | | |
 |---|---|
