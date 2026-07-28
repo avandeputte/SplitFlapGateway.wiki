@@ -123,8 +123,7 @@ instead of hard-cutting.
 
 ### `POST /api/canvas/transition` — how full frames present *(fw 2.1)*
 
-`{"type": "none|crossfade|wipe|slide", "ms": 100-2000}` — **sticky until changed, runtime-only**
-(a reboot returns to hard cuts). Applies to full-frame presents — `PUT /api/canvas/frame`
+`{"type": "none|crossfade|wipe|slide", "ms": 100-2000}` — **sticky, and persisted since fw 3.7.2** (saved to NVS, restored at boot; `GET /api/config` reports it as `transitionType`/`transitionMs`). Applies to full-frame presents — `PUT /api/canvas/frame`
 and, since **fw 3.0.1**, `PUT /api/canvas/qoi` (the format the companion actually sends,
 which is why transitions previously appeared to do nothing with it): the incoming frame is
 staged in PSRAM, the outgoing frame is captured from the framebuffer, and the tween renders
