@@ -264,6 +264,24 @@ jaggies — coverage becomes alpha through the same compositing path, so it hono
 colour alpha and blend mode. AA is 1 px; thick strokes stay hard-edged. Especially worth
 it on diagonals and curves.
 
+## Stroke styling *(fw 3.8.1)*
+
+`line`, `polyline` and `poly` (outline) take stroke-style params:
+
+| param | type | | |
+|---|---|---|---|
+| `cap` | string | `butt` (default) / `round` / `square` | end shape of a thick line |
+| `join` | string | `miter` (default) / `round` | corner fill at thick-polyline/poly vertices |
+| `dash` | `[on, off]` | e.g. `[8,4]` | dashed stroke; the pattern flows continuously along a polyline/poly |
+
+```json
+{"op":"line","x":4,"y":16,"x1":124,"y1":16,"t":4,"cap":"round","color":[0,255,0]}
+{"op":"line","x":4,"y":24,"x1":124,"y1":24,"t":2,"dash":[8,4],"color":[255,255,0]}
+{"op":"polyline","points":[[4,8],[40,28],[80,8],[120,28]],"t":3,"join":"round","color":[0,200,255]}
+```
+
+Caps/joins apply to thick strokes (`t`>1). Dash and AA don't combine (AA wins).
+
 ## `bezier` — smooth curves *(fw 3.8)*
 
 ```json
