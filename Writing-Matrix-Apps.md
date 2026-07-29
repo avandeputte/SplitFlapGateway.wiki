@@ -105,6 +105,13 @@ draws anti-aliased. Older walls ignore all of it and draw plainly, so gate the *
 per-color alpha is JSON-only, so a frame that uses it falls back to JSON automatically
 (pixel-identical). The **Aquarium** app is the worked example (godrays, glowing bubbles).
 
+**Reading settings.** Settings reach `fetch_matrix` as raw strings (`""` when unset).
+Use `canvas.num(settings, key, default, lo, hi)` — blank/junk degrade to the default,
+bounds clamp, and the result is an int when the default is an int (a float otherwise):
+`speed = canvas.num(settings, 'speed', 5, 1, 10)`. (The flap-side `fetch()` keeps the
+hand-rolled `try/int(float(...))` clamp — it has no canvas and its signature is the
+portable upstream ABI.)
+
 **Binary ops are automatic.** On a wall that advertises `canvas.opsBin` (fw 3.5), the
 helper encodes each batch into the fixed-layout binary form (`POST /api/canvas/opsb`) —
 ~6–7× fewer bytes and no JSON parse on the panel — falling back to JSON whenever a batch
