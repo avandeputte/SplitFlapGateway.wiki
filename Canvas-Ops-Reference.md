@@ -620,9 +620,7 @@ integers big-endian, coordinates **signed** int16 (draw off-panel freely). One o
 ### Format 2 *(fw 3.12)* — transform, layers, macros, bezier, AA
 
 Format 2 closes the gap with the JSON surface. Every coordinate now runs through the
-**same affine transform** as JSON ops — format-1 batches decode identically (`origin`
-is a matrix reset + pure translate), and the additions are new opcodes plus previously
-must-be-zero flag bits:
+**same affine transform** as JSON ops (`origin` is a matrix reset + pure translate):
 
 | opcode | op | fields after the opcode |
 |---|---|---|

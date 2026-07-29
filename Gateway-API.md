@@ -33,11 +33,9 @@ that's [Vestaboard API](Vestaboard-API), not this page.)*
 - **No authentication.** Anything that can reach the gateway's IP can drive the wall — the
   API treats your LAN as the trust boundary. The only credential anywhere is the optional
   OTA password.
-- **Which wall am I talking to?** `GET /api/config` reports `version` — the **API level**,
-  not the build: the Matrix Gateway deliberately answers `3.1.0` there (clients gate features
-  on it) and puts its real build in `fwVersion`, next to `product`. `GET /api/capabilities`
-  also reports `product`, `fw` and `api`. Version pairings live on
-  [Compatibility](Compatibility).
+- **Which wall am I talking to?** `GET /api/config` reports `product` (and, since fw 3.12
+  on the Matrix Gateway, one honest `version` = the firmware version). Key behaviour on
+  `product` and on `/api/capabilities` tokens, not on version heuristics.
 
 ## REST endpoints
 
@@ -136,7 +134,7 @@ A client that needs certainty consults `/api/capabilities` first.
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
 | `GET` | `/api/status` | — | Uptime, IP, NTP, heap, and the quiet flag (SplitFlap Gateway also `maintenance` and `mqtt`). The Matrix Gateway adds a `panel` object — size, grid, font, and the **running bit `depth`** — and per-task stack watermarks (`stk`, incl. `httpd` since 3.0) | both |
-| `GET` | `/api/config` | — | Current configuration, passwords excluded; includes `version` (the API level) | both |
+| `GET` | `/api/config` | — | Current configuration, passwords excluded; includes `product` + `version` | both |
 | `POST` | `/api/config/wifi` | `{"ssid":"…","pass":"…"}` | `{ok}` — reconnects | both |
 | `POST` | `/api/config/mqtt` | `{"host":"…","port":1883,"user":"…","pass":"…","prefix":"splitflap"}` | `{ok}` — reconnects | SplitFlap Gateway only (Matrix removed MQTT in 3.0) |
 | `POST` | `/api/config/settings` | Send only what you're changing: `posixTZ`, `ntpServer`, `serialDebug`, `haEnabled`, `otaPassword` — the Matrix Gateway adds panel fields (`panelW`/`panelH`/`panelBitDepth`/`panelBGR`/`panelBright`), the module-grid layout (`gridRows`/`gridCols`) and flip timing (`flapMs`/`flapMax`) | `{ok}` | both |
@@ -212,7 +210,7 @@ reports set arithmetic, not a single alphabet:
 
 Plus `product`, `fw`, `api`, `grid` (rows × cols) and `modules`. A **Matrix Gateway** additionally
 advertises a `canvas` object (pixel `formats` including `qoi`, panel `width`/`height`, and the
-`rect`/`anim`/`ticker`/`readback` flags), an `effects` list, and `effectParams` (`["hue","density"]`)
+`rect`/`anim`/`ticker`/`readback` flags), an `effects` list, and `effectDefs` (per-effect parameter declarations)
 — the entry points to the [Canvas API](Canvas).
 
 `union` and `common` genuinely differ: if module 1 carries `A-Z` and module 2 carries `0-9`,

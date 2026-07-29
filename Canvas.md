@@ -50,7 +50,6 @@ none of these keys, so their presence *is* the signal that this is a Matrix wall
                      "origin","text","textbox","image","sprite","scroll","show"] },
 "effects": ["plasma","fire","matrix","fliporama","clock","life",
             "spectrum","soundwall","maze","ripple"],
-"effectParams": ["hue","density","audio"],
 "effectDefs": [ { "id": "fire", "name": "Fire",
                   "params": [ { "key": "audio", "type": "bool",
                                 "default": false, "label": "Audio reactive" } ] }, … ],
@@ -368,7 +367,7 @@ is reduced to a few numbers on-device (`GET /api/canvas/audio` shows them); noth
 
 `hue` is `0–255` around the colour wheel; `density` is `1–100`. **Omit a parameter and the effect
 keeps its own default.** A wall advertises
-which effects and which parameters it honours in `effects` / `effectParams`.
+which effects it honours in `effects`, and each effect's parameters in `effectDefs`.
 
 ## Panel bit depth and the `panel` object
 

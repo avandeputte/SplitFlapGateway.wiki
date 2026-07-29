@@ -199,7 +199,7 @@ updates, an on-device **animation** loop that plays from PSRAM after the client 
 scrolling **ticker**, JSON **draw ops**, six on-device **effects** (`plasma`, `fire`, `matrix`,
 `fliporama`, `clock`, `life`) with `hue`/`density` parameters, and a framebuffer **readback** you
 can poll for a live preview. A client discovers the whole surface from `GET /api/capabilities` — the
-`canvas`, `effects` and `effectParams` keys, which a physical gateway never carries.
+`canvas`, `effects` and `effectDefs` keys, which a physical gateway never carries.
 
 On-device effects and animations run on the panel **itself** with nothing on the network — pushing
 frames over HTTP sustains ~40 fps since fw 3.0.1 (near 8 fps before), while a panel effect is
