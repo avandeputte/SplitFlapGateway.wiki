@@ -587,8 +587,8 @@ only for multi-present batches or on the stream channel (which never auto-presen
 
 ## Binary encoding *(fw 3.5)*
 
-For game-rate clients every op above also exists in a **fixed-layout binary encoding**
-(`canvas.opsBin` capability, format 1): ~6× smaller and 1.5–1.9× the frame rate on
+For game-rate clients the ops surface also exists in a **fixed-layout binary encoding**
+(`canvas.opsBin` capability, format **2** since fw 3.12): ~6× smaller and 1.5–1.9× the frame rate on
 op-heavy scenes, because the wall skips JSON parsing entirely. Carried by
 `POST /api/canvas/opsb` or — the intended path — **stream record `0x06`**. All
 integers big-endian, coordinates **signed** int16 (draw off-panel freely). One op =
@@ -617,9 +617,39 @@ integers big-endian, coordinates **signed** int16 (draw off-panel freely). One o
 | `0x14` | blend | `mode(1)`: 0 over, 1 add, 2 multiply, 3 screen, 4 max (batch-scoped, fw 3.8) |
 | `0x15` | alpha | `alpha(1)`: 0–255, applied to following ops (batch-scoped, fw 3.8) |
 
+### Format 2 *(fw 3.12)* — transform, layers, macros, bezier, AA
+
+Format 2 closes the gap with the JSON surface. Every coordinate now runs through the
+**same affine transform** as JSON ops — format-1 batches decode identically (`origin`
+is a matrix reset + pure translate), and the additions are new opcodes plus previously
+must-be-zero flag bits:
+
+| opcode | op | fields after the opcode |
+|---|---|---|
+| `0x16` | save | — (push the transform, depth 8) |
+| `0x17` | restore | — (pop) |
+| `0x18` | translate | `x y` (s16 pixels) |
+| `0x19` | scale | `sx sy` (u16 **8.8 fixed-point**: 256 = 1.0, 512 = 2.0; `sy` 0 = uniform) |
+| `0x1A` | rotate | `deg` (s16 degrees, clockwise) |
+| `0x1B` | layer | — (begin an offscreen group) |
+| `0x1C` | composite | `x y mode(1) alpha(1)` (blend the group back; group opacity) |
+| `0x1D` | define | `id(1: 0–7) len(2)` then `len` bytes of **embedded binary ops** |
+| `0x1E` | call | `id(1) x y` — scoped replay under a pushed translate, nestable to depth 4 |
+| `0x1F` | bezier | `n(1: 3\|4) t(1) flags(1: bit0 aa) rgb` then `n × (x y)` |
+| `0x20` | aaline | `x y x1 y1 rgb` (1 px anti-aliased) |
+
+Additive flag bits: **circle** `flags` bit 1 = aa outline; **poly** `flags` bit 2 = aa
+outline/polyline. The same point-vs-box transform rule as JSON applies: vertex ops
+(line, poly, triangle, bezier, pixel) rotate fully; box-anchored fills transform the
+anchor and scale their size but stay axis-aligned.
+
+The JSON-only remainder is deliberate: `textbox`, `image`, dash/cap stroke styling and
+gradient angle mode are layout ops, not game-rate ops — use the JSON path for those.
+
 **Strict decode**: an unknown opcode or truncated op fails the whole batch (binary
-cannot skip what it cannot size) — feature-detect via `canvas.opsBin`, don't probe.
-Semantics are identical to the JSON ops above, verified pixel-for-pixel on device.
+cannot skip what it cannot size) — feature-detect via `canvas.opsBin` and send the
+format-2 opcodes only when it reads ≥ 2. Semantics are identical to the JSON ops
+above, verified pixel-for-pixel on device.
 
 Full endpoint semantics: **[Canvas API](Canvas)**. Machine-readable: the device's own
 `GET /openapi.yaml`.
