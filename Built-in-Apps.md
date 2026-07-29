@@ -69,6 +69,14 @@ Plays a looping animation (e.g. a GIF), uploaded to the panel **once** and then 
 
 *Matrix panel only — no screenshot yet.*
 
+## Photo Frame
+
+A slideshow of the photos on the gateway's microSD card (firmware 3.10+): drop images
+onto the card from the gateway's **Files** tab and the panel rotates through them —
+fill or letterbox (on a dim blurred echo of the photo), optional shuffle, EXIF rotation
+honored. Matrix-only.
+*🖼️*
+
 ## Aquarium
 
 An animated reef — fish drift and dart across the panel. On a firmware-3.8 wall it turns on

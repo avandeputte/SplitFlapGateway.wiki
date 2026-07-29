@@ -115,6 +115,12 @@ bounds clamp, and the result is an int when the default is an int (a float other
 hand-rolled `try/int(float(...))` clamp — it has no canvas and its signature is the
 portable upstream ABI.)
 
+**The microSD card** (firmware 3.10, gate on `canvas.can_sd`): `canvas.sd_list(path)`
+returns one directory level as `[{name, dir, size}, ...]` and `canvas.sd_get(path)` a
+file's raw bytes — both read-only, both answering empty/None without a card. The
+**Photo Frame** app is the worked example: it slideshows the card's images with
+`sd_list` + `sd_get` + `canvas.frame()`.
+
 **Binary ops are automatic.** On a wall that advertises `canvas.opsBin` (fw 3.5), the
 helper encodes each batch into the fixed-layout binary form (`POST /api/canvas/opsb`) —
 ~6–7× fewer bytes and no JSON parse on the panel — falling back to JSON whenever a batch
