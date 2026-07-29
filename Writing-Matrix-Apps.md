@@ -103,8 +103,9 @@ reset with `canvas.blend("over")`); and `aa=True` on `line`/`polyline`/`poly`/`c
 draws anti-aliased. Older walls ignore all of it and draw plainly, so gate the *look* on
 `canvas.can_composite` but never worry about breakage. Batch blend AND per-color
 alpha both ride the binary stream on a 3.8 wall (alpha becomes the batch-alpha opcode
-under the hood); `aa=True` is the one compositing feature that forces the JSON path, so
-use it for stills, not animations. Atlas binds travel over the draw stream too — a
+under the hood); `aa=True` rides binary too on an
+**opsBin v2** wall (fw 3.12 — gate on `canvas.aa_ok`, which also covers JSON-only walls);
+on a v1-binary wall it still forces the JSON path, so gate animated aa on `aa_ok`. Atlas binds travel over the draw stream too — a
 sprite + compositing app like the **Aquarium** (godrays, glowing bubbles) streams
 whole frames at game rate.
 
@@ -120,6 +121,15 @@ returns one directory level as `[{name, dir, size}, ...]` and `canvas.sd_get(pat
 file's raw bytes — both read-only, both answering empty/None without a card. The
 **Photo Frame** app is the worked example: it slideshows the card's images with
 `sd_list` + `sd_get` + `canvas.frame()`.
+
+**Transforms, layers and macros** (fw 3.9 JSON; binary with opsBin v2, fw 3.12):
+`canvas.save()/restore()/translate()/scale()/rotate()` run the ops that follow under an
+affine transform; `canvas.layer()` + `canvas.composite(x, y, mode, alpha)` group draws
+offscreen and flatten them with one blend; `with canvas.define("star"): …` captures a
+reusable op sequence `canvas.call("star", x, y)` replays; `canvas.bezier(points, color,
+t, aa)` strokes a quadratic/cubic curve. Gate on `has_op("save")` etc.; on an opsBin-v1
+wall these force the frame onto the JSON path (fine for stills, costly for animations —
+check `canvas.ops_bin_v >= 2`).
 
 **Binary ops are automatic.** On a wall that advertises `canvas.opsBin` (fw 3.5), the
 helper encodes each batch into the fixed-layout binary form (`POST /api/canvas/opsb`) —
