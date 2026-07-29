@@ -40,7 +40,13 @@ character cell on the panel.
 > status JSON, and on the dashboard. **v3.5.0** turns
 > the board's dual microphones into visuals: a `spectrum` analyzer effect, a `soundwall` mode where
 > the flap wall itself flips on beats, and an `"audio":true` option that makes fire/rain/plasma
-> react to the room — all on-device, nothing recorded. v3.0 also
+> react to the room — all on-device, nothing recorded. **v3.9** completes the canvas ops surface
+> with a transform stack (translate/scale/rotate/save/restore), offscreen layers (group opacity),
+> and reusable ops macros. **v3.10** mounts the onboard **microSD** card — browse, upload, download
+> and delete (including recursive folder delete) from the dashboard Files tab or `GET /api/sd/*` —
+> and adds an `scope` **oscilloscope** effect tracing the live mic waveform. **v3.11** runs the
+> panel at **depth 4** (16 levels/channel) on 256×64 by moving the framebuffer into octal PSRAM.
+> v3.0 also
 > **removed MQTT and Home Assistant support** from this gateway:
 > the companion is pure REST and the dashboard is SSE-pushed, so the broker connection
 > was pure weight on a RAM-tight board. (The physical SplitFlap Gateway keeps its full
@@ -81,6 +87,17 @@ On a **large** panel (say 256×64) the framebuffer can outgrow the ESP32-S3's in
 high bit depth. Rather than refuse and run headless, the driver **auto-reduces the bit depth** to
 the deepest that fits — 256×64 lands on 3 bitplanes — and reports the real value as `panel.depth`
 in `GET /api/status`. See [Canvas API → Panel bit depth](Canvas#panel-bit-depth-and-the-panel-object).
+
+### Framebuffer in PSRAM — depth 4 on 256×64 *(fw 3.11, experimental)*
+
+Settings → LED Panel → **Framebuffer in PSRAM** (off by default) moves the framebuffer out of
+internal SRAM into the board's octal PSRAM (80 MHz). That lifts the internal-RAM cap, so 256×64
+runs **depth 4 (16 levels per channel)** instead of 3 — noticeably smoother gradients. The panel
+also raises its pixel clock to 10 MHz so depth 4 refreshes at ~80 Hz (at 5 MHz it would be ~40 Hz
+and flicker). **Reboot to apply**; turning it off and rebooting returns to the rock-solid depth-3
+internal path. It reports `panel.fbPsram` and `panel.refreshHz` in `GET /api/status`, and as a
+side effect frees ~90 KB of internal RAM. Worth trying on this Waveshare board specifically — its
+octal PSRAM has ~16× the bandwidth the pixel clock needs, and its radio tolerates 10 MHz.
 
 ## Flash & set up
 

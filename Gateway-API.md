@@ -100,6 +100,12 @@ SplitFlapGateway README and `openapi.yaml` (see [the footer](#canonical-sources)
 | `GET` | `/api/events` | — | *(fw 3.0)* **Server-Sent Events stream** (`events` capability token): a `display` event with the display-state JSON within ~150 ms of the wall changing (max ~7/s, snapshot on connect, 15 s keepalives, up to 3 streams — a 4th gets `503`), plus *(fw 3.2)* a `status` event with the `/api/status` JSON every 5 s. The dashboard's Live Display and status pane ride it, with polling as fallback | Matrix Gateway only |
 | `GET`/`POST` | `/api/sound` | — / `{freq,ms,vol}` or `{notes:[[f,ms],…],vol}` or `{stop}` | *(fw 3.6, `sound` token)* Tones and chimes on the board's speaker — on-device synthesis. **Quiet Time silences it** (mid-play too); the settings **master enable** (`403` off) and **master volume** apply (v3.6.1) | Matrix Gateway only |
 | `GET` | `/api/environment` | — | *(fw 3.7, `environment` token)* Onboard SHTC3 temperature + humidity — `{available, tempC, tempF, rh, ageMs}`; also in `/api/status` under `env` | Matrix Gateway only |
+| `GET` | `/api/sd` | — | *(fw 3.10, `sd` token)* microSD card presence + capacity — `{present, type, sizeMB, usedMB, freeMB}`; also in `/api/status` under `sd`. Answers 200 even with no card (`present:false`) | Matrix Gateway only |
+| `GET` | `/api/sd/list` | `?path=/` | *(fw 3.10)* One directory level: `[{name,dir,size},…]`. Paths are card-absolute (must start with `/`, no `..`). `503` when no card is mounted | Matrix Gateway only |
+| `GET` | `/api/sd/get` | `?path=/dir/file` | *(fw 3.10)* Download a file as raw bytes (`application/octet-stream`) | Matrix Gateway only |
+| `PUT` | `/api/sd/mkdir` | `?path=/dir` | *(fw 3.10)* Create a directory (parent must exist) → `{ok}`; `409` if it already exists | Matrix Gateway only |
+| `PUT` | `/api/sd/put` | `?path=/dir/file` + raw body | *(fw 3.10)* Upload/overwrite a file → `{ok,bytes}` | Matrix Gateway only |
+| `DELETE` | `/api/sd/delete` | `?path=/dir/file` `[&recursive=1]` | *(fw 3.10)* Remove a file, an empty directory, or (with `recursive=1`) a directory and everything under it → `{ok}`. A non-empty dir without the flag returns `409`; the card root is protected | Matrix Gateway only |
 | `POST` | `/api/display/cells` | `{"start":0,"step_ms":15,"cells":[{"ch":"H"},{"color":"red"},{"blank":true},{"skip":true}]}` | RS-485: `{ok,cells,sent,skipped}` · Matrix Gateway: `{ok,cells,sent}` | both — gateway 3.8, Matrix 1.6 |
 
 `/api/display/state` drives the Live Display. On the SplitFlap Gateway a cell is the *tracked*

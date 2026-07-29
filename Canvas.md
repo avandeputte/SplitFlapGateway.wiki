@@ -372,15 +372,21 @@ which effects and which parameters it honours in `effects` / `effectParams`.
 
 ## Panel bit depth and the `panel` object
 
-The framebuffer must live in the ESP32-S3's internal SRAM (the panel's DMA stream and WiFi would
-contend for the PSRAM bus, so even a big PSRAM doesn't hold it), and a large panel at a high bit
+By default the framebuffer lives in the ESP32-S3's internal SRAM, and a large panel at a high bit
 depth can run that internal RAM out. Rather than refuse and go dark, the
 driver **auto-clamps the bit depth down** to the deepest that fits — a **256×64** panel lands on
 **depth 3** — and `GET /api/status` reports the **actual running depth** in its `panel` object:
 
 ```json
-"panel": { "ok": true, "w": 256, "h": 64, "depth": 3, "cols": 32, "rows": 5, "font": "8x10", "vmods": 160 }
+"panel": { "ok": true, "w": 256, "h": 64, "depth": 3, "fbPsram": false, "refreshHz": 86, "cols": 32, "rows": 5, "font": "8x10", "vmods": 160 }
 ```
+
+**Framebuffer in PSRAM (fw 3.11, experimental).** Settings → LED Panel → **Framebuffer in PSRAM**
+moves the framebuffer into the board's octal PSRAM, lifting that internal-RAM cap so a 256×64 panel
+runs **depth 4** (16 levels/channel — smoother gradients). The pixel clock rises to 10 MHz to keep
+depth 4 at ~80 Hz. `panel.fbPsram` becomes `true` and `panel.depth` reads `4`. Reboot to apply; off
+by default (older worries that the PSRAM/DMA bus would starve WiFi didn't materialise on this octal
+board — a per-frame cache flush keeps it coherent and WiFi is unaffected).
 
 ## A note on memory: the 507 guard
 
