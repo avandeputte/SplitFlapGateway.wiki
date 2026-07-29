@@ -101,9 +101,12 @@ color** `[r, g, b, a]` to any drawing op for per-pixel alpha; `canvas.blend("add
 additive blend for the ops that follow (the LED-glow mode where overlapping lights sum —
 reset with `canvas.blend("over")`); and `aa=True` on `line`/`polyline`/`poly`/`circle`
 draws anti-aliased. Older walls ignore all of it and draw plainly, so gate the *look* on
-`canvas.can_composite` but never worry about breakage. Batch blend rides the binary stream;
-per-color alpha is JSON-only, so a frame that uses it falls back to JSON automatically
-(pixel-identical). The **Aquarium** app is the worked example (godrays, glowing bubbles).
+`canvas.can_composite` but never worry about breakage. Batch blend AND per-color
+alpha both ride the binary stream on a 3.8 wall (alpha becomes the batch-alpha opcode
+under the hood); `aa=True` is the one compositing feature that forces the JSON path, so
+use it for stills, not animations. Atlas binds travel over the draw stream too — a
+sprite + compositing app like the **Aquarium** (godrays, glowing bubbles) streams
+whole frames at game rate.
 
 **Reading settings.** Settings reach `fetch_matrix` as raw strings (`""` when unset).
 Use `canvas.num(settings, key, default, lo, hi)` — blank/junk degrade to the default,
