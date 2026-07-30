@@ -331,6 +331,14 @@ Live currency rates (ECB).
 | ![Exchange Rates — Flap wall 3 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-3x15/exchange-rates.png)<br>Flap wall 3 × 15 | ![Exchange Rates — Flap wall 5 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-5x15/exchange-rates.png)<br>Flap wall 5 × 15 |
 | ![Exchange Rates — Flap wall 2 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-2x15/exchange-rates.png)<br>Flap wall 2 × 15 |  |
 
+## Falling Sand
+
+Not a game, a toy: grains pour from a wandering spout, tumble down the slopes and
+settle into layered dunes whose colors drift around the hue wheel — slow sediment
+bands, one grain per LED. Take the pad and left/right steer the pour; any key dumps
+a burst. When the pile swallows the panel it fades out and pours again.
+*⏳ · interactive*
+
 ## Flappy
 
 The one-button side-scroller: gravity pulls the bird down, **any key flaps**, pipes
@@ -424,6 +432,15 @@ Mirrors a picture onto the panel as a full-color frame — fit or fill. Leave th
 *🎨*
 
 ![Image on a 128×64 panel](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r256x64/canvas-image.png)
+
+## Invaders
+
+The marching fleet, complete with the two-note heartbeat that speeds up as it
+thins: steer the cannon, TAP up to fire (one shot airborne at a time), dodge the
+bombs, and shoot the magenta saucer for 100. Deeper rows score less; a cleared
+wave restarts lower and faster, and if the fleet reaches the cannon row the
+invasion ends the game outright. Three lives, READY? holds between them.
+*👾 · interactive*
 
 ## ISS Tracker
 
@@ -571,6 +588,15 @@ Nearby aircraft. Keyless via OpenSky; FlightAware / Flightradar24 / AirLabs / av
 | ![Planes Overhead — Flap wall 3 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-3x15/planes_overhead.png)<br>Flap wall 3 × 15 | ![Planes Overhead — Flap wall 5 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-5x15/planes_overhead.png)<br>Flap wall 5 × 15 |
 | ![Planes Overhead — Flap wall 2 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-2x15/planes_overhead.png)<br>Flap wall 2 × 15 |  |
 
+## Pong
+
+The first arcade game, on the aspect ratio it was born for: you take the left
+paddle, the machine takes the right. It follows the ball a shade slower than a
+well-angled shot travels — returns off the paddle's edge are how points are won —
+and every return in a rally adds pace. First to 7; in attract mode both sides play
+themselves with wandering aim.
+*🏓 · interactive*
+
 ## Precious Metals
 
 Gold & silver spot prices.  
@@ -645,13 +671,6 @@ The next orbital rocket launch.
 | ![Rocket Launch — Flap wall 3 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-3x15/rocket-launch.png)<br>Flap wall 3 × 15 | ![Rocket Launch — Flap wall 5 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-5x15/rocket-launch.png)<br>Flap wall 5 × 15 |
 | ![Rocket Launch — Flap wall 2 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-2x15/rocket-launch.png)<br>Flap wall 2 × 15 |  |
 
-## Snake
-
-The classic: steer with the pad, eat to grow and score, don't hit the wall or
-yourself. A greedy self-playing demo holds the panel until you take over, and the
-body draws as merged runs of rects so even a long snake is a tiny ops batch.
-*🐍 · interactive*
-
 ## Sarcastic Fortune Cookies (channel)
 
 Cynical fortune-cookie wisdom.  
@@ -671,6 +690,15 @@ Live and upcoming games with team logos and scores, cycling one matchup at a tim
 
 *Matrix panel only — no screenshot yet.*
 
+## Sensor Graph
+
+What the Stock Graph does for a ticker, for any Home Assistant sensor: the recent
+history as a dim area chart under the live value in big type. It samples — every
+refresh appends the entity's current state to a rolling in-memory window (no HA
+history API), so the line grows the longer it watches. Config lines are
+`entity_id | Label | lo,hi`; the optional band pins the scale and colors the value
+(green in range, red out), several entities rotate like a board.
+
 ## Shower Thoughts (channel)
 
 Mind-bending thoughts.  
@@ -682,6 +710,13 @@ Mind-bending thoughts.
 | ![Shower Thoughts — Matrix 128 × 32](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r128x32/shower-thoughts.png)<br>Matrix 128 × 32 | ![Shower Thoughts — Matrix 64 × 32](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r64x32/shower-thoughts.png)<br>Matrix 64 × 32 |
 | ![Shower Thoughts — Flap wall 3 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-3x15/shower-thoughts.png)<br>Flap wall 3 × 15 | ![Shower Thoughts — Flap wall 5 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-5x15/shower-thoughts.png)<br>Flap wall 5 × 15 |
 | ![Shower Thoughts — Flap wall 2 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-2x15/shower-thoughts.png)<br>Flap wall 2 × 15 |  |
+
+## Snake
+
+The classic: steer with the pad, eat to grow and score, don't hit the wall or
+yourself. A greedy self-playing demo holds the panel until you take over, and the
+body draws as merged runs of rects so even a long snake is a tiny ops batch.
+*🐍 · interactive*
 
 ## Sports
 
