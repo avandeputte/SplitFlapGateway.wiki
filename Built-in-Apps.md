@@ -172,6 +172,15 @@ A checkerboard.
 
 *An animation — best seen in motion; no static screenshot.*
 
+## Breakout
+
+Paddle, ball and rainbow bricks: bricks score by row, the paddle repaints the ball's
+angle by where it lands, and clearing the wall deals the next level a step faster.
+Three lives with a READY? hold between them; on a compositing wall the ball wears a
+soft additive glow. Plays itself (with a fallible demo paddle) until you take over —
+left/right steer, up launches.
+*👾 · interactive*
+
 ## Chomper
 
 A Pac-Man-style maze chase the panel plays by itself — classic one-cell corridors and
@@ -321,6 +330,14 @@ Live currency rates (ECB).
 | ![Exchange Rates — Matrix 128 × 32](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r128x32/exchange-rates.png)<br>Matrix 128 × 32 | ![Exchange Rates — Matrix 64 × 32](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r64x32/exchange-rates.png)<br>Matrix 64 × 32 |
 | ![Exchange Rates — Flap wall 3 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-3x15/exchange-rates.png)<br>Flap wall 3 × 15 | ![Exchange Rates — Flap wall 5 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-5x15/exchange-rates.png)<br>Flap wall 5 × 15 |
 | ![Exchange Rates — Flap wall 2 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-2x15/exchange-rates.png)<br>Flap wall 2 × 15 |  |
+
+## Flappy
+
+The one-button side-scroller: gravity pulls the bird down, **any key flaps**, pipes
+scroll in and passing a pair scores. It plays itself (flapping toward the next gap)
+until you press; hit anything and it's a fade-to-black GAME OVER — the next press
+deals again.
+*🐤 · interactive*
 
 ## Forecast Ribbon
 
@@ -627,6 +644,13 @@ The next orbital rocket launch.
 | ![Rocket Launch — Matrix 128 × 32](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r128x32/rocket-launch.png)<br>Matrix 128 × 32 | ![Rocket Launch — Matrix 64 × 32](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r64x32/rocket-launch.png)<br>Matrix 64 × 32 |
 | ![Rocket Launch — Flap wall 3 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-3x15/rocket-launch.png)<br>Flap wall 3 × 15 | ![Rocket Launch — Flap wall 5 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-5x15/rocket-launch.png)<br>Flap wall 5 × 15 |
 | ![Rocket Launch — Flap wall 2 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-2x15/rocket-launch.png)<br>Flap wall 2 × 15 |  |
+
+## Snake
+
+The classic: steer with the pad, eat to grow and score, don't hit the wall or
+yourself. A greedy self-playing demo holds the panel until you take over, and the
+body draws as merged runs of rects so even a long snake is a tiny ops batch.
+*🐍 · interactive*
 
 ## Sarcastic Fortune Cookies (channel)
 
