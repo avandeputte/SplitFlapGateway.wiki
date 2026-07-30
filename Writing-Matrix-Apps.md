@@ -103,9 +103,10 @@ reset with `canvas.blend("over")`); and `aa=True` on `line`/`polyline`/`poly`/`c
 draws anti-aliased. Older walls ignore all of it and draw plainly, so gate the *look* on
 `canvas.can_composite` but never worry about breakage. Batch blend AND per-color
 alpha both ride the binary stream on a 3.8 wall (alpha becomes the batch-alpha opcode
-under the hood); `aa=True` rides binary too on an
-**opsBin v2** wall (fw 3.12 — gate on `canvas.aa_ok`, which also covers JSON-only walls);
-on a v1-binary wall it still forces the JSON path, so gate animated aa on `aa_ok`. Atlas binds travel over the draw stream too — a
+under the hood); `aa=True` rides binary too on a
+full-format binary wall (`canvas.opsBin: true` — gate on `canvas.aa_ok`, which also covers
+JSON-only walls); on a legacy-subset binary wall it still forces the JSON path, so gate
+animated aa on `aa_ok`. Atlas binds travel over the draw stream too — a
 sprite + compositing app like the **Aquarium** (godrays, glowing bubbles) streams
 whole frames at game rate.
 
@@ -126,12 +127,12 @@ with no length cap — the wall reads it one frame at a time — and
 `play_sound(wav="/sounds/chime.wav")` streams a 16-bit 16 kHz PCM WAV through the
 speaker instead of synth tones.
 
-**Transforms, layers and macros** (fw 3.9 JSON; binary with opsBin v2, fw 3.12):
+**Transforms, layers and macros** (fw 3.9 JSON; binary on a full-format wall, `canvas.opsBin: true`):
 `canvas.save()/restore()/translate()/scale()/rotate()` run the ops that follow under an
 affine transform; `canvas.layer()` + `canvas.composite(x, y, mode, alpha)` group draws
 offscreen and flatten them with one blend; `with canvas.define("star"): …` captures a
 reusable op sequence `canvas.call("star", x, y)` replays; `canvas.bezier(points, color,
-t, aa)` strokes a quadratic/cubic curve. Gate on `has_op("save")` etc.; on an opsBin-v1
+t, aa)` strokes a quadratic/cubic curve. Gate on `has_op("save")` etc.; on a legacy-subset binary
 wall these force the frame onto the JSON path (fine for stills, costly for animations —
 check `canvas.ops_bin_v >= 2`).
 
