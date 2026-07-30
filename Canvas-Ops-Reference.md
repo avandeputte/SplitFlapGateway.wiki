@@ -588,7 +588,7 @@ only for multi-present batches or on the stream channel (which never auto-presen
 ## Binary encoding *(fw 3.5)*
 
 For game-rate clients the ops surface also exists in a **fixed-layout binary encoding**
-(`canvas.opsBin` capability, format **2** since fw 3.12): ~6× smaller and 1.5–1.9× the frame rate on
+(`canvas.opsBin` capability): ~6× smaller and 1.5–1.9× the frame rate on
 op-heavy scenes, because the wall skips JSON parsing entirely. Carried by
 `POST /api/canvas/opsb` or — the intended path — **stream record `0x06`**. All
 integers big-endian, coordinates **signed** int16 (draw off-panel freely). One op =
@@ -617,10 +617,10 @@ integers big-endian, coordinates **signed** int16 (draw off-panel freely). One o
 | `0x14` | blend | `mode(1)`: 0 over, 1 add, 2 multiply, 3 screen, 4 max (batch-scoped, fw 3.8) |
 | `0x15` | alpha | `alpha(1)`: 0–255, applied to following ops (batch-scoped, fw 3.8) |
 
-### Format 2 *(fw 3.12)* — transform, layers, macros, bezier, AA
+### Transform, layers, macros, bezier, AA
 
-Format 2 closes the gap with the JSON surface. Every coordinate now runs through the
-**same affine transform** as JSON ops (`origin` is a matrix reset + pure translate):
+Every coordinate runs through the **same affine transform** as JSON ops (`origin` is a
+matrix reset + pure translate):
 
 | opcode | op | fields after the opcode |
 |---|---|---|
@@ -645,8 +645,7 @@ The JSON-only remainder is deliberate: `textbox`, `image`, dash/cap stroke styli
 gradient angle mode are layout ops, not game-rate ops — use the JSON path for those.
 
 **Strict decode**: an unknown opcode or truncated op fails the whole batch (binary
-cannot skip what it cannot size) — feature-detect via `canvas.opsBin` and send the
-format-2 opcodes only when it reads ≥ 2. Semantics are identical to the JSON ops
+cannot skip what it cannot size) — Semantics are identical to the JSON ops
 above, verified pixel-for-pixel on device.
 
 Full endpoint semantics: **[Canvas API](Canvas)**. Machine-readable: the device's own
