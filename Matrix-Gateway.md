@@ -8,52 +8,9 @@ is gone; in its place is a software bus and a wall of **virtual** split-flap mod
 emulating a real module's wire protocol byte-for-byte and rendering itself as a flapping
 character cell on the panel.
 
-> **Repo:** [github.com/avandeputte/MatrixPortalGateway](https://github.com/avandeputte/MatrixPortalGateway)
-> — versions up to **v1.25.0** ran on the Adafruit MatrixPortal S3; that final MatrixPortal
-> build lives on the [`matrixportal` branch](https://github.com/avandeputte/MatrixPortalGateway/tree/matrixportal).
-> The move to the Waveshare board (v2.0.0) is a hardware port only: the API,
-> capabilities and companion behaviour are unchanged. **v3.0.0** replaced the HTTP server
-> (ESP-IDF `esp_http_server`, spoken natively) and added `GET /api/events` — a
-> **Server-Sent Events stream** that pushes the display state the instant the wall changes
-> (the `events` capability token; the dashboard's live preview rides it). One breaking
-> change came with it: `POST /api/ota/upload` and `POST /api/fs/upload?name=<file>` take
-> the **raw file as the request body** (no multipart) — `curl --data-binary @file` instead
-> of `curl -F`. **v3.0.1** rounds it out: the dashboard preview renders the actual
-> framebuffer while canvas/effects own the panel (and tells colour flaps from lowercase
-> letters), companion-advertised tabs appear automatically, ops throughput went from
-> ~8 fps to ~40 fps, and ops/ticker text is full UTF-8 → CP1252. **v3.1.0** adds two panel-efficiency features the companion uses
-> automatically: **delta frames** — `PUT /api/canvas/rects` redraws only the rectangles that
-> changed since the last frame instead of the whole panel — and a **named sprite-atlas library**
-> (`PUT /api/canvas/atlas/<name>`, `…/save`), so a sheet of tiles uploads once and is reused (and
-> optionally persisted across reboots) rather than re-sent every draw. Both cut WiFi traffic on the
-> shared bus. **v3.2.0** adds a **persistent draw channel** (`PUT /api/canvas/stream` — TLV
-> records over one connection, no per-frame round trip, ~28 fps rect-delta animation), pushes
-> the status JSON over the SSE stream so a connected dashboard needs no pollers, draws glyphs
-> through the row blitter, and serves the dashboard pre-gzipped (54 KB → 17 KB on the wire). **v3.3.0** rebuilds
-> the Arduino core with WiFi/lwIP buffers in PSRAM — network traffic no longer competes with
-> the firmware for internal RAM, quadrupling the worst-case heap margin under load (certified:
-> 2 h adversarial soak, 0 reboots, 0 errors, 65 KB floor on the 256×64 board). **v3.6.0** gives
-> the board a voice — `POST /api/sound` plays tones and chimes through the onboard codec and
-> amp (game feedback, alerts; Quiet Time silences it like everything else) — and gradients gain
-> radial/angled modes with ordered dithering on by default. **v3.7.0** reads the room:
-> the onboard SHTC3 temperature/humidity sensor surfaces on `GET /api/environment`, in the
-> status JSON, and on the dashboard. **v3.5.0** turns
-> the board's dual microphones into visuals: a `spectrum` analyzer effect, a `soundwall` mode where
-> the flap wall itself flips on beats, and an `"audio":true` option that makes fire/rain/plasma
-> react to the room — all on-device, nothing recorded. **v3.9** completes the canvas ops surface
-> with a transform stack (translate/scale/rotate/save/restore), offscreen layers (group opacity),
-> and reusable ops macros. **v3.10** mounts the onboard **microSD** card — browse, upload, download
-> and delete (including recursive folder delete) from the dashboard Files tab or `GET /api/sd/*` —
-> and adds an `scope` **oscilloscope** effect tracing the live mic waveform. **v3.11** runs the
-> panel at **depth 4** (16 levels/channel) on 256×64 by moving the framebuffer into octal PSRAM.
-> v3.0 also
-> **removed MQTT and Home Assistant support** from this gateway:
-> the companion is pure REST and the dashboard is SSE-pushed, so the broker connection
-> was pure weight on a RAM-tight board. (The physical SplitFlap Gateway keeps its full
-> MQTT/HA surface — this applies to the Matrix Gateway only.)
-
+> **Repo:** [github.com/avandeputte/MatrixPortalGateway](https://github.com/avandeputte/MatrixPortalGateway). The firmware runs on the Waveshare ESP32-S3-RGB-Matrix driver board and speaks the gateway REST API natively (ESP-IDF `esp_http_server`), plus `GET /api/events` — a **Server-Sent Events stream** that pushes display state and status the instant the wall changes (the `events` capability token; the dashboard's live preview and status pane ride it, no pollers). OTA and file uploads take the **raw file as the request body** (no multipart): `curl --data-binary @file`. Panel efficiency comes standard: **delta frames** (`PUT /api/canvas/rects`), a **named sprite-atlas library** (`PUT /api/canvas/atlas/<name>`, optionally persisted), and a **persistent draw channel** (`PUT /api/canvas/stream` — TLV records over one connection, no per-frame round trip). The board plays sound (`POST /api/sound` — tones, chimes, and WAV files from the microSD card; Quiet Time silences it), reads the room (SHTC3 temperature/humidity on `GET /api/environment` and in the status JSON), listens (dual microphones drive the `spectrum`/`soundwall`/`ripple`/`scope`/`spectro` effects and the `"audio":true` option on fire/matrix/plasma — all on-device, nothing recorded), and mounts a **microSD card** (`/api/sd/*`, the dashboard Files tab, photo slideshows and movie streaming). Ops throughput over HTTP sustains ~40 fps; ops/ticker text is full UTF-8 → CP1252; gradients have radial/angled modes with ordered dithering. This gateway has **no MQTT and no Home Assistant surface**: the companion is pure REST and the dashboard is SSE-pushed. (The physical SplitFlap Gateway keeps its full MQTT/HA surface.)
 Everything above the bus is the unmodified gateway: the same web UI, REST API and OTA
-(MQTT/Home Assistant support was removed in v3.0 — see the note above). The [Companion](Companion) drives the split-flap wall **without
+(this gateway has no MQTT/Home Assistant surface — see the note above). The [Companion](Companion) drives the split-flap wall **without
 any changes** — and, because it asks the gateway what it is, also unlocks the extras a drawn
 wall adds: mixed-case text, pictographs, named colours, and the [canvas](Canvas) it can draw on.
 
@@ -88,7 +45,7 @@ high bit depth. Rather than refuse and run headless, the driver **auto-reduces t
 the deepest that fits — 256×64 lands on 3 bitplanes — and reports the real value as `panel.depth`
 in `GET /api/status`. See [Canvas API → Panel bit depth](Canvas#panel-bit-depth-and-the-panel-object).
 
-### Framebuffer in PSRAM — depth 4 on 256×64 *(fw 3.11, experimental)*
+### Framebuffer in PSRAM — depth 4 on 256×64 *(experimental)*
 
 Settings → LED Panel → **Framebuffer in PSRAM** (off by default) moves the framebuffer out of
 internal SRAM into the board's octal PSRAM (80 MHz). That lifts the internal-RAM cap, so 256×64
@@ -166,7 +123,7 @@ a heart — which has no Windows-1252 byte at all — cannot be addressed by cha
 way. This is not a bug to be tidied up; it is the price of a protocol that spends seven of its
 letters on colours.
 
-Firmware **1.6** answers it by adding a second, **index-addressed** endpoint:
+The firmware answers it with a second, **index-addressed** endpoint:
 
 ```
 POST /api/display/cells
@@ -181,7 +138,7 @@ letter `i` — and flap 223 can be a heart.
 The plain character protocol works byte for byte, and a physical wall is unaffected.
 
 **You do not have to do any of this yourself.** The [Companion](Companion) asks the gateway
-what it is (`GET /api/config`), and if it finds a Matrix Gateway on firmware 1.6 or newer it
+what it is (`GET /api/config`), and if it finds a Matrix Gateway it
 uses the index API automatically — so apps render in mixed case, colours stay colours, and
 pictographs appear. Point it at a physical wall and it falls back to the character protocol
 and folds everything to capitals. Same app, same companion, whichever wall you own.
@@ -196,30 +153,29 @@ something the hardware it emulates simply cannot.
 
 There is a lot here — full frames (`rgb888`, `rgb565` or compressed **QOI**), **partial-rectangle**
 updates, an on-device **animation** loop that plays from PSRAM after the client disconnects, a
-scrolling **ticker**, JSON **draw ops**, six on-device **effects** (`plasma`, `fire`, `matrix`,
-`fliporama`, `clock`, `life`) with `hue`/`density` parameters, and a framebuffer **readback** you
+scrolling **ticker**, JSON **draw ops**, twelve on-device **effects** (`plasma`, `fire`, `matrix`, `fliporama`, `clock`, `life`, `spectrum`, `soundwall`, `maze`, `ripple`, `scope`, `spectro`), each declaring its own parameters (`effectDefs`), and a framebuffer **readback** you
 can poll for a live preview. A client discovers the whole surface from `GET /api/capabilities` — the
 `canvas`, `effects` and `effectDefs` keys, which a physical gateway never carries.
 
 On-device effects and animations run on the panel **itself** with nothing on the network — pushing
-frames over HTTP sustains ~40 fps since fw 3.0.1 (near 8 fps before), while a panel effect is
+frames over HTTP sustains ~40 fps, while a panel effect is
 limited only by the display. While a
 canvas is active the reel renderer **stands down**; a split-flap command or Quiet Time reclaims the
 panel, and nothing canvas is persisted, so a reboot returns to the flaps.
 
 **→ Full reference: the [Canvas API](Canvas) page.** You rarely drive any of this by hand — the
 [Companion](Companion) exposes it through **canvas apps**: Effects, Image, Animation, Ticker, Lumina
-Clock, Weather Sky, Stock Graph, Scoreboard and
+Clock, Photo Frame, Stock Graph, Scoreboard and
 Aquarium — plus **dual-surface** views of nearly every app: each draws a rich view on the panel
 *and* runs on flaps, with channel/quiz apps rendering as text + a themed icon — and any you
-[write yourself](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel).
+[write yourself](Writing-Matrix-Apps).
 
 ## How it fits the rest of the wiki
 
 The Matrix Gateway is a **drop-in replacement** for the modules **and** the gateway.
 Wherever the rest of this wiki says "the gateway," it applies here too — including
 registering the [Companion](Companion). (Exception: the [Home Assistant](Home-Assistant)
-page is physical-gateway-only since Matrix Gateway v3.0 removed MQTT/HA support.)
+page is physical-gateway-only the Matrix Gateway has no MQTT/HA support.)
 Skip the [Hardware](Hardware) and [Module Firmware](Module-Firmware) pages entirely.
 
 ---

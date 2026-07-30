@@ -19,7 +19,7 @@ The same array, byte for byte, rides the **stream channel**'s ops record
 ## Conventions (read once)
 
 - **Coordinates**: pixels, origin top-left, `x` right / `y` down. Everything is clipped
-  to the panel (and to the [`clip`](#clip--clip-window-fw-35) window when one is set) —
+  to the panel (and to the [`clip`](#clip--clip-window) window when one is set) —
   off-panel drawing is dropped, never an error.
 - **Colours**: `"color": [r, g, b]` (0–255 each). Omitted, it defaults to **white** for
   drawing ops and **black** for `clear`/`scroll` vacancy. The panel quantises to its
@@ -28,11 +28,11 @@ The same array, byte for byte, rides the **stream channel**'s ops record
   batch **auto-presents when it ends** unless it contained an explicit `show` — include
   `{"op":"show"}` mid-batch only when you want an intermediate present. (On the stream
   channel there is **no** auto-present: send `show` ops or a `0x05` record.)
-- **Batch-scoped state**: [`origin`](#origin--translate-fw-35),
-  [`clip`](#clip--clip-window-fw-35), the [transform stack](#transform-stack-fw-39),
-  [macro](#ops-macros-fw-39) definitions, and any open [layer](#offscreen-layers-fw-39)
+- **Batch-scoped state**: [`origin`](#origin--translate),
+  [`clip`](#clip--clip-window), the [transform stack](#transform-stack),
+  [macro](#ops-macros) definitions, and any open [layer](#offscreen-layers)
   affect only the *same* batch and reset between batches.
-  [`atlas`](#atlas--bind-a-sprite-sheet-fw-31) binding is **sticky** across batches by design.
+  [`atlas`](#atlas--bind-a-sprite-sheet) binding is **sticky** across batches by design.
 - **Unknown ops and params are ignored** (the op is skipped / the param unread, never a
   400) — old and new clients interoperate with old and new firmware in any combination.
   `GET /api/capabilities` → `canvas.ops` is the authoritative list of what the wall
@@ -88,7 +88,7 @@ For a thick rule use `rect` with `fill:true` — it's one fast fill.
 
 ## Lines & outlines
 
-### `line` — any-angle line *(thickness fw 3.5)*
+### `line` — any-angle line **
 
 ```json
 {"op":"line","x":0,"y":0,"x1":127,"y1":31,"t":3,"color":[255,200,0]}
@@ -98,13 +98,13 @@ For a thick rule use `rect` with `fill:true` — it's one fast fill.
 |---|---|---|---|
 | `x`, `y` | int | 0 | one end |
 | `x1`, `y1` | int | 0 | other end |
-| `t` | int | 1 | stroke thickness (fw 3.5) |
+| `t` | int | 1 | stroke thickness |
 | `color` | `[r,g,b]` | white | |
 
 Bresenham at `t:1`; thicker strokes sweep a `t`×`t` square brush along the line, which
 reads as a solid stroke at panel resolutions.
 
-### `polyline` — connected open line *(thickness fw 3.5)*
+### `polyline` — connected open line **
 
 ```json
 {"op":"polyline","points":[[0,30],[20,10],[40,25],[60,5]],"t":2,"color":[0,255,255]}
@@ -113,19 +113,19 @@ reads as a solid stroke at panel resolutions.
 | param | type | default | |
 |---|---|---|---|
 | `points` | `[[x,y],…]` | — | vertices, drawn in order, **not** closed |
-| `t` | int | 1 | stroke thickness (fw 3.5) |
+| `t` | int | 1 | stroke thickness |
 | `color` | `[r,g,b]` | white | |
 
-The graphing primitive. For a closed shape use [`poly`](#poly--closed-polygon-fw-35).
+The graphing primitive. For a closed shape use [`poly`](#poly--closed-polygon).
 
 ---
 
 ## Shapes
 
 All shape ops share: `color` (default white), `fill` (default `false` — outline).
-Outlines take `t` thickness since fw 3.5 where noted.
+Outlines take `t` thickness where noted.
 
-### `rect` — rectangle *(outline thickness fw 3.5)*
+### `rect` — rectangle
 
 ```json
 {"op":"rect","x":4,"y":4,"w":40,"h":24,"t":2,"color":[255,255,255]}
@@ -155,7 +155,7 @@ A `t`-thick outline is four filled bars, drawn *inside* the `w`×`h` box.
 The card/badge primitive. (Outline is 1 px; for a thick rounded frame draw two filled
 roundrects, inner in the background colour.)
 
-### `circle` — circle *(outline thickness fw 3.5)*
+### `circle` — circle
 
 ```json
 {"op":"circle","x":16,"y":16,"r":10,"t":3,"color":[255,0,128]}
@@ -166,9 +166,9 @@ roundrects, inner in the background colour.)
 | `x`, `y` | int | 0 | centre |
 | `r` | int | 0 | radius |
 | `fill` | bool | false | disc |
-| `t` | int | 1 | ring thickness (outline; fw 3.5 renders a true annulus) |
+| `t` | int | 1 | ring thickness (outline; renders a true annulus) |
 
-### `ellipse` — ellipse *(outline thickness fw 3.5)*
+### `ellipse` — ellipse
 
 ```json
 {"op":"ellipse","x":64,"y":16,"rx":30,"ry":12,"fill":true,"color":[0,60,120]}
@@ -193,7 +193,7 @@ roundrects, inner in the background colour.)
 | `fill` | bool | false |
 | `color` | `[r,g,b]` | white |
 
-### `poly` — closed polygon *(fw 3.5)*
+### `poly` — closed polygon
 
 ```json
 {"op":"poly","points":[[10,2],[20,12],[16,26],[4,26],[0,12]],"color":[255,180,0]}
@@ -210,7 +210,7 @@ roundrects, inner in the background colour.)
 Even-odd fill means self-intersecting outlines (stars) render with holes, HTML-canvas
 style. Beyond 16 vertices the extras are ignored.
 
-### `arc` — arc, ring segment, pie slice *(fw 3.5)*
+### `arc` — arc, ring segment, pie slice
 
 ```json
 {"op":"arc","x":64,"y":32,"r":20,"t":4,"start":0,"end":270,"color":[0,220,100]}
@@ -233,7 +233,7 @@ thick circle outline.
 
 ---
 
-## Compositing *(fw 3.8)*
+## Compositing
 
 Every draw can composite over what's already in the back buffer instead of overwriting.
 Two independent controls: **per-colour alpha** and a **batch blend mode**.
@@ -255,10 +255,9 @@ Two independent controls: **per-colour alpha** and a **batch blend mode**.
 
 Compositing reads the current **back buffer**, so it layers over what the batch has
 already drawn (start with a `clear` or a background). Advertised in capabilities as
-`canvas.compositing` (`{alpha, blendModes[], aa, transform, layers, macros}` — the last
-three are fw 3.9).
+`canvas.compositing` (`{alpha, blendModes[], aa, transform, layers, macros}`).
 
-## Anti-aliased strokes *(fw 3.8)*
+## Anti-aliased strokes
 
 `"aa":true` on **`line`**, **`polyline`**, **`poly`** (outline) and **`circle`** (outline)
 draws smooth edges (Xiaolin-Wu lines; coverage-blended circle ring) instead of hard
@@ -266,7 +265,7 @@ jaggies — coverage becomes alpha through the same compositing path, so it hono
 colour alpha and blend mode. AA is 1 px; thick strokes stay hard-edged. Especially worth
 it on diagonals and curves.
 
-## Stroke styling *(fw 3.8.1)*
+## Stroke styling
 
 `line`, `polyline` and `poly` (outline) take stroke-style params:
 
@@ -284,7 +283,7 @@ it on diagonals and curves.
 
 Caps/joins apply to thick strokes (`t`>1). Dash and AA don't combine (AA wins).
 
-## `bezier` — smooth curves *(fw 3.8)*
+## `bezier` — smooth curves
 
 ```json
 {"op":"bezier","points":[[4,28],[64,2],[124,28]],"aa":true,"color":[255,200,0]}
@@ -301,7 +300,7 @@ Caps/joins apply to thick strokes (`t`>1). Dash and AA don't combine (AA wins).
 Flattened to line segments on-device (segment count scales with the curve's size). The
 charting/gauge-needle primitive.
 
-## Batch state *(fw 3.5)*
+## Batch state
 
 ### `clip` — clip window
 
@@ -344,7 +343,7 @@ window in mind, or set `clip` before `origin` as above.)
 
 ---
 
-## Transform stack *(fw 3.9)*
+## Transform stack
 
 `origin` is a pure translate. The transform stack generalises it to full **affine**
 transforms — translate, scale, and rotate, composable and stackable — advertised as
@@ -379,7 +378,7 @@ To draw a rotated bitmap, use a `sprite` with its own `rot:90|180|270`.
 backward-compatible with older batches. The whole stack is **batch-scoped**: it resets to
 identity when the batch ends.
 
-## Offscreen layers *(fw 3.9)*
+## Offscreen layers
 
 Draw a group of ops into an isolated buffer, then blend the *whole group* back with one
 opacity or blend mode — **group opacity**, which per-op alpha can't express (you can fade
@@ -390,7 +389,7 @@ a fully-composed scene as a single unit). Advertised as `canvas.compositing.laye
 | `layer` | — | begin: subsequent draws go to an offscreen shadow, not the canvas |
 | `composite` | `x`, `y`, `mode`, `alpha` | blend the layer back at `(x,y)` and close it |
 
-`mode` is the same set as [`blend`](#compositing-fw-38) (`over`/`add`/`multiply`/`screen`/`max`,
+`mode` is the same set as [`blend`](#compositing) (`over`/`add`/`multiply`/`screen`/`max`,
 default `over`); `alpha` is 0–255 (default 255).
 
 ```json
@@ -406,7 +405,7 @@ The two circles blend as a unit at 50 % over the red — overlaps inside the gro
 double up. One layer open at a time; the shadow buffer lives in PSRAM only between `layer`
 and `composite`, and an unclosed layer is discarded when the batch ends.
 
-## Ops macros *(fw 3.9)*
+## Ops macros
 
 Register a reusable op sequence once, then stamp it anywhere — without re-sending its ops.
 Advertised as `canvas.compositing.macros`.
@@ -450,16 +449,16 @@ macros, nested to depth 4. Definitions are **batch-scoped**.
 | `size` | int | 10 | bitmap faces: 8, 9, 10, 13, 18, 20 px (nearest wins) |
 | `font` | string | — | an uploaded font by name (`PUT /api/canvas/font`); unknown names keep the built-in face |
 | `align` | string | left | `left` \| `center` \| `right`, about `x` |
-| `aa` | bool | false | **fw 3.5**: anti-aliased Orbitron instead of the bitmap face — `size` ≥ 30 → 34 px, ≥ 18 → 24 px, else 13 px; charset A–Z 0–9 `:.-+%/` (input folded to uppercase, other glyphs skipped) |
-| `outline` | `[r,g,b]` | — | **fw 3.5**: 1 px ring under the text (bitmap path) |
-| `shadow` | `[r,g,b]` | — | **fw 3.5**: +1,+1 drop shadow (bitmap path; `outline` wins if both) |
+| `aa` | bool | false | anti-aliased Orbitron instead of the bitmap face — `size` ≥ 30 → 34 px, ≥ 18 → 24 px, else 13 px; charset A–Z 0–9 `:.-+%/` (input folded to uppercase, other glyphs skipped) |
+| `outline` | `[r,g,b]` | — | 1 px ring under the text (bitmap path) |
+| `shadow` | `[r,g,b]` | — | +1,+1 drop shadow (bitmap path; `outline` wins if both) |
 | `color` | `[r,g,b]` | white | |
 
 Bitmap glyphs draw **transparent** (background shows between strokes) — text over
 gradients/images works directly. The AA path is the one for big numerals: clocks,
 temperatures, scores.
 
-### `textbox` — wrapped, aligned text in a box *(fw 3.5)*
+### `textbox` — wrapped, aligned text in a box
 
 ```json
 {"op":"textbox","x":4,"y":4,"w":120,"h":24,"s":"Multi-line text wraps by word and stays inside the box","size":8,"align":"center","valign":"middle"}
@@ -498,7 +497,7 @@ One-off small graphics. For anything reused, upload a sprite sheet once
 ([Atlas](Canvas#put-apicanvasatlasname--a-named-sprite-tile-sheet-fw-31)) and `sprite`
 it — base64-in-JSON is ~33 % bigger and re-sent every time.
 
-### `atlas` — bind a sprite sheet *(fw 3.1)*
+### `atlas` — bind a sprite sheet
 
 ```json
 {"op":"atlas","name":"weather"}
@@ -508,7 +507,7 @@ Binds the named sheet for subsequent `sprite` ops. **Sticky across batches** (re
 per batch if you use content-fingerprint names). Lazy-loads a persisted sheet from
 flash on first bind; an unknown name binds nothing and later sprites no-op.
 
-### `sprite` — blit an atlas tile *(fw 2.1; transforms fw 3.5)*
+### `sprite` — blit an atlas tile
 
 ```json
 {"op":"sprite","i":4,"x":10,"y":6}
@@ -519,9 +518,9 @@ flash on first bind; an unknown name binds nothing and later sprites no-op.
 |---|---|---|---|
 | `i` | int | — | tile index in the bound sheet |
 | `x`, `y` | int | 0 | destination top-left |
-| `flip` | string | — | `h` \| `v` \| `hv` — applied **first**, in tile space (fw 3.5) |
-| `rot` | int | 0 | `90` \| `180` \| `270`, clockwise, after the flip (fw 3.5) |
-| `scale` | int | 1 | 1–4, integer pixel scaling (fw 3.5) |
+| `flip` | string | — | `h` \| `v` \| `hv` — applied **first**, in tile space |
+| `rot` | int | 0 | `90` \| `180` \| `270`, clockwise, after the flip |
+| `scale` | int | 1 | 1–4, integer pixel scaling |
 
 Magenta (`255,0,255` / `0xF81F`) is transparent. With transforms, one sheet serves
 every orientation — a game ships one spaceship, not eight. Rotation pivots the tile
@@ -541,12 +540,12 @@ about its own top-left destination box (a 90°-rotated `w`×`h` tile occupies `h
 |---|---|---|---|
 | `x`, `y`, `w`, `h` | int | 0 | box |
 | `from`, `to` | `[r,g,b]` | — | end colours |
-| `dir` | string | v | `v` \| `h` \| `r` radial, centre→corners *(fw 3.6)* |
-| `angle` | int deg | — | *(fw 3.6)* any-angle linear gradient (0 = left→right, 90 = top→down); implies `dir:"a"` |
-| `dither` | bool | **true** | *(fw 3.6)* ordered (Bayer 4×4) dithering — banding at panel bit depths breaks into a fine blend; `false` restores hard bands |
+| `dir` | string | v | `v` \| `h` \| `r` radial, centre→corners |
+| `angle` | int deg | — | any-angle linear gradient (0 = left→right, 90 = top→down); implies `dir:"a"` |
+| `dither` | bool | **true** | ordered (Bayer 4×4) dithering — banding at panel bit depths breaks into a fine blend; `false` restores hard bands |
 
 The backdrop primitive (skies, cards). Binary encoding: the `dir` byte accepts `2` =
-radial since fw 3.6 (always dithered).
+radial (always dithered).
 
 ### `scroll` — shift the frame
 
@@ -585,7 +584,7 @@ only for multi-present batches or on the stream channel (which never auto-presen
 | panel-side animation with zero network | **effects** (`POST /api/canvas/effect`) |
 | scrolling text | the **ticker** |
 
-## Binary encoding *(fw 3.5)*
+## Binary encoding
 
 For game-rate clients the ops surface also exists in a **fixed-layout binary encoding**
 (`canvas.opsBin` capability): ~6× smaller and 1.5–1.9× the frame rate on
@@ -614,8 +613,8 @@ integers big-endian, coordinates **signed** int16 (draw off-panel freely). One o
 | `0x11` | sprite | `i(2) x y flags(1)` — bit 0 flipH, bit 1 flipV, bits 2-3 rot/90°, bits 4-5 scale−1 |
 | `0x12` | scroll | `dx dy rgb` |
 | `0x13` | show | — |
-| `0x14` | blend | `mode(1)`: 0 over, 1 add, 2 multiply, 3 screen, 4 max (batch-scoped, fw 3.8) |
-| `0x15` | alpha | `alpha(1)`: 0–255, applied to following ops (batch-scoped, fw 3.8) |
+| `0x14` | blend | `mode(1)`: 0 over, 1 add, 2 multiply, 3 screen, 4 max (batch-scoped) |
+| `0x15` | alpha | `alpha(1)`: 0–255, applied to following ops (batch-scoped) |
 
 ### Transform, layers, macros, bezier, AA
 

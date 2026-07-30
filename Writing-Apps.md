@@ -81,6 +81,8 @@ functional example:
 | `name` | string | **yes** | Display name (app tile, HA select, menus). |
 | `type` | `"functional"` \| `"channel"` \| `"quiz"` | **yes** | `functional` has `app.py`; `channel` and `quiz` have `data.json`. A **quiz** is a channel whose every entry is a `[question, answer]` pair, shown as a two-screen reveal (see §5). |
 | `icon` | string (emoji) | no | Tile icon. Default `🧩`. |
+| `icon_svg` | string | no | A `data:image/svg+xml,…` URI the catalog card and library row prefer over the emoji — for icons an emoji can't draw (Chomper's Pac-Man, Tetris's tetrominoes). Anything that isn't a `data:image/` URI is dropped. |
+| `interactive` | bool | no | Matrix game: while the app runs, the web UI shows a control pad (D-pad + start/pause) under the Live Display; the app reads input via the injected `controls` helper (see [Writing Matrix Apps](Writing-Matrix-Apps)). |
 | `description` | string | no | One-line blurb on the tile / library. |
 | `category` | string | no | Grouping in the App Library — shown as a badge, and one of the library's filter chips. Common: `time`, `data`, `finance`, `sports`, `news`, `entertainment`, `education`, `lifestyle`, `animation`. Default `other`. |
 | `id` | string | no | Fallback id, used **only** when the app isn't inside a named folder (e.g. a flat zip). An app in `apps/<id>/` always takes its id from the folder — leave this out. |
@@ -436,12 +438,21 @@ This is the real `apps/date/app.py`. Note how it reads a **global** setting (`ti
 
 `app.py` runs in the companion's Python process, so it may `import` anything the
 companion already ships: the standard library plus `requests`, `pytz`,
-`httpx`, `yfinance` (pandas/numpy), `paho-mqtt`, and FastAPI's stack. A
+`httpx2`, `yfinance` (pandas/numpy), `Pillow`, `babel`, `python-dateutil`,
+`paho-mqtt`, `pyyaml`, and FastAPI's stack. A
 **built-in** app that needs a new package requires adding it to
 `backend/requirements.txt` and rebuilding the image. An **uploaded** app can only
 use packages already present (there's no per-app dependency install).
 
 ---
+
+### Optional: shared pagination (`paginate`) and HA states (`get_ha_states`)
+
+Declare `paginate=None` and call `paginate(text, title="")` to get finished pages: the
+block word-wrapped and balanced to this wall, title on its own line. It is how the
+advice/quote/fact apps paginate, so every text app breaks lines the same way. Declare
+`get_ha_states=None` for all Home Assistant entity states (cached; the Supervisor proxy
+in the add-on, or `COMPANION_HA_URL`/`_TOKEN` standalone).
 
 ## 5. Channel apps — `data.json`
 

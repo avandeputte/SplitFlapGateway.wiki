@@ -18,7 +18,7 @@ provides a matching **entry point** for each:
 | `surfaces` | renders with | example |
 |---|---|---|
 | `["flap"]` *(default)* | `fetch()` → pages | every app in §1–6 |
-| `["matrix"]` | `fetch_matrix()` → draws | Lumina Clock, Weather Sky, Image |
+| `["matrix"]` | `fetch_matrix()` → draws | Lumina Clock, Photo Frame, Image |
 | `["flap", "matrix"]` | **both** | Countdown, World Clock, Public Holidays (§ Dual-surface) |
 
 A **matrix app** (surface `"matrix"`) draws instead of returning pages:
@@ -58,13 +58,20 @@ def fetch_matrix(settings, canvas):
   and hand over when it's True. Inputs arrive via `POST /api/game/input`; the app never waits
   on them.
 - **`play_sound(notes=[[freq,ms],…])`** (or `freq=`, `ms=`) — a tone on the gateway speaker
-  (firmware 3.6), fire-and-forget so it never stalls a frame; a no-op where the wall has no
+  , fire-and-forget so it never stalls a frame; a no-op where the wall has no
   speaker.
 - Set **`"interactive": true`** in the manifest so the web UI shows its control pad while the
   app runs.
+- Interactive games ship an **Auto-play after (s)** setting (`takeover`): the seconds of pad
+  silence before the game drifts back to attract-mode self-play. Sound follows a house rule:
+  `play_sound` only while a human is engaged (`controls.active()`), **never in attract mode** —
+  a playlist wall stays silent.
+- Besides `dir` and `events`, `controls.taps` is the discrete direction presses since the last
+  frame (drained, in order — per-press moves like a rotate read these), and `controls.presses`
+  a press-edge counter for "press any key to resume" gates (a held key never advances it).
 
 For the lowest input-to-pixel latency, draw with the ops surface (`canvas.show()` streams
-binary ops on a fw-3.5 wall) and return a short hold. See the **Chomper** app for a worked
+binary ops) and return a short hold. See the **Chomper** app for a worked
 example.
 
 You draw in **pixels**, on the real panel — `canvas.width` × `canvas.height` LEDs, not the
@@ -84,11 +91,11 @@ circles/ellipses/triangles, rounded rects, **arcs and pie slices** (gauges), **f
 polygons**, gradients, a **clip window** and **coordinate origin** (build placeable
 components), **word-wrapped textboxes**, **anti-aliased Orbitron type**, outline/shadow
 text styles, **sprite blits with flip/rotate/scale**, and frame scrolling (thickness on
-every outline since fw 3.5). The helper exposes what it wraps and passes unknown params
+every outline). The helper exposes what it wraps and passes unknown params
 straight through, so newer wall features work by name the day the wall advertises them —
 `GET /api/capabilities` → `canvas.ops` is the wall's authoritative list — in an app,
 gate with `canvas.has_op("arc")`. (`canvas.shadow_text(…)` collapses to a single styled
-text op on 3.5 walls automatically — ops apps get that for free.) **Every op,
+text op automatically — ops apps get that for free.) **Every op,
 with every parameter and defaults, is documented in the
 [Canvas Ops Reference](Canvas-Ops-Reference).**
 
@@ -110,6 +117,8 @@ the frame rate. Atlas binds travel over the draw stream too — a
 sprite + compositing app like the **Aquarium** (godrays, glowing bubbles) streams
 whole frames at game rate.
 
+**Capability flags at a glance.** `canvas.can_qoi/can_rect/can_rects/can_stream/can_anim/can_ticker/can_ops_bin/can_composite/can_sd/can_sd_anim/can_readback/can_sprite/can_text_styles` and `canvas.aa_ok` — each mirrors what this wall advertises; gate a flourish on the flag and the app degrades cleanly on a bare host.
+
 **Reading settings.** Settings reach `fetch_matrix` as raw strings (`""` when unset).
 Use `canvas.num(settings, key, default, lo, hi)` — blank/junk degrade to the default,
 bounds clamp, and the result is an int when the default is an int (a float otherwise):
@@ -117,11 +126,11 @@ bounds clamp, and the result is an int when the default is an int (a float other
 hand-rolled `try/int(float(...))` clamp — it has no canvas and its signature is the
 portable upstream ABI.)
 
-**The microSD card** (firmware 3.10, gate on `canvas.can_sd`): `canvas.sd_list(path)`
+**The microSD card** (gate on `canvas.can_sd`): `canvas.sd_list(path)`
 returns one directory level as `[{name, dir, size}, ...]` and `canvas.sd_get(path)` a
 file's raw bytes — both read-only, both answering empty/None without a card. The
 **Photo Frame** app is the worked example: it slideshows the card's images with
-`sd_list` + `sd_get` + `canvas.frame()`. Firmware 3.13 adds streaming FROM the card:
+`sd_list` + `sd_get` + `canvas.frame()`. Streaming FROM the card:
 `canvas.play_anim_path("/movies/x.mpg")` (gate on `canvas.can_sd_anim`) plays an MPGA
 with no length cap — the wall reads it one frame at a time — and
 `play_sound(wav="/sounds/chime.wav")` streams a 16-bit 16 kHz PCM WAV through the
@@ -134,7 +143,7 @@ offscreen and flatten them with one blend; `with canvas.define("star"): …` cap
 reusable op sequence `canvas.call("star", x, y)` replays; `canvas.bezier(points, color,
 t, aa)` strokes a quadratic/cubic curve. Gate on `has_op("save")` on a bare host; on a real wall they simply work, binary included.
 
-**Binary ops are automatic.** On a wall that advertises `canvas.opsBin` (fw 3.5), the
+**Binary ops are automatic.** On a wall that advertises `canvas.opsBin`, the
 helper encodes each batch into the fixed-layout binary form (`POST /api/canvas/opsb`) —
 ~6–7× fewer bytes and no JSON parse on the panel — falling back to JSON whenever a batch
 carries something only JSON can (a textbox, an atlas bind, a custom font). A fast
@@ -156,13 +165,13 @@ operation and sends **immediately**, without waiting for `show()`:
 - **`canvas.effect(name, speed=5, hue=None, density=None, params=None)`** — start an
   **on-device effect**. The panel renders it *itself*, at its native frame rate, with nothing
   more on the network — the companion names it once and stops. The names live in
-  `canvas.effects`, whichever the wall advertises. On firmware 3.5+ the wall also *describes*
+  `canvas.effects`, whichever the wall advertises. The wall *describes*
   each effect (`canvas.effect_defs`: per effect, exactly the params it consumes with types and
-  ranges) — pass those as `params={...}` and exactly they go on the wire. On older walls the
-  fixed knobs apply: optional `hue` (0–255) and `density` (1–100) tune the effects that support
-  them (`canvas.effect_params` lists which). `canvas.effect("none")` hands the panel back to
+  ranges) — pass those as `params={...}` and exactly they go on the wire. Without `params`,
+  optional `hue` (0–255) and `density` (1–100) tune the effects that support them
+  (`canvas.effect_params` lists the knob union). `canvas.effect("none")` hands the panel back to
   the wall. This is the smooth way to
-  animate: pushing frames over HTTP sustains ~40 fps since fw 3.0.1 (near 8 fps before), while an on-device effect is limited only
+  animate: pushing frames over HTTP sustains ~40 fps, while an on-device effect is limited only
   by the panel.
 - **`canvas.frame(image)`** — push a **full raw frame**. Pass a PIL image (it's resized and
   converted to the panel) or raw bytes already sized for it. This is how the **Image** app
@@ -176,7 +185,7 @@ even after the companion disconnects (the **Animation** app); and **`canvas.past
 **one rectangle** without resending the whole panel. See the `apps/canvas-*` sources for exact usage.
 
 `canvas.width` / `canvas.height` are the panel size in pixels; `canvas.effects` is the effect names
-this panel offers, `canvas.effect_defs` each effect's self-described params (fw 3.5+, empty
+this panel offers, `canvas.effect_defs` each effect's self-described params (empty
 before), `canvas.effect_params` the flat knob-name union (`hue`, `density`, `audio`), and `canvas.formats`
 its raw-frame pixel formats (`rgb888`, `rgb565`, and **`qoi`** — lossless compression the helper
 uses transparently).
@@ -248,10 +257,7 @@ nothing to draw on. The engine **gates** it: it refuses to start on a wall with 
 offered there — so `fetch_matrix` is only ever called with a real `canvas`. No `canvas is None` guard
 is needed; a matrix app has no `fetch` at all.
 
-The built-in matrix apps — **Effects**, **Image**, **Animation**, **Ticker**, **Lumina Clock**,
-**Weather Sky**, **Stock Graph**, **Scoreboard**
-and **Aquarium** — are worth reading as templates
-(e.g. `apps/effects`, `apps/canvas-image`, `apps/canvas-art-clock`, `apps/canvas-weather`,
+The built-in matrix apps — **Effects**, **Image**, **Animation**, **Ticker**, **Photo Frame**, **Lumina Clock**, **Stock Graph**, **Scoreboard**, **Aquarium**, and the playable **Chomper** and **Tetris** — are worth reading as templates (e.g. `apps/effects`, `apps/canvas-image`, `apps/canvas-art-clock`, `apps/sd-photos`, `apps/canvas-stock-graph`, `apps/canvas-scoreboard`, `apps/canvas-aquarium`, `apps/canvas-chomper`; for Pillow frame-push inside a dual-surface app, the matrix section of `apps/date` or `apps/weather`; for ops + a sprite atlas, the matrix section of `apps/entity-board`).g. `apps/effects`, `apps/canvas-image`, `apps/canvas-art-clock`, `apps/canvas-weather`,
 `apps/canvas-stock-graph`, `apps/canvas-scoreboard`, `apps/canvas-aquarium`; for Pillow
 frame-push inside a dual-surface app, the matrix section of `apps/date` is the template; for
 drawing with ops + a sprite atlas, the

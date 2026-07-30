@@ -33,8 +33,7 @@ that's [Vestaboard API](Vestaboard-API), not this page.)*
 - **No authentication.** Anything that can reach the gateway's IP can drive the wall — the
   API treats your LAN as the trust boundary. The only credential anywhere is the optional
   OTA password.
-- **Which wall am I talking to?** `GET /api/config` reports `product` (and, since fw 3.12
-  on the Matrix Gateway, one honest `version` = the firmware version). Key behaviour on
+- **Which wall am I talking to?** `GET /api/config` reports `product` and `version` (the firmware version). Key behaviour on
   `product` and on `/api/capabilities` tokens, not on version heuristics.
 
 ## REST endpoints
@@ -44,7 +43,7 @@ that's [Vestaboard API](Vestaboard-API), not this page.)*
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
 | `GET` | `/api/rs485/messages` | — | Frames buffered since the last call (up to 64); each call drains the buffer | SplitFlap Gateway only |
-| `GET` | `/api/log` | — | Commands acted on since the last call, up to 64 (REST-only since fw 3.0; REST + MQTT through 2.2) — same drain-cursor idea, but there is no wire to trace on a drawn wall | Matrix Gateway only |
+| `GET` | `/api/log` | — | Commands acted on since the last call, up to 64  — same drain-cursor idea, but there is no wire to trace on a drawn wall | Matrix Gateway only |
 | `POST` | `/api/rs485/send` | `{"data":"m5-A\n"}` — optional `"raw":true` | `{ok,bytes}` | SplitFlap Gateway |
 | `POST` | `/api/frames/send` | `{"data":"m5-A\n"}` — optional `"raw":true` | `{ok,bytes}` | **Matrix Gateway** |
 | `POST` | `/api/rs485/batch` | `{"frames":["m00-A\n","m01-B\n",…],"step_ms":15}` | `{ok,sent}` | SplitFlap Gateway |
@@ -94,18 +93,18 @@ SplitFlapGateway README and `openapi.yaml` (see [the footer](#canonical-sources)
 
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
-| `GET` | `/api/display/state` | — | `{rows,cols,cells:[…]}` — cell index = row·cols + col = module id; `null` = no module there. The Matrix Gateway (fw 3.0.1) adds `flaps:[index…]` (the raw flap index per cell — the only way to tell a **colour flap**, index 156–162, from a lowercase `r o y g b p w`, whose `cells` letter is identical) and `mode:"wall"\|"pixels"` (`pixels` = canvas/effect/animation/ticker owns the panel; render `GET /api/canvas/frame` instead of cells) | both |
-| `GET` | `/api/events` | — | *(fw 3.0)* **Server-Sent Events stream** (`events` capability token): a `display` event with the display-state JSON within ~150 ms of the wall changing (max ~7/s, snapshot on connect, 15 s keepalives, up to 3 streams — a 4th gets `503`), plus *(fw 3.2)* a `status` event with the `/api/status` JSON every 5 s. The dashboard's Live Display and status pane ride it, with polling as fallback | Matrix Gateway only |
-| `GET`/`POST` | `/api/sound` | — / `{freq,ms,vol}` or `{notes:[[f,ms],…],vol}` or `{stop}` | *(fw 3.6, `sound` token)* Tones and chimes on the board's speaker — on-device synthesis. **Quiet Time silences it** (mid-play too); the settings **master enable** (`403` off) and **master volume** apply (v3.6.1) | Matrix Gateway only |
-| `POST` | `/api/sound` (wav) | `{"wav":"/sounds/x.wav","vol":80}` | *(fw 3.13)* Stream a WAV from the microSD card — strict 16-bit 16 kHz mono/stereo PCM. Quiet Time + master enable/volume apply | Matrix Gateway only |
-| `GET` | `/api/environment` | — | *(fw 3.7, `environment` token)* Onboard SHTC3 temperature + humidity — `{available, tempC, tempF, rh, ageMs}`; also in `/api/status` under `env` | Matrix Gateway only |
-| `GET` | `/api/sd` | — | *(fw 3.10, `sd` token)* microSD card presence + capacity — `{present, type, sizeMB, usedMB, freeMB}`; also in `/api/status` under `sd`. Answers 200 even with no card (`present:false`) | Matrix Gateway only |
-| `GET` | `/api/sd/list` | `?path=/` | *(fw 3.10)* One directory level: `[{name,dir,size},…]`. Paths are card-absolute (must start with `/`, no `..`). `503` when no card is mounted | Matrix Gateway only |
-| `GET` | `/api/sd/get` | `?path=/dir/file` | *(fw 3.10)* Download a file as raw bytes (`application/octet-stream`) | Matrix Gateway only |
-| `PUT` | `/api/sd/mkdir` | `?path=/dir` | *(fw 3.10)* Create a directory (parent must exist) → `{ok}`; `409` if it already exists | Matrix Gateway only |
-| `PUT` | `/api/sd/put` | `?path=/dir/file` + raw body | *(fw 3.10)* Upload/overwrite a file → `{ok,bytes}` | Matrix Gateway only |
-| `DELETE` | `/api/sd/delete` | `?path=/dir/file` `[&recursive=1]` | *(fw 3.10)* Remove a file, an empty directory, or (with `recursive=1`) a directory and everything under it → `{ok}`. A non-empty dir without the flag returns `409`; the card root is protected | Matrix Gateway only |
-| `POST` | `/api/display/cells` | `{"start":0,"step_ms":15,"cells":[{"ch":"H"},{"color":"red"},{"blank":true},{"skip":true}]}` | RS-485: `{ok,cells,sent,skipped}` · Matrix Gateway: `{ok,cells,sent}` | both — gateway 3.8, Matrix 1.6 |
+| `GET` | `/api/display/state` | — | `{rows,cols,cells:[…]}` — cell index = row·cols + col = module id; `null` = no module there. The Matrix Gateway adds `flaps:[index…]` (the raw flap index per cell — the only way to tell a **colour flap**, index 156–162, from a lowercase `r o y g b p w`, whose `cells` letter is identical) and `mode:"wall"\|"pixels"` (`pixels` = canvas/effect/animation/ticker owns the panel; render `GET /api/canvas/frame` instead of cells) | both |
+| `GET` | `/api/events` | — | **Server-Sent Events stream** (`events` capability token): a `display` event with the display-state JSON within ~150 ms of the wall changing (max ~7/s, snapshot on connect, 15 s keepalives, up to 3 streams — a 4th gets `503`), plus a `status` event with the `/api/status` JSON every 5 s. The dashboard's Live Display and status pane ride it, with polling as fallback | Matrix Gateway only |
+| `GET`/`POST` | `/api/sound` | — / `{freq,ms,vol}` or `{notes:[[f,ms],…],vol}` or `{stop}` | *(`sound` token)* Tones and chimes on the board's speaker — on-device synthesis. **Quiet Time silences it** (mid-play too); the settings **master enable** (`403` off) and **master volume** apply  | Matrix Gateway only |
+| `POST` | `/api/sound` (wav) | `{"wav":"/sounds/x.wav","vol":80}` | Stream a WAV from the microSD card — strict 16-bit 16 kHz mono/stereo PCM. Quiet Time + master enable/volume apply | Matrix Gateway only |
+| `GET` | `/api/environment` | — | *(`environment` token)* Onboard SHTC3 temperature + humidity — `{available, tempC, tempF, rh, ageMs}`; also in `/api/status` under `env` | Matrix Gateway only |
+| `GET` | `/api/sd` | — | *(`sd` token)* microSD card presence + capacity — `{present, type, sizeMB, usedMB, freeMB}`; also in `/api/status` under `sd`. Answers 200 even with no card (`present:false`) | Matrix Gateway only |
+| `GET` | `/api/sd/list` | `?path=/` | One directory level: `[{name,dir,size},…]`. Paths are card-absolute (must start with `/`, no `..`). `503` when no card is mounted | Matrix Gateway only |
+| `GET` | `/api/sd/get` | `?path=/dir/file` | Download a file as raw bytes (`application/octet-stream`) | Matrix Gateway only |
+| `PUT` | `/api/sd/mkdir` | `?path=/dir` | Create a directory (parent must exist) → `{ok}`; `409` if it already exists | Matrix Gateway only |
+| `PUT` | `/api/sd/put` | `?path=/dir/file` + raw body | Upload/overwrite a file → `{ok,bytes}` | Matrix Gateway only |
+| `DELETE` | `/api/sd/delete` | `?path=/dir/file` `[&recursive=1]` | Remove a file, an empty directory, or (with `recursive=1`) a directory and everything under it → `{ok}`. A non-empty dir without the flag returns `409`; the card root is protected | Matrix Gateway only |
+| `POST` | `/api/display/cells` | `{"start":0,"step_ms":15,"cells":[{"ch":"H"},{"color":"red"},{"blank":true},{"skip":true}]}` | RS-485: `{ok,cells,sent,skipped}` · Matrix Gateway: `{ok,cells,sent}` | both (SplitFlap Gateway 3.8+) |
 
 `/api/display/state` drives the Live Display. On the SplitFlap Gateway a cell is the *tracked*
 character (`"?"` when unknown, e.g. after a home or an index set); on the Matrix Gateway it is
@@ -134,17 +133,17 @@ A client that needs certainty consults `/api/capabilities` first.
 
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
-| `GET` | `/api/status` | — | Uptime, IP, NTP, heap, and the quiet flag (SplitFlap Gateway also `maintenance` and `mqtt`). The Matrix Gateway adds a `panel` object — size, grid, font, and the **running bit `depth`** — and per-task stack watermarks (`stk`, incl. `httpd` since 3.0) | both |
+| `GET` | `/api/status` | — | Uptime, IP, NTP, heap, and the quiet flag (SplitFlap Gateway also `maintenance` and `mqtt`). The Matrix Gateway adds a `panel` object — size, grid, font, and the **running bit `depth`** — and per-task stack watermarks (`stk`) | both |
 | `GET` | `/api/config` | — | Current configuration, passwords excluded; includes `product` + `version` | both |
 | `POST` | `/api/config/wifi` | `{"ssid":"…","pass":"…"}` | `{ok}` — reconnects | both |
-| `POST` | `/api/config/mqtt` | `{"host":"…","port":1883,"user":"…","pass":"…","prefix":"splitflap"}` | `{ok}` — reconnects | SplitFlap Gateway only (Matrix removed MQTT in 3.0) |
+| `POST` | `/api/config/mqtt` | `{"host":"…","port":1883,"user":"…","pass":"…","prefix":"splitflap"}` | `{ok}` — reconnects | SplitFlap Gateway only (the Matrix Gateway has no MQTT) |
 | `POST` | `/api/config/settings` | Send only what you're changing: `posixTZ`, `ntpServer`, `serialDebug`, `haEnabled`, `otaPassword` — the Matrix Gateway adds panel fields (`panelW`/`panelH`/`panelBitDepth`/`panelBGR`/`panelBright`), the module-grid layout (`gridRows`/`gridCols`) and flip timing (`flapMs`/`flapMax`) | `{ok}` | both |
 | `POST` | `/api/config/rs485` | Bus parameters (baud, data bits, parity, stop bits) | `{ok}` | SplitFlap Gateway only — the Matrix Gateway removed it (there is no RS-485 bus) |
 | `GET` | `/api/capabilities` | — | What the wall can show — [see below](#apicapabilities-one-contract-across-walls) | both, identical shape |
 | `GET` / `POST` | `/api/maintenance` | `{"on":true}` | `{ok,on}` | **SplitFlap Gateway only** — the Matrix Gateway removed maintenance mode (a drawn wall needs no calibration to protect) |
 | `GET` / `POST` | `/api/quiet` | `{"on":true}` | `{ok,on}` | both |
 | `GET` / `POST` | `/api/quiet/schedule` | `{"enabled":true,"start":"22:00","end":"07:00","days":127}` | `{enabled,start,end,days}` | both |
-| `POST` | `/api/mqtt/test` | `{"host","port","user","pass"}` — all optional, defaults to saved config | Broker reachability + credentials, without touching the live connection | SplitFlap Gateway only (Matrix removed MQTT in 3.0) |
+| `POST` | `/api/mqtt/test` | `{"host","port","user","pass"}` — all optional, defaults to saved config | Broker reachability + credentials, without touching the live connection | SplitFlap Gateway only (the Matrix Gateway has no MQTT) |
 
 **Maintenance mode** (SplitFlap Gateway only — the Matrix Gateway dropped it) makes the gateway
 ignore externally-originated MQTT commands (the web UI keeps working) so calibration work isn't
@@ -155,19 +154,19 @@ when turned off; the schedule's `days` is a bitmask, bit 0 = Sunday. Both reset 
 
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
-| `GET` | `/api/fs` | — | *(fw 2.2)* FATFS totals + recursive file list — the storage behind `/anim`, `/fonts` and the companion blob | Matrix Gateway only |
+| `GET` | `/api/fs` | — | FATFS totals + recursive file list — the storage behind `/anim`, `/fonts` and the companion blob | Matrix Gateway only |
 | `GET` | `/api/fs/file?path=…` | — | Download one file (`Content-Disposition` carries its name) | Matrix Gateway only |
 | `POST` | `/api/fs/delete` | `{"path":"/anim/x.mpg"}` | `{ok}` — deliberately unrestricted; it is your flash | Matrix Gateway only |
-| `POST` | `/api/fs/upload?name=<file>` | The file's bytes, raw (multipart in 2.2; **raw body since 3.0**) | `{ok,path,bytes}` — routed by extension: `.mpg`→`/anim/`, `.fnt`→`/fonts/`, else `/` | Matrix Gateway only |
-| `GET`/`POST` | `/api/display/brightness` | `{"brightness":1-255}` | *(fw 2.2)* Panel brightness, applied to the next frame and persisted; the `brightness` capability token advertises it | Matrix Gateway only |
-| `POST` | `/api/system/reboot` | — | *(fw 2.2.3)* `{ok,rebooting:true}` — replies first, then restarts | Matrix Gateway only |
+| `POST` | `/api/fs/upload?name=<file>` | The file's bytes, raw (**raw body**, `curl --data-binary`) | `{ok,path,bytes}` — routed by extension: `.mpg`→`/anim/`, `.fnt`→`/fonts/`, else `/` | Matrix Gateway only |
+| `GET`/`POST` | `/api/display/brightness` | `{"brightness":1-255}` | Panel brightness, applied to the next frame and persisted; the `brightness` capability token advertises it | Matrix Gateway only |
+| `POST` | `/api/system/reboot` | — | `{ok,rebooting:true}` — replies first, then restarts | Matrix Gateway only |
 
 ### OTA & UI
 
 | Method | Path | Body | Reply | Gateway |
 |---|---|---|---|---|
 | `GET` | `/ota` | — | Browser firmware-upload page | both |
-| `POST` | `/api/ota/upload` | `firmware.bin` — the plain **app image**, never the factory image. Multipart on the physical gateway; on the Matrix Gateway (v3.0+) the **raw binary body** (`curl --data-binary @firmware.bin`) | Flashes and reboots | both |
+| `POST` | `/api/ota/upload` | `firmware.bin` — the plain **app image**, never the factory image. Multipart on the physical gateway; on the Matrix Gateway the **raw binary body** (`curl --data-binary @firmware.bin`) | Flashes and reboots | both |
 | `GET` | `/lang/{code}` | — | The dashboard's translation dictionary for one language (keys are the English strings); `404` for a code the firmware doesn't ship | both |
 
 `/lang/{code}` is served with `Content-Encoding: gzip` — a *transfer* encoding the client
@@ -178,7 +177,7 @@ gzip bytes **are** the payload.
 
 The Matrix Gateway can hand its HUB75 panel over as a plain **framebuffer**, so a client can draw
 anything on it — raw frames (`rgb888`/`rgb565`/**QOI**), partial rectangles, an on-device animation
-loop, a scrolling ticker, JSON draw ops, six on-device effects with `hue`/`density`, and a
+loop, a scrolling ticker, JSON **and binary** draw ops, twelve on-device effects (each self-describing its parameters), a persistent draw stream, named sprite atlases, and a framebuffer readback, and a
 framebuffer readback. A physical wall has no framebuffer, so none of these endpoints exist there.
 
 The full surface — `GET`/`POST /api/canvas`, `PUT`/`GET /api/canvas/frame`, `PUT /api/canvas/rect`,
@@ -206,10 +205,10 @@ reports set arithmetic, not a single alphabet:
 | `sets` | Each **distinct** reel once: `flaps`, `source` (`reported`/`assumed`/`builtin`), the reel `chars` **verbatim in flap-index order**, and the ids that carry it as a compressed list (`"0-44,50"`) |
 | `colors` | The colour flaps the wall actually has, **by name** (`["red","orange",…]`) |
 | `maxFlaps` | Flaps a module can carry — 64 real, 237 drawn |
-| `features` | Named capability flags to check instead of sniffing endpoints. The walls differ: a SplitFlap Gateway advertises e.g. `["colors","index","batch","quiet","maintenance","ha","ota","flapconfig"]`; a **Matrix Gateway** advertises `["cells","colors","index","lowercase","pictographs","quiet","ha","ota","canvas","effects","ticker"]` — note `canvas`/`effects`/`ticker`, and no `maintenance`/`flapconfig` |
-| `motion` | **How the wall moves** (Gateway 3.10+, Matrix Gateway 1.12+): `{"kind": "drawn" \| "mechanical", "settleMs": …}`. `drawn` — a cell is a repaint, interruptible, nothing queues, so sub-second updates are honest; `mechanical` — motion must physically complete, and `settleMs` (~4000: a full revolution) is a real constraint. On the drawn wall `settleMs` is the worst-case flip *animation* (`flapMs × flapMax`, live-configurable) — cosmetic pacing, advisory. Stated directly so a client never infers the wall's nature from which endpoints exist. |
+| `features` | Named capability flags to check instead of sniffing endpoints. The walls differ: a SplitFlap Gateway advertises e.g. `["colors","index","batch","quiet","maintenance","ha","ota","flapconfig"]`; a **Matrix Gateway** advertises `["cells","colors","index","lowercase","pictographs","quiet","ota","canvas","effects","ticker","brightness","events","effectDefs"]` plus `audio`/`sound`/`environment`/`sd` when the mic, speaker, sensor or card is present — and no `maintenance`/`flapconfig`/`ha`. `` — note `canvas`/`effects`/`ticker`, and no `maintenance`/`flapconfig` |
+| `motion` | **How the wall moves** (SplitFlap Gateway 3.10+; every Matrix Gateway): `{"kind": "drawn" \| "mechanical", "settleMs": …}`. `drawn` — a cell is a repaint, interruptible, nothing queues, so sub-second updates are honest; `mechanical` — motion must physically complete, and `settleMs` (~4000: a full revolution) is a real constraint. On the drawn wall `settleMs` is the worst-case flip *animation* (`flapMs × flapMax`, live-configurable) — cosmetic pacing, advisory. Stated directly so a client never infers the wall's nature from which endpoints exist. |
 
-Plus `product`, `fw`, `api`, `grid` (rows × cols) and `modules`. A **Matrix Gateway** additionally
+Plus `product`, `fw`, `openapi` (the path of the device's own live spec), `grid` (rows × cols), `modules` and `maxFlaps`. A **Matrix Gateway** additionally
 advertises a `canvas` object (pixel `formats` including `qoi`, panel `width`/`height`, and the
 `rect`/`anim`/`ticker`/`readback` flags), an `effects` list, and `effectDefs` (per-effect parameter declarations)
 — the entry points to the [Canvas API](Canvas).
@@ -317,13 +316,7 @@ table.)*
 | `splitflap/maintenance/set` | `ON`/`OFF`/`true`/`1` | Set maintenance mode (reachable even while it's on) |
 | `splitflap/quiet/set` | `ON`/`OFF`/`true`/`1` | Set quiet time |
 
-**The Matrix Gateway has no MQTT at all since firmware 3.0.** Everything in this section is
-SplitFlap Gateway (physical) only. (Matrix firmwares 1.22–2.2 carried a trimmed topic tree
-under `frames/`; 3.0 removed the broker connection, every topic and the Home Assistant
-discovery outright — the companion is pure REST and the dashboard is SSE-pushed, so the
-permanently-open broker socket bought nothing on that RAM-tight board. If you upgraded a
-Matrix board past 2.2 with HA discovery enabled, delete the stale HA device or purge the
-retained `homeassistant/+/sfgw_*` configs on the broker.)
+****The Matrix Gateway has no MQTT at all.** Everything in this section is SplitFlap Gateway (physical) only.
 
 With MQTT configured, the SplitFlap Gateway can also announce itself to **Home Assistant** via
 retained MQTT discovery (opt-in on the Settings tab) — a device with a Display text entity,
@@ -347,6 +340,9 @@ documents the full `/api/canvas/*` surface under its **Canvas** tag, for instanc
 its README ever disagree, **the README is current**.
 
 ---
-**See also:** [SplitFlap Gateway](SplitFlap-Gateway) · [Matrix-Portal-Gateway](Matrix-Gateway) ·
+
+Both gateways also serve their spec **live** at `GET /openapi.yaml`, discoverable via RFC 9727's `GET /.well-known/api-catalog` — always the contract of the firmware you're actually talking to. The Companion serves its own API the same way: `/openapi.json`, `/openapi.yaml` and `/.well-known/api-catalog` on its port.
+
+**See also:** [SplitFlap Gateway](SplitFlap-Gateway) · [Matrix Gateway](Matrix-Gateway) ·
 [Bus-Protocol](Bus-Protocol) · [Vestaboard-API](Vestaboard-API) ·
 [Home-Assistant](Home-Assistant) · [Compatibility](Compatibility)

@@ -20,7 +20,7 @@ accepts, rows × columns.
 
 ### Every app runs on both displays
 
-Every functional app is **dual-surface**: the same app, off one shared configuration,
+Nearly every functional app is **dual-surface**: the same app, off one shared configuration,
 spells its text on a physical flap wall *and* draws a **rich panel view** on a Matrix
 Gateway — adapting to whatever surface it is given, from a big 256×64 panel down to
 64×32, and from a tall five-row flap wall down to a slim two-row one. On a Matrix-panel
@@ -36,7 +36,7 @@ in the repo's [screenshots gallery](https://github.com/avandeputte/SplitFlapGate
 
 A few apps (🎨) drive the panel as a raw LED **canvas** — arbitrary graphics, free of the
 flap grid. They need a Matrix wall and won't appear on a physical flap display. See
-[Writing Apps → Canvas apps](Writing-Apps#7-canvas-apps--drawing-on-a-matrix-panel) to
+[Writing Apps → Canvas apps](Writing-Matrix-Apps) to
 build your own.
 
 ### Channels and quizzes on the panel
@@ -71,17 +71,16 @@ Plays a looping animation (e.g. a GIF), uploaded to the panel **once** and then 
 
 ## Photo Frame
 
-A slideshow of the photos — and, on firmware 3.13+, **MPGA movies**, streamed by the
+A slideshow of the photos — and **MPGA movies**, streamed by the
 wall straight off the card — on the gateway's microSD card: drop files onto the card
 from the gateway's **Files** tab and the panel rotates through them. Photos fill or
 letterbox (on a dim blurred echo of the photo), optional shuffle, EXIF rotation honored;
 movies loop on-device for their turn. Matrix-only.
-*🖼️*
+*🎨*
 
 ## Aquarium
 
-An animated reef — fish drift and dart across the panel. On a firmware-3.8 wall it turns on
-the compositing surface: additive **godrays** shimmering down from the surface,
+An animated reef — fish drift and dart across the panel. It draws on the compositing surface: additive **godrays** shimmering down from the surface,
 anti-aliased weeds, and a soft **glow** around the bubbles. Purely decorative.  
 *🎨*
 
@@ -133,7 +132,7 @@ Live bird detections from a BirdNET-Pi on your network.
 ## BTC Fear & Greed
 
 The Bitcoin Fear & Greed index, with a sentiment color.  
-*🌐⚡ · min wall 1×1*
+*🌐⚡ · min wall 1×14*
 
 | | |
 |---|---|
@@ -178,9 +177,9 @@ A checkerboard.
 A Pac-Man-style maze chase the panel plays by itself — classic one-cell corridors and
 thin walls randomized fresh every level, all loops (nowhere to get cornered), wrap-around
 side tunnels plus a vertical one, pellets, blinking power-ups, ghosts that turn blue and
-flee when one is eaten, with lives, levels and a score that carry on forever. Drawn entirely with **on-device draw ops** — the chomper is a firmware
-3.5 filled `arc` whose mouth opens and shuts as it runs, the ghosts wear `poly` skirts
-(older walls get a circle-and-triangle fallback) — and streamed as **binary ops** for
+flee when one is eaten, with lives, levels and a score that carry on forever. Drawn entirely with **on-device draw ops** — the chomper is a
+filled `arc` whose mouth opens and shuts as it runs, the ghosts wear `poly` skirts
+ — and streamed as **binary ops** for
 game-rate latency. **Playable:** while it runs, an on-screen D-pad appears under the Live
 Display (arrow keys / WASD too); grab it and you steer the chomper live, with tones on the
 gateway speaker. Let go and it drifts back to playing itself.  
@@ -301,10 +300,15 @@ Recent significant earthquakes (USGS), color-coded by magnitude.
 
 ## Effects
 
-On-device panel effects — **plasma**, **fire**, **matrix** rain, **flip-o-rama**, **clock**, Conway's **Life**, and on firmware 3.4+ the audio-reactive **spectrum** analyzer, **soundwall**, **beat ripples**, an **oscilloscope** tracing the live mic waveform (fw 3.10), and a scrolling **spectrogram** waterfall (fw 3.13) — rendered by the panel itself at its native frame rate, with nothing on the network. One app per effect the wall advertises, and each app's knobs come from the wall's **own description** of that effect (fw 3.4 `effectDefs`): speed, hue, density, or an **Audio reactive** toggle, exactly where the effect supports them — a future firmware effect or option appears with no companion update.  
-*🎨🎞*
-
-*Matrix panel only — no screenshot yet.*
+On-device panel effects — **plasma**, **fire**, **matrix** rain, **flip-o-rama**, **clock**,
+Conway's **Life**, the audio-reactive **spectrum** analyzer, **soundwall**, **beat ripples**,
+an **oscilloscope** tracing the live mic waveform, a scrolling **spectrogram** waterfall, and
+a self-carving **maze** — rendered by the panel itself at its native frame rate, with nothing
+on the network. One app per effect the wall advertises, and each app's knobs come from the
+wall's **own description** of that effect (`effectDefs`): speed, hue, density, or an
+**Audio reactive** toggle, exactly where the effect supports them — a future firmware effect
+or option appears with no companion update.
+*🎨*
 
 ## Exchange Rates
 
@@ -387,7 +391,7 @@ Wizarding wisdom.
 
 ## Home Assistant
 
-Your Home Assistant entity states, one row per entity — renamed, reordered and thresholded as you choose, with a green / amber / red color flap for on-states and numeric bands. Automatic in the add-on; standalone Docker sets `COMPANION_HA_URL` + `COMPANION_HA_TOKEN`. On a Matrix panel: a grid of entity cards with device icons — and on firmware 3.5, a thresholded numeric entity's icon becomes a live **arc-gauge dial** in its band color.  
+Your Home Assistant entity states, one row per entity — renamed, reordered and thresholded as you choose, with a green / amber / red color flap for on-states and numeric bands. Automatic in the add-on; standalone Docker sets `COMPANION_HA_URL` + `COMPANION_HA_TOKEN`. On a Matrix panel: a grid of entity cards with device icons — and a thresholded numeric entity's icon becomes a live **arc-gauge dial** in its band color.  
 *min wall 1×12*
 
 | | |
@@ -402,7 +406,7 @@ Your Home Assistant entity states, one row per entity — renamed, reordered and
 Mirrors a picture onto the panel as a full-color frame — fit or fill. Leave the URL blank for a color demo.  
 *🎨*
 
-![Image on a 128×64 panel](canvas-image.png)
+![Image on a 128×64 panel](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r256x64/canvas-image.png)
 
 ## ISS Tracker
 
@@ -419,7 +423,7 @@ Where the Space Station is — and an interruption when it passes overhead.
 ## Livestream
 
 Launch-day rotation for a stream.  
-*🔑 · min wall 3×12*
+*🌐🔑 · min wall 3×12*
 
 | | |
 |---|---|
@@ -433,7 +437,7 @@ Launch-day rotation for a stream.
 The time as luminous color — big **anti-aliased** digits filling the panel, in four treatments: **Glow** (a light-to-color gradient with a soft halo), **Aurora** (color flowing through the numerals), **Neon** (a bright tube-glow) and **Minimal**. Curated palettes (Amber / Ice / Mint / Duotone / Daylight, never pink), 12h/24h, a smooth seconds bar. The canvas evolution of the flap **Art Clock**.  
 *🎨*
 
-![Lumina Clock on a 128×64 panel](canvas-lumina-clock.png)
+![Lumina Clock on a 128×64 panel](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r256x64/canvas-art-clock.png)
 
 ## Magic 8 Ball (channel)
 
@@ -684,7 +688,7 @@ May the force be with you.
 A live quote — an index or ticker — in big bold type over its own price chart, green when up and red when down, with the day's percentage and a faint previous-close baseline. One symbol, or a rotating watchlist (a market board). Range 1D…1Y. Prices from the same source as the flap **Stocks**.  
 *🎨*
 
-![Stock Graph on a 128×64 panel](canvas-stock-graph.png)
+![Stock Graph on a 128×64 panel](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/r256x64/canvas-stock-graph.png)
 
 ## Stocks
 
