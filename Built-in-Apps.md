@@ -71,10 +71,11 @@ Plays a looping animation (e.g. a GIF), uploaded to the panel **once** and then 
 
 ## Photo Frame
 
-A slideshow of the photos on the gateway's microSD card (firmware 3.10+): drop images
-onto the card from the gateway's **Files** tab and the panel rotates through them —
-fill or letterbox (on a dim blurred echo of the photo), optional shuffle, EXIF rotation
-honored. Matrix-only.
+A slideshow of the photos — and, on firmware 3.13+, **MPGA movies**, streamed by the
+wall straight off the card — on the gateway's microSD card: drop files onto the card
+from the gateway's **Files** tab and the panel rotates through them. Photos fill or
+letterbox (on a dim blurred echo of the photo), optional shuffle, EXIF rotation honored;
+movies loop on-device for their turn. Matrix-only.
 *🖼️*
 
 ## Aquarium
