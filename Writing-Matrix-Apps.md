@@ -96,17 +96,17 @@ with every parameter and defaults, is documented in the
 `"orange"` — the same palette as the wall's color flaps), an **`(r, g, b)`** triple (0–255),
 or a **`"#RRGGBB"`** string. Anything unrecognised falls back to white.
 
-**Compositing** (firmware 3.8, gate on `canvas.can_composite`): pass a **four-component
+**Compositing** (gate on `canvas.can_composite` — every Matrix wall has it; the gate
+exists for bare hosts): pass a **four-component
 color** `[r, g, b, a]` to any drawing op for per-pixel alpha; `canvas.blend("add")` sets an
 additive blend for the ops that follow (the LED-glow mode where overlapping lights sum —
 reset with `canvas.blend("over")`); and `aa=True` on `line`/`polyline`/`poly`/`circle`
 draws anti-aliased. Older walls ignore all of it and draw plainly, so gate the *look* on
 `canvas.can_composite` but never worry about breakage. Batch blend AND per-color
-alpha both ride the binary stream on a 3.8 wall (alpha becomes the batch-alpha opcode
-under the hood); `aa=True` rides binary too on a
-full-format binary wall (`canvas.opsBin: true` — gate on `canvas.aa_ok`, which also covers
-JSON-only walls); on a legacy-subset binary wall it still forces the JSON path, so gate
-animated aa on `aa_ok`. Atlas binds travel over the draw stream too — a
+alpha both ride the binary stream (alpha becomes the batch-alpha opcode under the
+hood); `aa=True` rides the binary
+stream natively — gate on `canvas.aa_ok` (compositing presence) and never worry about
+the frame rate. Atlas binds travel over the draw stream too — a
 sprite + compositing app like the **Aquarium** (godrays, glowing bubbles) streams
 whole frames at game rate.
 
@@ -127,14 +127,12 @@ with no length cap — the wall reads it one frame at a time — and
 `play_sound(wav="/sounds/chime.wav")` streams a 16-bit 16 kHz PCM WAV through the
 speaker instead of synth tones.
 
-**Transforms, layers and macros** (fw 3.9 JSON; binary on a full-format wall, `canvas.opsBin: true`):
+**Transforms, layers and macros** (binary + JSON alike):
 `canvas.save()/restore()/translate()/scale()/rotate()` run the ops that follow under an
 affine transform; `canvas.layer()` + `canvas.composite(x, y, mode, alpha)` group draws
 offscreen and flatten them with one blend; `with canvas.define("star"): …` captures a
 reusable op sequence `canvas.call("star", x, y)` replays; `canvas.bezier(points, color,
-t, aa)` strokes a quadratic/cubic curve. Gate on `has_op("save")` etc.; on a legacy-subset binary
-wall these force the frame onto the JSON path (fine for stills, costly for animations —
-check `canvas.ops_bin_v >= 2`).
+t, aa)` strokes a quadratic/cubic curve. Gate on `has_op("save")` on a bare host; on a real wall they simply work, binary included.
 
 **Binary ops are automatic.** On a wall that advertises `canvas.opsBin` (fw 3.5), the
 helper encodes each batch into the fixed-layout binary form (`POST /api/canvas/opsb`) —
