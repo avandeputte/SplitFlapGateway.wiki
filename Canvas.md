@@ -369,6 +369,13 @@ is reduced to a few numbers on-device (`GET /api/canvas/audio` shows them); noth
 keeps its own default.** A wall advertises
 which effects it honours in `effects`, and each effect's parameters in `effectDefs`.
 
+## Streaming animations from the microSD card *(fw 3.13)*
+
+`POST /api/canvas/anim/play {"path":"/movies/x.mpg"}` plays an MPGA file straight from the
+card: one frame is resident at a time, so there is **no size cap** — minutes-long clips are
+fine. Same 14-byte MPGA header as uploads; geometry must match the panel; loop honoured from
+the header. `{"name":…}` still plays from the FATFS library.
+
 ## Panel bit depth and the `panel` object
 
 By default the framebuffer lives in the ESP32-S3's internal SRAM, and a large panel at a high bit
