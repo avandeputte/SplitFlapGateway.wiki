@@ -120,7 +120,11 @@ portable upstream ABI.)
 returns one directory level as `[{name, dir, size}, ...]` and `canvas.sd_get(path)` a
 file's raw bytes — both read-only, both answering empty/None without a card. The
 **Photo Frame** app is the worked example: it slideshows the card's images with
-`sd_list` + `sd_get` + `canvas.frame()`.
+`sd_list` + `sd_get` + `canvas.frame()`. Firmware 3.13 adds streaming FROM the card:
+`canvas.play_anim_path("/movies/x.mpg")` (gate on `canvas.can_sd_anim`) plays an MPGA
+with no length cap — the wall reads it one frame at a time — and
+`play_sound(wav="/sounds/chime.wav")` streams a 16-bit 16 kHz PCM WAV through the
+speaker instead of synth tones.
 
 **Transforms, layers and macros** (fw 3.9 JSON; binary with opsBin v2, fw 3.12):
 `canvas.save()/restore()/translate()/scale()/rotate()` run the ops that follow under an
