@@ -228,7 +228,7 @@ def fetch_matrix(settings, canvas):
     return 0.2
 ```
 
-The built-in **Lumina Clock**, **Weather Sky**, **Stock Graph**, and the panel views
+The built-in **Lumina Clock**, **Photo Frame**, **Stock Graph**, and the panel views
 of **Dashboard**, **Date**, **Countdown** and **World Clock** are all built this way — worth reading for layout,
 animation-by-frame, and fitting type to the panel size. (The op-drawing apps — **Scoreboard**,
 **Aquarium** and the **Home Assistant** panel view — use the `canvas.text`/`rect`/`sprite` ops above instead.)
