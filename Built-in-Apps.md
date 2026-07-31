@@ -693,11 +693,13 @@ Live and upcoming games with team logos and scores, cycling one matchup at a tim
 ## Sensor Graph
 
 What the Stock Graph does for a ticker, for any Home Assistant sensor: the recent
-history as a dim area chart under the live value in big type. It samples — every
-refresh appends the entity's current state to a rolling in-memory window (no HA
-history API), so the line grows the longer it watches. Config lines are
-`entity_id | Label | lo,hi`; the optional band pins the scale and colors the value
-(green in range, red out), several entities rotate like a board.
+history as a dim area chart under the live value in big type. The window seeds from
+HA's history API the moment the card first draws — so it's a full, meaningful line
+immediately, even as a brief playlist slot — and live samples append from there
+(pure sampling with a quiet once-a-minute retry if the recorder has nothing to
+give). Config lines are `entity_id | Label | lo,hi`; the optional band pins the
+scale and colors the value (green in range, red out), several entities rotate like
+a board.
 
 ## Shower Thoughts (channel)
 
