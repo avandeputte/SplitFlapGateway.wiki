@@ -426,6 +426,12 @@ Your Home Assistant entity states, one row per entity — renamed, reordered and
 | ![Home Assistant — Flap wall 3 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-3x15/entity-board.png)<br>Flap wall 3 × 15 | ![Home Assistant — Flap wall 5 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-5x15/entity-board.png)<br>Flap wall 5 × 15 |
 | ![Home Assistant — Flap wall 2 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-2x15/entity-board.png)<br>Flap wall 2 × 15 |  |
 
+Thresholds carry a **polarity** (both HA apps read the same grammar): `lo,hi` is a
+comfort **band** (green inside, red outside — temperature), `<limit` or `<warn,bad`
+means **lower is better** (green below, amber between, red above — CO₂, power), and
+`>floor` or `>warn,good` means **higher is better** (battery, signal). The settings
+table's ◦/</> button picks it per row.
+
 ## Image
 
 Mirrors a picture onto the panel as a full-color frame — fit or fill. Leave the URL blank for a color demo.  
