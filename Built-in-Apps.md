@@ -711,6 +711,15 @@ Mind-bending thoughts.
 | ![Shower Thoughts — Flap wall 3 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-3x15/shower-thoughts.png)<br>Flap wall 3 × 15 | ![Shower Thoughts — Flap wall 5 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-5x15/shower-thoughts.png)<br>Flap wall 5 × 15 |
 | ![Shower Thoughts — Flap wall 2 × 15](https://raw.githubusercontent.com/avandeputte/SplitFlapGatewayCompanion/main/screenshots/flap-2x15/shower-thoughts.png)<br>Flap wall 2 × 15 |  |
 
+## Simon
+
+The memory game where the sound IS the game: the machine plays a growing sequence of
+lit strips, each with its own note, and you echo it back on the pad — the four
+full-height colors map left-to-right to ◄ ▲ ▼ ►, with the arrows drawn on the strips.
+One wrong press ends it; go idle mid-echo and the melody replays as a hint. The demo
+plays itself silently until you press.
+*🧠 · interactive*
+
 ## Snake
 
 The classic: steer with the pad, eat to grow and score, don't hit the wall or
