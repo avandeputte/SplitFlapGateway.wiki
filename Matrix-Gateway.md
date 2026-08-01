@@ -170,6 +170,26 @@ Aquarium — plus **dual-surface** views of nearly every app: each draws a rich 
 *and* runs on flaps, with channel/quiz apps rendering as text + a themed icon — and any you
 [write yourself](Writing-Matrix-Apps).
 
+## Timer, alarms & gestures *(3.14–3.15)*
+
+The board doubles as a kitchen appliance. `POST /api/timer {"minutes":5}` puts a
+full-screen anti-aliased countdown on the panel that outranks everything — canvas,
+effects, the companion — until it's answered; four persisted alarm slots
+(`/api/alarms`) do the same on a schedule, and an alarm's chime deliberately
+overrides Quiet Time. Both are advertised (`timer`, `alarms`) and the dashboard has
+a card for them.
+
+To answer one without walking to a browser: **double-clap at the panel, or
+double-tap the board** (knuckle-tap the frame). Clap detection runs in the
+microphone DSP — a transient over the room's noise floor plus a *not-bass* spectral
+gate, calibrated against real hands (on these mics a clap is mid-spread, not
+bright; a music thump is bass-heavy, which is exactly what the gate rejects). Tap
+detection uses the IMU's on-die tap engine. Both are off by default
+(`clapEnabled` / `tapEnabled`), advertised as `claps` / `taps`, and every detection
+streams to the companion as an SSE `clap`/`tap` event — singles are yours to bind
+to anything; doubles dismiss a live timer or alarm on-device and are logged to the
+card's event log. A single stray clap does nothing by design.
+
 ## How it fits the rest of the wiki
 
 The Matrix Gateway is a **drop-in replacement** for the modules **and** the gateway.
