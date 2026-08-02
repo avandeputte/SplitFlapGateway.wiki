@@ -188,7 +188,7 @@ detection uses the IMU's on-die tap engine. Both are off by default
 (`clapEnabled` / `tapEnabled`), advertised as `claps` / `taps`, and every detection
 streams to the companion as an SSE `clap`/`tap` event — singles are yours to bind
 to anything; doubles dismiss a live timer or alarm on-device and are logged to the
-card's event log. A single stray clap does nothing by design.
+card's event log. A single stray clap does nothing by design. Every registered gesture that isn't consumed by a dismissal flashes a small acknowledgment square in the panel's top-right corner (~220 ms, cyan = clap, amber = tap) — the board's way of saying *heard you*.
 
 ## How it fits the rest of the wiki
 
