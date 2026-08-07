@@ -71,8 +71,8 @@ read and drive the board.
 care — with the same hardware-tooling caveats as C.)*
 
 > **No mechanical build?** In any gateway-based configuration (C–G), the
-> **[Matrix Gateway](Matrix-Gateway)** substitutes for the modules *and*
-> the gateway with an LED matrix.
+> **[Matrix Gateway](Matrix-Gateway)** (LED matrix) or the **[LCD Gateway](LCD-Gateway)**
+> (integrated 10.1" touchscreen, Ethernet/PoE) substitutes for the modules *and* the gateway.
 
 ## Feature grid
 
@@ -150,7 +150,7 @@ The joints are designed so you can move along the grid without redoing everythin
 - **D → G:** run the Companion (Docker or the HA app) and point it at the gateway. The
   gateway keeps working standalone if the companion is down.
 - **G without hardware:** swap modules + gateway for the
-  [Matrix Gateway](Matrix-Gateway); the companion can't tell.
+  [Matrix Gateway](Matrix-Gateway) or [LCD Gateway](LCD-Gateway); the companion can't tell.
 
 ---
 **Next:** [Quick Start](Quick-Start) · [FAQ & Glossary](FAQ)

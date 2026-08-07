@@ -12,6 +12,7 @@
 - [Flaps & Character Sets](Flaps-and-Character-Sets)
 - [SplitFlap Gateway](SplitFlap-Gateway)
 - [Matrix Gateway](Matrix-Gateway)
+- [LCD Gateway](LCD-Gateway)
 
 **Drive it**
 - [Companion](Companion)

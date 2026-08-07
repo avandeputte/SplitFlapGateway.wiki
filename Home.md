@@ -25,10 +25,11 @@ build the layers you need.
 
 Two branches keep the whole thing flexible:
 
-- **No mechanical build?** The **[Matrix Gateway](Matrix-Gateway)** is the same
-  gateway running on an LED matrix with *virtual* flaps. It replaces the modules **and** the
-  gateway; the companion can't tell the difference. Great for trying the full stack, or as an
-  LED-matrix display in its own right.
+- **No mechanical build?** Two boards run the same gateway with *virtual* flaps — the
+  **[Matrix Gateway](Matrix-Gateway)** on an LED matrix, and the **[LCD Gateway](LCD-Gateway)**
+  on an integrated 10.1" touchscreen (Ethernet/PoE). Either one replaces the modules **and** the
+  gateway; the companion can't tell the difference. Great for trying the full stack, or as a
+  display in its own right.
 - **Don't want the companion?** You can drive the gateway with
   **[csader's splitflap-os](Using-splitflap-os)** instead — a separate content engine
   whose apps also run on the companion. Every viable mix is compared in
@@ -49,26 +50,28 @@ end-to-end path, with every optional step clearly marked.
 6. **[Calibration](Calibration)** — total steps, home offset and the per-flap map, step by step
 7. **[Flaps & Character Sets](Flaps-and-Character-Sets)** — flap count, custom reels, localization
 8. **[SplitFlap Gateway](SplitFlap-Gateway)** — flash the ESP32, join WiFi, tour the web UI
-9. **[Matrix Gateway](Matrix-Gateway)** — the no-hardware alternative
-10. **[Companion](Companion)** — the content app: install and use it
-11. **[Built-in Apps](Built-in-Apps)** — every shipped app at a glance
-12. **[Companion without Home Assistant](Companion-Standalone)** — Docker, the install script, the configuration reference
-13. **[Multiple Displays](Multiple-Displays)** — drive several walls from one companion
-14. **[Home Assistant](Home-Assistant)** — the app, the HACS integration, the MQTT device
-15. **[Vestaboard-compatible API](Vestaboard-API)** — reuse anything written for a Vestaboard
-16. **[MCP Server](MCP-Server)** — let Claude read and drive the board
-17. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
-18. **[Writing Apps](Writing-Apps)** — build an app of your own
-19. **[Compatibility](Compatibility)** — the plugin ABI contract with splitflap-os
-20. **[Bus Protocol](Bus-Protocol)** — the RS-485 wire-level reference
-21. **[Gateway API](Gateway-API)** — the REST & MQTT reference, both gateways
-22. **[Languages & Localization](Localization)** — every language surface, and how to add one
-23. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
+9. **[Matrix Gateway](Matrix-Gateway)** — the no-hardware alternative (LED matrix)
+10. **[LCD Gateway](LCD-Gateway)** — the no-hardware alternative (10.1" touchscreen, Ethernet/PoE)
+11. **[Companion](Companion)** — the content app: install and use it
+12. **[Built-in Apps](Built-in-Apps)** — every shipped app at a glance
+13. **[Companion without Home Assistant](Companion-Standalone)** — Docker, the install script, the configuration reference
+14. **[Multiple Displays](Multiple-Displays)** — drive several walls from one companion
+15. **[Home Assistant](Home-Assistant)** — the app, the HACS integration, the MQTT device
+16. **[Vestaboard-compatible API](Vestaboard-API)** — reuse anything written for a Vestaboard
+17. **[MCP Server](MCP-Server)** — let Claude read and drive the board
+18. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
+19. **[Writing Apps](Writing-Apps)** — build an app of your own
+20. **[Compatibility](Compatibility)** — the plugin ABI contract with splitflap-os
+21. **[Bus Protocol](Bus-Protocol)** — the RS-485 wire-level reference
+22. **[Gateway API](Gateway-API)** — the REST & MQTT reference, both gateways
+23. **[Languages & Localization](Localization)** — every language surface, and how to add one
+24. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
 
 **Release notes** live with the code: the
 [companion changelog](https://github.com/avandeputte/SplitFlapGatewayCompanion/blob/main/addon/CHANGELOG.md),
 the [gateway](https://github.com/avandeputte/SplitFlapGateway/blob/main/RELEASE_NOTES.md),
 the [Matrix Gateway](https://github.com/avandeputte/MatrixPortalGateway/blob/main/RELEASE_NOTES.md),
+the [LCD Gateway](https://github.com/avandeputte/SplitFlapGatewayLCD/blob/main/RELEASE_NOTES.md),
 and the [module firmware](https://github.com/avandeputte/SplitFlapUniversalFirmware/blob/main/RELEASE_NOTES.md).
 
 ---
