@@ -362,6 +362,9 @@ wrong — run **Count Steps** first, then redo the offset.
 - **Legacy (v7) modules** calibrate exactly the same way — Count Steps, Home Offset,
   and per-character tuning all work. They simply can't be provisioned or factory-reset.
 - **Don't forget to turn Maintenance mode back off** when you finish.
+- **Calibration won't hold, or flaps land off by a step or two *sometimes*?** That is a
+  fault, not a calibration problem — missed steps, a weak supply, or a noisy home sensor.
+  Run the module's self-tests first: [Module Diagnostics](Module-Diagnostics).
 
 ---
 

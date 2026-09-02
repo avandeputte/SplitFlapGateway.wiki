@@ -99,6 +99,9 @@ bus). Run them in order — each depends on the one before:
 2. **Hall sensor test** — one revolution; reports OK / stuck / dead / noisy / inverted.
 3. **Mechanical test** — several revolutions; reports OK / inconsistent / no motion.
 
+→ **[Module diagnostics](Module-Diagnostics)** — running them from the gateway, reading
+every result, and a symptom-to-cause guide.
+
 ## The flap set
 
 The default 64-flap reel is:

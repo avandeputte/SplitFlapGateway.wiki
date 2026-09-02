@@ -9,6 +9,7 @@
 - [Module Firmware](Module-Firmware)
 - [Provisioning](Provisioning)
 - [Calibration](Calibration)
+- [Module Diagnostics](Module-Diagnostics)
 - [Flaps & Character Sets](Flaps-and-Character-Sets)
 - [SplitFlap Gateway](SplitFlap-Gateway)
 - [Matrix Gateway](Matrix-Gateway)
