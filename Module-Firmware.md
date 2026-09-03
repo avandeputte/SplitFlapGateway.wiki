@@ -15,29 +15,31 @@ specified in [Bus Protocol](Bus-Protocol).
 
 ## 1. Flash
 
-You need VS Code, the PlatformIO extension, and a **SerialUPDI** programmer — a cheap
-USB-to-serial adapter (CP2102, CH340, FT232 …) wired for UPDI: a single **470 Ω – 1 kΩ**
-resistor between the adapter's TX and RX forms the UPDI data line, which connects to the
-chip's **UPDI** pin. The adapter does **not** power the board — power the module from its
-own supply.
+Two things to get right, and the rest is two commands per module:
 
-1. Install **VS Code**, then the **PlatformIO IDE** extension (it downloads the ATtiny
-   toolchain on first build).
-2. Get the code and open the folder that directly contains `platformio.ini` (the
-   highest-numbered version folder).
-3. Wire the programmer with the module powered off: UPDI data line → UPDI pin, adapter GND
-   → module GND. Then power the module and plug in USB.
-4. Set `upload_port` in `platformio.ini` to your adapter's port (`/dev/cu.usbserial-…`,
-   `COM5`, `/dev/ttyUSB0`).
-5. **Build** (the ✓ button, or `pio run`).
-6. **Write fuses once per chip:** `pio run -t fuses`. This sets the `EESAVE` fuse so the
-   module's EEPROM (its ID, calibration and flap set) **survives future reflashes**.
-   *Skipping this means every upload wipes the module's identity.*
-7. **Upload** (the → button, or `pio run -t upload`).
-8. Verify over the bus: sending `m<ID>v` returns the firmware version, ID and serial.
+- **A flasher.** No dedicated programmer: a cheap **CH340 USB-to-serial adapter with one
+  Schottky diode** soldered between its `TXD` and `RXD` pins is a complete SerialUPDI
+  programmer, and it **powers the module over its `3V3` wire** while flashing, so a module
+  can be flashed on the bench with nothing else connected. Build it in ten minutes:
+  **[Building a UPDI Flasher](UPDI-Flasher)** — parts, photos, and why the diode's band
+  must face `TXD`.
+- **The fuses, once per chip, before the firmware.** They set the `EESAVE` fuse that keeps
+  the module's ID, calibration and flap set through every later reflash, and (since v32)
+  the brown-out detector that stops a sagging supply from corrupting EEPROM. Skip this and
+  every upload wipes the module's identity.
 
-Every module gets the identical binary. `platformio.ini` is preconfigured (10 MHz internal
-clock, `eesave` on, SerialUPDI at 57600 baud).
+Then either **flash the prebuilt `firmware.hex`** from the
+[latest release](https://github.com/avandeputte/SplitFlapUniversalFirmware/releases/latest)
+with the free `avrdude` tool — no VS Code, no compiler — or **build from source** with VS
+Code + PlatformIO (`pio run -t fuses`, then `pio run -t upload`). Both routes, step by
+step, with the fuse values and a troubleshooting table:
+**[Flashing Modules](Flashing-Modules)**.
+
+Every module gets the identical binary. Verify over the bus: `m<ID>v` returns the firmware
+version, ID and serial.
+
+> **Upgrading to v32?** Run the fuses step once more on every module — it enables the
+> brown-out detector and does not erase EEPROM. See [Flashing Modules](Flashing-Modules#the-fuses-and-why-they-come-first).
 
 ---
 

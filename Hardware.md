@@ -61,7 +61,7 @@ Adam's original firmware, where each module's ID was compiled in; see the
 | **DIN rail + conductor rail** | One per row. The modules clip on; the conductor rail distributes 12 V, GND and the two bus signals to their pogo pins. Per Adam's design. |
 | A **12 V supply** | Sized for your module count (the steppers are the load). See Adam's BOM. |
 | The **[SplitFlap Gateway](SplitFlap-Gateway)** board | A Waveshare **ESP32-S3-RS485-CAN** — it has the RS-485 transceiver on board. |
-| A **SerialUPDI programmer** | A cheap USB-serial adapter, to flash each module once. See [Module Firmware](Module-Firmware). |
+| A **SerialUPDI programmer** | A cheap CH340 USB-serial adapter with one Schottky diode soldered on — [build it yourself](UPDI-Flasher) in ten minutes. It powers the module while flashing, so modules can be flashed on the bench before they go on the rail. See [Flashing Modules](Flashing-Modules). |
 
 ## The no-hardware option
 

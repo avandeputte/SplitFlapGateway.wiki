@@ -7,6 +7,8 @@
 **Build it**
 - [Hardware](Hardware)
 - [Module Firmware](Module-Firmware)
+- [Building a UPDI Flasher](UPDI-Flasher)
+- [Flashing Modules](Flashing-Modules)
 - [Provisioning](Provisioning)
 - [Calibration](Calibration)
 - [Module Diagnostics](Module-Diagnostics)

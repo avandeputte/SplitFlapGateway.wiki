@@ -30,8 +30,10 @@ a module is all the wiring there is. See **[Hardware](Hardware)**.
 ## Step 2 — Flash each module  *(Path A only)*
 
 Flash the **[Universal Firmware](Module-Firmware)** to every module (same binary for all)
-with a SerialUPDI programmer. Remember `pio run -t fuses` once per chip so the EEPROM
-survives. → **[Module Firmware → Flash](Module-Firmware#1-flash)**
+with a [flasher you build from a USB-serial adapter](UPDI-Flasher). No compiler needed: the
+prebuilt `firmware.hex` from the latest release and `avrdude` do it in two commands per
+module — fuses once per chip (so the EEPROM survives), then the firmware.
+→ **[Flashing Modules](Flashing-Modules)**
 
 ## Step 3 — Provision & calibrate  *(Path A only)*
 
