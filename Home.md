@@ -53,22 +53,23 @@ end-to-end path, with every optional step clearly marked.
 9. **[Module Diagnostics](Module-Diagnostics)** — the built-in self-tests: power, Hall sensor, motor — and how to read them
 10. **[Flaps & Character Sets](Flaps-and-Character-Sets)** — flap count, custom reels, localization
 11. **[SplitFlap Gateway](SplitFlap-Gateway)** — flash the ESP32, join WiFi, tour the web UI
-12. **[Matrix Gateway](Matrix-Gateway)** — the no-hardware alternative (LED matrix)
-13. **[LCD Gateway](LCD-Gateway)** — the no-hardware alternative (10.1" touchscreen, Ethernet/PoE)
-14. **[Companion](Companion)** — the content app: install and use it
-15. **[Built-in Apps](Built-in-Apps)** — every shipped app at a glance
-16. **[Companion without Home Assistant](Companion-Standalone)** — Docker, the install script, the configuration reference
-17. **[Multiple Displays](Multiple-Displays)** — drive several walls from one companion
-18. **[Home Assistant](Home-Assistant)** — the app, the HACS integration, the MQTT device
-19. **[Vestaboard-compatible API](Vestaboard-API)** — reuse anything written for a Vestaboard
-20. **[MCP Server](MCP-Server)** — let Claude read and drive the board
-21. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
-22. **[Writing Apps](Writing-Apps)** — build an app of your own
-23. **[Compatibility](Compatibility)** — the plugin ABI contract with splitflap-os
-24. **[Bus Protocol](Bus-Protocol)** — the RS-485 wire-level reference
-25. **[Gateway API](Gateway-API)** — the REST & MQTT reference, both gateways
-26. **[Languages & Localization](Localization)** — every language surface, and how to add one
-27. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
+12. **[Gateway Case](Gateway-Case)** — a printed case that clips the gateway onto the rail and takes power and the bus from pogo pins
+13. **[Matrix Gateway](Matrix-Gateway)** — the no-hardware alternative (LED matrix)
+14. **[LCD Gateway](LCD-Gateway)** — the no-hardware alternative (10.1" touchscreen, Ethernet/PoE)
+15. **[Companion](Companion)** — the content app: install and use it
+16. **[Built-in Apps](Built-in-Apps)** — every shipped app at a glance
+17. **[Companion without Home Assistant](Companion-Standalone)** — Docker, the install script, the configuration reference
+18. **[Multiple Displays](Multiple-Displays)** — drive several walls from one companion
+19. **[Home Assistant](Home-Assistant)** — the app, the HACS integration, the MQTT device
+20. **[Vestaboard-compatible API](Vestaboard-API)** — reuse anything written for a Vestaboard
+21. **[MCP Server](MCP-Server)** — let Claude read and drive the board
+22. **[Using splitflap-os](Using-splitflap-os)** — csader's engine as an alternative
+23. **[Writing Apps](Writing-Apps)** — build an app of your own
+24. **[Compatibility](Compatibility)** — the plugin ABI contract with splitflap-os
+25. **[Bus Protocol](Bus-Protocol)** — the RS-485 wire-level reference
+26. **[Gateway API](Gateway-API)** — the REST & MQTT reference, both gateways
+27. **[Languages & Localization](Localization)** — every language surface, and how to add one
+28. **[FAQ & Glossary](FAQ)** — terms, gotchas, where things live
 
 **Release notes** live with the code: the
 [companion changelog](https://github.com/avandeputte/SplitFlapGatewayCompanion/blob/main/addon/CHANGELOG.md),

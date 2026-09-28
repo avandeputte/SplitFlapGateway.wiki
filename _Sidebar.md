@@ -14,6 +14,7 @@
 - [Module Diagnostics](Module-Diagnostics)
 - [Flaps & Character Sets](Flaps-and-Character-Sets)
 - [SplitFlap Gateway](SplitFlap-Gateway)
+- [Gateway Case](Gateway-Case)
 - [Matrix Gateway](Matrix-Gateway)
 - [LCD Gateway](LCD-Gateway)
 
